@@ -15,8 +15,20 @@
     .btn {
       position: fixed; width: 80px; height: 80px; border-radius: 50%;
       background: rgba(255,255,255,.22); border: 2px solid rgba(255,255,255,.5);
-      color: #fff; font: bold 28px sans-serif; display: flex; align-items: center; justify-content: center;
+      color: #fff; font: bold 28px sans-serif; display: none; align-items: center; justify-content: center;
     }
+    body.jogando .btn { display: flex; }
+    /* Tela inicial: escolher o personagem */
+    #escolha { position: fixed; inset: 0; z-index: 5; background: #101820; color: #fff; font-family: sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    body.jogando #escolha { display: none; }
+    #escolha h1 { margin: 0; font-size: 26px; }
+    #cartas { display: flex; gap: 16px; }
+    .carta { background: #1d2b38; color: #fff; border: 3px solid #3a5068; border-radius: 14px; padding: 10px 14px;
+      font: bold 18px sans-serif; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+    .carta img { height: 22vh; max-height: 130px; width: auto; }
+    .carta:active, .carta:hover { border-color: #f08c28; }
+    .carta.ultimo { border-color: #f0c040; }
     #esq   { left: calc(16px + env(safe-area-inset-left));  bottom: calc(16px + env(safe-area-inset-bottom)); }
     #dir   { left: calc(110px + env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); }
     #ataque{ right: calc(110px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); }
@@ -28,6 +40,14 @@
   </style>
 </head>
 <body>
+  <div id="escolha">
+    <h1>Escolha seu personagem</h1>
+    <div id="cartas">
+      <button class="carta" data-nome="rottweiler"><img src="assets/characters/rottweiler.png" alt="">Rottweiler</button>
+      <button class="carta" data-nome="beagle"><img src="assets/characters/beagle.png" alt="">Beagle</button>
+      <button class="carta" data-nome="pastor"><img src="assets/characters/pastor.png" alt="">Pastor</button>
+    </div>
+  </div>
   <div class="btn" id="esq">◀</div>
   <div class="btn" id="dir">▶</div>
   <div class="btn" id="ataque">⚔</div>

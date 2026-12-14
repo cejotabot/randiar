@@ -23,10 +23,18 @@ kaplay({
 });
 setGravity(1400);
 
+// ---------- PERSONAGENS ----------
+// Os 3 cachorros que as crianças escolhem na tela inicial.
+// Todas as imagens têm 128 de altura e olham para a esquerda.
+const PERSONAGENS = ["rottweiler", "beagle", "pastor"];
+for (const nome of PERSONAGENS) loadSprite(nome, `assets/characters/${nome}.png`);
+const ALTURA_CAO = 40; // altura do cachorro dentro do jogo
+
 // ---------- ESTADO (o que o jogo "lembra") ----------
 const jogo = {
   habilidades: { puloDuplo: false },
   sala: "inicio",
+  personagem: "rottweiler",
 };
 
 // Salvar e carregar no celular (localStorage)
@@ -36,7 +44,11 @@ function salvar() {
 function carregar() {
   try {
     const s = JSON.parse(localStorage.getItem("moleques-save"));
-    if (s) Object.assign(jogo.habilidades, s.habilidades), (jogo.sala = s.sala || "inicio");
+    if (s) {
+      Object.assign(jogo.habilidades, s.habilidades);
+      jogo.sala = s.sala || "inicio";
+      if (PERSONAGENS.includes(s.personagem)) jogo.personagem = s.personagem;
+    }
   } catch (e) { /* sem save, tudo bem */ }
 }
 
@@ -155,8 +167,10 @@ scene("sala", ({ id, entrada }) => {
 
   // --- jogador ---
   const jogador = add([
-    rect(20, 28), pos(inicio), anchor("center"), color(80, 200, 255),
-    area(), body(), opacity(1), "jogador", { dir: 1, pulos: 0 },
+    sprite(jogo.personagem), scale(ALTURA_CAO / 128), pos(inicio), anchor("center"),
+    // caixa de colisão menor que o desenho (a faca não conta)
+    area({ shape: new Rect(vec2(-50, -60), 100, 120) }),
+    body(), opacity(1), "jogador", { dir: 1, pulos: 0 },
   ]);
   jogador.onGround(() => (jogador.pulos = 0));
 
@@ -191,6 +205,7 @@ scene("sala", ({ id, entrada }) => {
     if (isKeyDown("right") || isKeyDown("d") || toque.dir) mov += 1;
     jogador.move(mov * VEL, 0);
     if (mov !== 0) jogador.dir = mov;
+    jogador.flipX = jogador.dir > 0; // o desenho olha para a esquerda
 
     // botões de toque que contam só uma vez
     if (aperto.pulo) { aperto.pulo = false; pular(); }
@@ -248,7 +263,30 @@ function primeiraEntrada(id) {
 
 // ---------- COMEÇAR ----------
 carregar();
-go("sala", { id: jogo.sala, entrada: jogo.sala === "inicio" ? "@" : primeiraEntrada(jogo.sala) });
+
+// ---------- TELA INICIAL (escolher o personagem) ----------
+// A tela é feita em HTML (no index.html). Aqui só ligamos os cliques.
+let imagensProntas = false;
+let comecarQuandoPronto = null;
+onLoad(() => {
+  imagensProntas = true;
+  if (comecarQuandoPronto) comecarQuandoPronto();
+});
+
+function comecar() {
+  go("sala", { id: jogo.sala, entrada: jogo.sala === "inicio" ? "@" : primeiraEntrada(jogo.sala) });
+}
+
+for (const carta of document.querySelectorAll(".carta")) {
+  if (carta.dataset.nome === jogo.personagem) carta.classList.add("ultimo"); // destaca o último escolhido
+  carta.addEventListener("click", () => {
+    jogo.personagem = carta.dataset.nome;
+    salvar();
+    document.body.classList.add("jogando"); // esconde a escolha e mostra os botões de toque
+    if (imagensProntas) comecar();
+    else comecarQuandoPronto = comecar;
+  });
+}
 
 // ---------- PWA: registra o service worker (modo offline) ----------
 if ("serviceWorker" in navigator) {
