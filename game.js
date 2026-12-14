@@ -1269,6 +1269,7 @@ scene("fim", () => {
   add([text(`Voce derrotou o chefao!\nMoedas: ${jogo.moedas}`, { size: 20, align: "center" }), pos(LARGURA / 2, 190), anchor("center")]);
   add([text("Toque para jogar de novo", { size: 16 }), pos(LARGURA / 2, 290), anchor("center"), color(180, 180, 180)]);
   const recomecar = () => {
+    document.removeEventListener("pointerdown", recomecar); // (para um toque depois não reiniciar o jogo de novo)
     jogo = novoJogo(jogo.personagem);
     salvar();
     go("sala", { id: "vila", entrada: "@" });
@@ -1276,7 +1277,7 @@ scene("fim", () => {
   // espera um pouquinho para um toque sem querer não pular o fim
   wait(1, () => {
     onKeyPress("space", recomecar);
-    document.addEventListener("pointerdown", recomecar, { once: true });
+    document.addEventListener("pointerdown", recomecar);
   });
 });
 
