@@ -448,5 +448,10 @@ for (const carta of document.querySelectorAll(".carta")) {
 
 // ---------- PWA: registra o service worker (modo offline) ----------
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  // Se já tinha uma versão instalada e chegou uma nova, recarrega sozinho para usar a nova.
+  const jaTinhaVersao = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (jaTinhaVersao) location.reload();
+  });
+  navigator.serviceWorker.register("sw.js").then((r) => r.update()).catch(() => {});
 }
