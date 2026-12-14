@@ -16,7 +16,7 @@ kaplay({
   width: LARGURA,
   height: ALTURA,
   letterbox: true,     // mantém a proporção, com faixas pretas se precisar
-  crisp: true,
+  texFilter: "linear", // imagens pintadas ficam suaves (não "pixeladas")
   touchToMouse: false,
   background: [16, 24, 32],
   global: true,
@@ -33,7 +33,9 @@ const ALTURA_CAO = 40; // altura do cachorro dentro do jogo
 // ---------- ESTADO (o que o jogo "lembra") ----------
 const jogo = {
   habilidades: { puloDuplo: false },
-  sala: "inicio",
+  sala: "floresta1",
+  moedas: 0,
+  coletadas: [], // moedas já pegas (para não aparecerem de novo)
   personagem: "rottweiler",
 };
 
@@ -46,7 +48,9 @@ function carregar() {
     const s = JSON.parse(localStorage.getItem("moleques-save"));
     if (s) {
       Object.assign(jogo.habilidades, s.habilidades);
-      jogo.sala = s.sala || "inicio";
+      jogo.sala = s.sala in SALAS ? s.sala : "floresta1"; // save antigo pode ter nome de sala que não existe mais
+      jogo.moedas = s.moedas || 0;
+      jogo.coletadas = s.coletadas || [];
       if (PERSONAGENS.includes(s.personagem)) jogo.personagem = s.personagem;
     }
   } catch (e) { /* sem save, tudo bem */ }
@@ -81,41 +85,121 @@ document.addEventListener("pointerdown", () => {
   }
 }, { once: true });
 
+// ---------- FASES ----------
+// Cada fase tem um fundo (inspirado nas imagens em assets/Cenarios) e cores próprias.
+const ESTILOS = {
+  floresta: { fundo: "fundo-floresta", pedra: [96, 84, 58], grama: [96, 170, 60], escuro: 0.15 },
+  montanha: { fundo: "fundo-montanha", pedra: [112, 102, 108], grama: [96, 160, 64], escuro: 0.1 },
+  caverna: { fundo: "fundo-caverna", pedra: [72, 56, 92], grama: [150, 110, 200], escuro: 0.3 },
+};
+for (const fase in ESTILOS) loadSprite(ESTILOS[fase].fundo, `assets/fundos/${fase}.jpg`);
+
 // ---------- SALAS ----------
-// Legenda: = chão/parede   @ início do jogador   E inimigo   P item pulo duplo
-//          1 e 2 = portas (levam para outra sala)
+// Legenda: = pedra   b ponte de madeira   @ início do jogador   E inimigo
+//          P item pulo duplo   o moeda   ^ espinhos   L lava (morre na hora)
+//          1 e 2 = portas (levam para outra sala)   F = bandeira (vai para a próxima fase)
 const SALAS = {
-  inicio: {
+  floresta1: {
+    nome: "Floresta das Ruinas", fase: "floresta",
     mapa: [
-      "==============================",
-      "=                            =",
-      "=                            =",
-      "=                            =",
-      "=                            =",
-      "=                            =",
-      "=             ===            =",
-      "=     ===                    =",
-      "=                            =",
-      "=   @        E               2",
-      "==============================",
+      "================================================",
+      "=                                              =",
+      "=                                              =",
+      "=                                              =",
+      "=                                              =",
+      "=              oo               oo             =",
+      "=        oo   ====             ====            =",
+      "=       ====                           oo      =",
+      "=                    o   ====         ====     =",
+      "=  @        E             E                 E  2",
+      "====================   =========================",
     ],
-    portas: { 2: { para: "caverna", entrada: "1" } },
+    portas: { 2: { para: "floresta2", entrada: "1" } },
   },
-  caverna: {
+  floresta2: {
+    nome: "Floresta das Ruinas", fase: "floresta",
     mapa: [
-      "==============================",
-      "=                            =",
-      "=                            =",
-      "=                        P   =",
-      "=                      ====  =",
-      "=                            =",
-      "=         ===                =",
-      "=                  ===       =",
-      "=                            =",
-      "1       E        E           =",
-      "==============================",
+      "================================================",
+      "=                                              =",
+      "=                                              =",
+      "=                        P                     =",
+      "=                       ====                   =",
+      "=                    o        oo               =",
+      "=                   ===       ==               =",
+      "=                o                             =",
+      "=            o  ===                            =",
+      "1       E                           E  ^^  E  F=",
+      "============   ===============   ===============",
     ],
-    portas: { 1: { para: "inicio", entrada: "2" } },
+    portas: { 1: { para: "floresta1", entrada: "2" }, F: { para: "montanha1", entrada: "@" } },
+  },
+  montanha1: {
+    nome: "Montanha Enferrujada", fase: "montanha",
+    mapa: [
+      "========================================================",
+      "=                                                      =",
+      "=                                                      =",
+      "=                                                      =",
+      "=                                                      =",
+      "=                            o                         =",
+      "=                                       E oo           =",
+      "=               ooo    E               =======         =",
+      "=         ====bbbbbb========      ^^   =======         =",
+      "=  @      ====      ========   ===============    E   2=",
+      "==============      ========   =========================",
+    ],
+    portas: { 2: { para: "montanha2", entrada: "1" } },
+  },
+  montanha2: {
+    nome: "Montanha Enferrujada", fase: "montanha",
+    mapa: [
+      "========================================================",
+      "=                                                      =",
+      "=                                                      =",
+      "=                                                      =",
+      "=                              oo                      =",
+      "=                     o       ====                     =",
+      "=                     E      E                         =",
+      "=        o   o     ======                              =",
+      "=             ^^   ======   ========       E           =",
+      "1    E     ==============   ========   =========   E F =",
+      "========   ==============   ========   =================",
+    ],
+    portas: { 1: { para: "montanha1", entrada: "2" }, F: { para: "caverna1", entrada: "@" } },
+  },
+  caverna1: {
+    nome: "Caverna de Cristais", fase: "caverna",
+    mapa: [
+      "========================================================",
+      "=                                                      =",
+      "=                                                      =",
+      "=                                                      =",
+      "=                                                      =",
+      "=             ooo                                      =",
+      "=            =====                                     =",
+      "=                        oo                     ooo   2=",
+      "=              ^^       E                      =========",
+      "=  @        ======   =======       E^^   E     =========",
+      "=========LLL======LLL=======LLL=========================",
+    ],
+    portas: { 2: { para: "caverna2", entrada: "1" } },
+  },
+  caverna2: {
+    nome: "Caverna de Cristais", fase: "caverna",
+    mapa: [
+      "========================================================",
+      "=                                                      =",
+      "=                                                      =",
+      "=                                                      =",
+      "=                             oo                       =",
+      "=                                                      =",
+      "=          o         oo                                =",
+      "1           E          E ^^           oo               =",
+      "=======             ==========              ^^E   E  F =",
+      "=======      ^^     ==========       E    ==============",
+      "=======LLL=======LLL==========LLL=======================",
+    ],
+    portas: { 1: { para: "caverna1", entrada: "2" }, F: { para: "fim", entrada: null } },
   },
 };
 
@@ -123,6 +207,7 @@ const SALAS = {
 // Uma única cena serve para todas as salas.
 scene("sala", ({ id, entrada }) => {
   const sala = SALAS[id];
+  const estilo = ESTILOS[sala.fase];
   jogo.sala = id;
   salvar();
 
@@ -132,16 +217,48 @@ scene("sala", ({ id, entrada }) => {
   let vida = VIDA_MAX;
   let invencivel = 0;
 
+  // --- fundo da fase (mexe devagarzinho com a câmera) ---
+  const LARG_FUNDO = 800, ALT_FUNDO = 450;
+  const fundo = add([sprite(estilo.fundo), pos(0, -(ALT_FUNDO - ALTURA) / 2), fixed(), z(-10)]);
+  add([rect(LARGURA, ALTURA), pos(0, 0), color(0, 0, 0), opacity(estilo.escuro), fixed(), z(-9)]);
+
   // --- montar o mapa lendo cada letra ---
   sala.mapa.forEach((linha, l) => {
     [...linha].forEach((c, col) => {
       const x = col * T, y = l * T;
+      const chave = `${id}:${col}:${l}`; // identifica este objeto no save
       if (c === "=") {
-        add([rect(T, T), pos(x, y), color(70, 90, 110), area(), body({ isStatic: true }), "chao"]);
+        const variacao = (col + l) % 2 ? 8 : 0; // xadrez bem suave
+        const [r, g, b] = estilo.pedra;
+        add([rect(T, T), pos(x, y), color(r - variacao, g - variacao, b - variacao), area(), body({ isStatic: true }), "chao"]);
+        // tira de "grama" em cima das pedras que têm ar acima
+        if (sala.mapa[l - 1]?.[col] !== "=") {
+          add([rect(T, 7), pos(x, y), color(...estilo.grama), z(1)]);
+        }
+      } else if (c === "b") {
+        add([rect(T, 14), pos(x, y), color(130, 85, 45), outline(2, rgb(70, 40, 20)), area(), body({ isStatic: true }), "chao"]);
       } else if (c === "E") {
         criarInimigo(x + T / 2, y + T / 2);
       } else if (c === "P" && !jogo.habilidades.puloDuplo) {
         add([rect(16, 16), pos(x + T / 2, y + T / 2), anchor("center"), color(255, 220, 60), area(), "item"]);
+      } else if (c === "o" && !jogo.coletadas.includes(chave)) {
+        add([circle(7), pos(x + T / 2, y + T / 2), color(255, 205, 40), outline(2, rgb(170, 110, 0)), area(), "moeda", { chave }]);
+      } else if (c === "^") {
+        // dois espinhos por quadradinho
+        add([pos(x, y), area({ shape: new Rect(vec2(4, 14), 24, 18) }), "espinho", {
+          draw() {
+            for (let i = 0; i < 2; i++) {
+              drawTriangle({ p1: vec2(i * 16, T), p2: vec2(i * 16 + 8, 12), p3: vec2(i * 16 + 16, T), color: rgb(205, 210, 220) });
+            }
+          },
+        }]);
+      } else if (c === "L") {
+        add([rect(T, T - 6), pos(x, y + 6), color(255, 110, 20), area(), "lava"]);
+      } else if (c === "F") {
+        // bandeira: mastro + pano vermelho
+        const destino = sala.portas.F;
+        add([rect(4, 64), pos(x + 14, y - 32), color(120, 90, 50), area({ shape: new Rect(vec2(-12, 0), 28, 64) }), "porta", { destino }]);
+        add([rect(24, 16), pos(x + 18, y - 30), color(200, 40, 50), z(1)]);
       } else if (c in sala.portas) {
         const destino = sala.portas[c];
         add([rect(T, T * 2), pos(x, y - T), color(120, 60, 160), area(), "porta", { destino }]);
@@ -162,6 +279,7 @@ scene("sala", ({ id, entrada }) => {
     e.onUpdate(() => {
       e.move(e.dir * 50, 0);
       if (Math.abs(e.pos.x - e.x0) > 80) e.dir *= -1;
+      if (e.pos.y > altura + 200) destroy(e); // caiu num buraco
     });
   }
 
@@ -220,12 +338,19 @@ scene("sala", ({ id, entrada }) => {
     const cy = altura - ALTURA / 2;
     typeof setCamPos === "function" ? setCamPos(cx, cy) : camPos(cx, cy);
 
+    // o fundo anda mais devagar que a câmera (efeito de profundidade)
+    const progresso = largura > LARGURA ? (cx - LARGURA / 2) / (largura - LARGURA) : 0;
+    fundo.pos.x = -progresso * (LARG_FUNDO - LARGURA);
+
     // caiu da sala
     if (jogador.pos.y > altura + 100) morrer();
   });
 
   // --- eventos ---
-  jogador.onCollide("porta", (p) => go("sala", { id: p.destino.para, entrada: p.destino.entrada }));
+  jogador.onCollide("porta", (p) => {
+    if (p.destino.para === "fim") go("fim");
+    else go("sala", { id: p.destino.para, entrada: p.destino.entrada });
+  });
 
   jogador.onCollide("item", (i) => {
     destroy(i);
@@ -234,32 +359,65 @@ scene("sala", ({ id, entrada }) => {
     aviso("Pulo duplo! Pule de novo no ar");
   });
 
-  jogador.onCollide("inimigo", () => {
+  jogador.onCollide("moeda", (m) => {
+    destroy(m);
+    jogo.coletadas.push(m.chave);
+    jogo.moedas++;
+    salvar();
+  });
+
+  // dano (inimigo ou espinho): perde 1 de vida e fica invencível por 1 segundo
+  function machucar() {
     if (invencivel > 0) return;
     invencivel = 1;
     vida--;
     jogador.jump(250);
     if (vida <= 0) morrer();
-  });
+  }
+  jogador.onCollide("inimigo", machucar);
+  jogador.onCollide("espinho", machucar);
+  jogador.onCollide("lava", () => morrer());
 
   function morrer() {
-    go("sala", { id: jogo.sala, entrada: id === "inicio" ? "@" : primeiraEntrada(id) });
+    go("sala", { id, entrada: primeiraEntrada(id) });
   }
 
   // --- interface (fica parada na tela) ---
-  const textoVida = add([text("", { size: 16 }), pos(12, 10), fixed(), color(255, 255, 255)]);
-  textoVida.onUpdate(() => (textoVida.text = "Vida: " + vida));
+  const textoVida = add([text("", { size: 16 }), pos(12, 10), fixed(), color(255, 255, 255), z(100)]);
+  textoVida.onUpdate(() => (textoVida.text = `Vida: ${vida}   Moedas: ${jogo.moedas}`));
 
-  function aviso(msg) {
-    const t = add([text(msg, { size: 16 }), pos(LARGURA / 2, 50), anchor("center"), fixed(), color(255, 220, 60)]);
+  function aviso(msg, cor = [255, 220, 60]) {
+    const t = add([text(msg, { size: 16 }), pos(LARGURA / 2, 50), anchor("center"), fixed(), color(...cor), z(100)]);
     wait(3, () => destroy(t));
   }
+  aviso(sala.nome, [255, 255, 255]); // mostra o nome da fase ao entrar
 });
 
-// Ao morrer em uma sala sem "@", volta pela primeira porta dela
+// Ao morrer, volta para o início da sala ("@") ou pela primeira porta dela
 function primeiraEntrada(id) {
+  if (SALAS[id].mapa.some((linha) => linha.includes("@"))) return "@";
   return Object.keys(SALAS[id].portas)[0];
 }
+
+// ---------- FIM DO JOGO ----------
+scene("fim", () => {
+  add([text("Parabens!", { size: 40 }), pos(LARGURA / 2, 120), anchor("center"), color(255, 220, 60)]);
+  add([text(`Voce terminou as fases!\nMoedas: ${jogo.moedas}`, { size: 20, align: "center" }), pos(LARGURA / 2, 200), anchor("center")]);
+  add([text("Toque para jogar de novo", { size: 16 }), pos(LARGURA / 2, 290), anchor("center"), color(180, 180, 180)]);
+  const recomecar = () => {
+    jogo.sala = "floresta1";
+    jogo.moedas = 0;
+    jogo.coletadas = [];
+    jogo.habilidades.puloDuplo = false;
+    salvar();
+    go("sala", { id: "floresta1", entrada: "@" });
+  };
+  // espera um pouquinho para um toque sem querer não pular o fim
+  wait(1, () => {
+    onKeyPress("space", recomecar);
+    document.addEventListener("pointerdown", recomecar, { once: true });
+  });
+});
 
 // ---------- COMEÇAR ----------
 carregar();
@@ -274,7 +432,7 @@ onLoad(() => {
 });
 
 function comecar() {
-  go("sala", { id: jogo.sala, entrada: jogo.sala === "inicio" ? "@" : primeiraEntrada(jogo.sala) });
+  go("sala", { id: jogo.sala, entrada: primeiraEntrada(jogo.sala) });
 }
 
 for (const carta of document.querySelectorAll(".carta")) {

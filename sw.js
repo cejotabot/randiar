@@ -1,10 +1,11 @@
 // Service worker: deixa o jogo funcionar sem internet.
 // IMPORTANTE: troque o número da versão a cada publicação, senão o celular fica com a versão antiga.
-const CACHE = "moleques-v2";
+const CACHE = "moleques-v3";
 const ARQUIVOS = [
   "./", "index.html", "game.js", "manifest.json", "lib/kaplay.mjs",
   "assets/icon-192.png", "assets/icon-512.png",
   "assets/characters/rottweiler.png", "assets/characters/beagle.png", "assets/characters/pastor.png",
+  "assets/fundos/floresta.jpg", "assets/fundos/montanha.jpg", "assets/fundos/caverna.jpg",
 ];
 
 self.addEventListener("install", (e) => {
