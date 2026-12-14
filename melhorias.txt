@@ -1,0 +1,34 @@
+melhorias
+
+tirar as armas e colocar ataques de cahorro como mordida
+criar diferentes tipos de poderes q sao conqustados durante os jogos
+criar uma lojinha itens por moedas coletadas
+mudar os mapas, para q tenha saida para baixo, para cima, e para os dois lados. de forma q seja um mapa completo no modelo hollow night silk song.
+
+as moedas nao devem estar no jogo devem ser ganhas matando os inimigos, qto mais dificil mais moedas
+criar os sons para efeitos especiais, pulos mordidas, pegar moedas, levar ataque,
+
+
+desenhos
+criar mais 6 inimigos com ataques diferentes
+criar desenhos para super poderes e ataques criados
+criar mais 3 cenarios diferentes
+criar mais 3 chefoes diferentes
+criar desenhos para as movimentacoes de todos os inimigos e herois
+
+
+Super poderes
+dash
+pulo duplo
+mordida para cima
+mordida pulando
+mordida p baixo
+super mordida
+escorregada
+
+
+itens
+racao de cura
+vacina para curar doencas de ataques de alguns robos
+carne para aumentar a forca
+

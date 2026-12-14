@@ -9,17 +9,46 @@
   <title>Jogo dos Moleques</title>
   <style>
     html, body { margin: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #000; }
-    body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      font-family: sans-serif; }
     canvas { display: block; }
-    /* Botões de toque (ficam por cima do jogo) */
+
+    /* ---------- Botões de toque (ficam por cima do jogo) ---------- */
     .btn {
-      position: fixed; width: 80px; height: 80px; border-radius: 50%;
+      position: fixed; width: 68px; height: 68px; border-radius: 50%; z-index: 4;
       background: rgba(255,255,255,.22); border: 2px solid rgba(255,255,255,.5);
-      color: #fff; font: bold 28px sans-serif; display: none; align-items: center; justify-content: center;
+      color: #fff; font: bold 22px sans-serif; display: none; align-items: center; justify-content: center;
     }
+    .btn.peq { width: 54px; height: 54px; font-size: 18px; }
+    .btn.txt { font-size: 13px; }
+    .btn:active, .btn.ativo { background: rgba(255,255,255,.45); }
     body.jogando .btn { display: flex; }
-    /* Tela inicial: escolher o personagem */
-    #escolha { position: fixed; inset: 0; z-index: 5; background: #101820; color: #fff; font-family: sans-serif;
+    /* só aparecem quando fazem sentido */
+    body:not(.tem-dash) #dash { display: none; }
+    body:not(.perto) #agir { display: none; }
+    :root { --m: 14px; }
+    /* lado esquerdo: andar (e cima/baixo em cima) */
+    #esq   { left: calc(var(--m) + env(safe-area-inset-left));  bottom: calc(var(--m) + env(safe-area-inset-bottom)); }
+    #dir   { left: calc(var(--m) + 80px + env(safe-area-inset-left)); bottom: calc(var(--m) + env(safe-area-inset-bottom)); }
+    #cima  { left: calc(var(--m) + env(safe-area-inset-left));  bottom: calc(var(--m) + 80px + env(safe-area-inset-bottom)); }
+    #baixo { left: calc(var(--m) + 80px + env(safe-area-inset-left)); bottom: calc(var(--m) + 80px + env(safe-area-inset-bottom)); }
+    /* lado direito: pular, morder, dash, item, agir */
+    #pulo  { right: calc(var(--m) + env(safe-area-inset-right)); bottom: calc(var(--m) + env(safe-area-inset-bottom)); width: 76px; height: 76px; }
+    #morder{ right: calc(var(--m) + 88px + env(safe-area-inset-right)); bottom: calc(var(--m) + env(safe-area-inset-bottom)); width: 76px; height: 76px; }
+    #dash  { right: calc(var(--m) + env(safe-area-inset-right)); bottom: calc(var(--m) + 88px + env(safe-area-inset-bottom)); }
+    #item  { right: calc(var(--m) + 64px + env(safe-area-inset-right)); bottom: calc(var(--m) + 88px + env(safe-area-inset-bottom)); }
+    #agir  { right: calc(var(--m) + 128px + env(safe-area-inset-right)); bottom: calc(var(--m) + 88px + env(safe-area-inset-bottom));
+      background: rgba(240,140,40,.7); }
+    /* botão de pausa e tela cheia (em cima, à direita) */
+    .topo { position: fixed; top: calc(8px + env(safe-area-inset-top)); z-index: 6; display: none; width: 44px; height: 44px;
+      padding: 0; font-size: 20px; opacity: .8; border: 0; border-radius: 10px; background: #f08c28; color: #101820; font-weight: bold; }
+    #pausa { right: calc(8px + env(safe-area-inset-right)); }
+    #miniTela { right: calc(60px + env(safe-area-inset-right)); }
+    body.jogando #pausa { display: block; }
+    body.jogando:not(.cheia) #miniTela { display: block; }
+
+    /* ---------- Tela inicial: escolher o personagem ---------- */
+    #escolha { position: fixed; inset: 0; z-index: 5; background: #101820; color: #fff;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: auto; }
     body.jogando #escolha { display: none; }
     #escolha h1 { margin: 0; font-size: 22px; }
@@ -29,19 +58,39 @@
     .carta img { height: 18vh; max-height: 100px; width: auto; }
     .carta:active, .carta:hover { border-color: #f08c28; }
     .carta.ultimo { border-color: #f0c040; }
-    /* Botão de tela cheia */
-    .botaoTelaCheia { background: #f08c28; color: #101820; border: 0; border-radius: 12px; padding: 8px 20px;
+    .botaoTelaCheia, .botao { background: #f08c28; color: #101820; border: 0; border-radius: 12px; padding: 8px 20px;
       font: bold 16px sans-serif; cursor: pointer; }
-    #miniTela { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right));
-      z-index: 6; display: none; width: 44px; height: 44px; padding: 0; font-size: 22px; opacity: .7; }
-    body.jogando:not(.cheia) #miniTela { display: block; }
-    #esq   { left: calc(16px + env(safe-area-inset-left));  bottom: calc(16px + env(safe-area-inset-bottom)); }
-    #dir   { left: calc(110px + env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); }
-    #ataque{ right: calc(110px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); }
-    #pulo  { right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); }
-    /* Aviso para girar o celular */
+    .botao.cinza { background: #3a5068; color: #fff; }
+    .botao.perigo { background: #b23a3a; color: #fff; }
+    #miniTela.botaoTelaCheia { padding: 0; }
+
+    /* ---------- Avisos, menu de pausa e loja ---------- */
+    #aviso { position: fixed; top: calc(52px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 7;
+      background: rgba(16,24,32,.88); color: #ffd23c; border: 2px solid #ffd23c; border-radius: 12px; padding: 8px 16px;
+      font: bold 16px sans-serif; text-align: center; display: none; max-width: 80vw; pointer-events: none; }
+    #aviso small { display: block; color: #fff; font-weight: normal; font-size: 13px; margin-top: 2px; }
+    .overlay { position: fixed; inset: 0; z-index: 8; background: rgba(0,0,0,.72); display: none;
+      align-items: center; justify-content: center; }
+    .overlay.aberto { display: flex; }
+    .painel { background: #1b2733; color: #fff; border: 3px solid #3a5068; border-radius: 16px; padding: 12px 16px;
+      width: min(92vw, 640px); max-height: 92vh; overflow: auto; box-sizing: border-box; }
+    .painel h2 { margin: 0 0 8px; font-size: 20px; }
+    .abas { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .abas .botao { padding: 6px 14px; font-size: 14px; }
+    .abas .botao.sel { background: #ffd23c; }
+    .aba { display: none; }
+    .aba.sel { display: block; }
+    #mapaCanvas { width: 100%; background: #0e151c; border-radius: 8px; }
+    .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; font-size: 14px; }
+    .grade div { background: #243444; border-radius: 8px; padding: 6px 8px; }
+    .grade .off { opacity: .4; }
+    .produto { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #243444;
+      border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+    .produto b { font-size: 16px; } .produto span { font-size: 13px; color: #c8d4e0; display: block; }
+
+    /* ---------- Aviso para girar o celular ---------- */
     #girar { display: none; position: fixed; inset: 0; background: #101820; color: #fff;
-      font: 24px sans-serif; align-items: center; justify-content: center; text-align: center; z-index: 10; }
+      font: 24px sans-serif; align-items: center; justify-content: center; text-align: center; z-index: 20; }
     @media (orientation: portrait) { #girar { display: flex; } }
   </style>
 </head>
@@ -55,11 +104,52 @@
     </div>
     <button class="botaoTelaCheia" id="telaCheia">⛶ Tela cheia</button>
   </div>
-  <button class="botaoTelaCheia" id="miniTela" aria-label="Tela cheia">⛶</button>
+
+  <button class="topo botaoTelaCheia" id="miniTela" aria-label="Tela cheia">⛶</button>
+  <button class="topo" id="pausa" aria-label="Pausa e mapa">☰</button>
+
+  <!-- controles de toque -->
   <div class="btn" id="esq">◀</div>
   <div class="btn" id="dir">▶</div>
-  <div class="btn" id="ataque">⚔</div>
-  <div class="btn" id="pulo">▲</div>
+  <div class="btn peq" id="cima">▲</div>
+  <div class="btn peq" id="baixo">▼</div>
+  <div class="btn txt" id="pulo">PULA</div>
+  <div class="btn txt" id="morder">MORDE</div>
+  <div class="btn peq txt" id="dash">DASH</div>
+  <div class="btn peq txt" id="item">ITEM</div>
+  <div class="btn peq txt" id="agir">AGIR</div>
+
+  <div id="aviso"></div>
+
+  <!-- menu de pausa: mapa, itens e opções -->
+  <div class="overlay" id="menu">
+    <div class="painel">
+      <div class="abas">
+        <button class="botao sel" data-aba="mapa">🗺 Mapa</button>
+        <button class="botao" data-aba="itens">🎒 Itens</button>
+        <button class="botao" data-aba="opcoes">⚙ Opções</button>
+        <button class="botao cinza" id="fecharMenu">▶ Continuar</button>
+      </div>
+      <div class="aba sel" id="aba-mapa"><canvas id="mapaCanvas" width="600" height="260"></canvas></div>
+      <div class="aba" id="aba-itens"></div>
+      <div class="aba" id="aba-opcoes">
+        <p><button class="botao" id="btnSom">Som: ligado</button></p>
+        <p><button class="botaoTelaCheia botao" id="telaCheia2">⛶ Tela cheia</button></p>
+        <p><button class="botao perigo" id="btnReiniciar">Recomeçar do zero</button></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- loja -->
+  <div class="overlay" id="loja">
+    <div class="painel">
+      <h2>🐱 Lojinha do Gato</h2>
+      <div id="lojaMoedas"></div>
+      <div id="lojaProdutos"></div>
+      <p><button class="botao cinza" id="fecharLoja">Fechar</button></p>
+    </div>
+  </div>
+
   <div id="girar">Gire o celular 📱↻<br>para jogar deitado</div>
   <script type="module" src="game.js"></script>
 </body>
