@@ -20,18 +20,18 @@
     body.jogando .btn { display: flex; }
     /* Tela inicial: escolher o personagem */
     #escolha { position: fixed; inset: 0; z-index: 5; background: #101820; color: #fff; font-family: sans-serif;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: auto; }
     body.jogando #escolha { display: none; }
-    #escolha h1 { margin: 0; font-size: 26px; }
+    #escolha h1 { margin: 0; font-size: 22px; }
     #cartas { display: flex; gap: 16px; }
     .carta { background: #1d2b38; color: #fff; border: 3px solid #3a5068; border-radius: 14px; padding: 10px 14px;
       font: bold 18px sans-serif; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
-    .carta img { height: 22vh; max-height: 130px; width: auto; }
+    .carta img { height: 18vh; max-height: 100px; width: auto; }
     .carta:active, .carta:hover { border-color: #f08c28; }
     .carta.ultimo { border-color: #f0c040; }
     /* Botão de tela cheia */
-    .botaoTelaCheia { background: #f08c28; color: #101820; border: 0; border-radius: 12px; padding: 10px 22px;
-      font: bold 18px sans-serif; cursor: pointer; }
+    .botaoTelaCheia { background: #f08c28; color: #101820; border: 0; border-radius: 12px; padding: 8px 20px;
+      font: bold 16px sans-serif; cursor: pointer; }
     #miniTela { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right));
       z-index: 6; display: none; width: 44px; height: 44px; padding: 0; font-size: 22px; opacity: .7; }
     body.jogando:not(.cheia) #miniTela { display: block; }

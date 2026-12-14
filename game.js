@@ -88,15 +88,24 @@ const raiz = document.documentElement;
 const pedirTelaCheia = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
 const telaCheiaAtiva = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 
-function entrarTelaCheia() {
+async function entrarTelaCheia(botao) {
   if (telaCheiaAtiva() || !pedirTelaCheia) return;
-  Promise.resolve(pedirTelaCheia.call(raiz))
-    .then(() => screen.orientation?.lock?.("landscape").catch(() => {})) // deitado (só funciona em tela cheia)
-    .catch(() => {});
+  try {
+    await pedirTelaCheia.call(raiz, { navigationUI: "hide" });
+  } catch (erro) {
+    // se não deu, mostra o motivo no botão (ajuda a descobrir o problema)
+    if (botao) {
+      const antes = botao.textContent;
+      botao.textContent = "Nao deu: " + (erro?.name || erro);
+      setTimeout(() => (botao.textContent = antes), 4000);
+    }
+    return;
+  }
+  try { await screen.orientation.lock("landscape"); } catch (e) { /* deitado: nem todo aparelho deixa */ }
 }
-function alternarTelaCheia() {
+function alternarTelaCheia(botao) {
   if (telaCheiaAtiva()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-  else entrarTelaCheia();
+  else entrarTelaCheia(botao);
 }
 function marcarTelaCheia() {
   document.body.classList.toggle("cheia", telaCheiaAtiva());
@@ -104,7 +113,7 @@ function marcarTelaCheia() {
 document.addEventListener("fullscreenchange", marcarTelaCheia);
 document.addEventListener("webkitfullscreenchange", marcarTelaCheia);
 for (const botao of document.querySelectorAll(".botaoTelaCheia")) {
-  botao.addEventListener("click", alternarTelaCheia);
+  botao.addEventListener("click", () => alternarTelaCheia(botao));
   // iPhone não tem tela cheia no navegador: o jeito é instalar o app
   if (!pedirTelaCheia) botao.textContent = "Para tela cheia: instale o app (menu do navegador)";
 }
