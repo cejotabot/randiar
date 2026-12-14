@@ -5,8 +5,11 @@
 import kaplay from "./lib/kaplay.mjs";
 
 // ---------- CONFIG ----------
-const LARGURA = 640;   // tamanho da "tela" do jogo (16:9)
-const ALTURA = 360;
+const ALTURA = 360;    // altura da "tela" do jogo
+// A largura se adapta ao formato da tela do celular, para o jogo ocupar tudo sem faixas pretas.
+// (usa o lado maior / lado menor, assim não importa se abriu em pé ou deitado)
+const formato = Math.max(innerWidth, innerHeight) / Math.min(innerWidth, innerHeight);
+const LARGURA = Math.round(Math.min(Math.max(ALTURA * formato, 640), 900));
 const T = 32;          // tamanho de cada quadradinho do mapa
 const VEL = 160;       // velocidade de andar
 const FORCA_PULO = 560;
@@ -15,7 +18,7 @@ const VIDA_MAX = 5;
 kaplay({
   width: LARGURA,
   height: ALTURA,
-  letterbox: true,     // mantém a proporção, com faixas pretas se precisar
+  letterbox: true,     // mantém a proporção (faixas pretas só em telas muito diferentes)
   texFilter: "linear", // imagens pintadas ficam suaves (não "pixeladas")
   touchToMouse: false,
   background: [16, 24, 32],
@@ -92,10 +95,21 @@ const ESTILOS = {
   montanha: { fundo: "fundo-montanha", pedra: [112, 102, 108], grama: [96, 160, 64], escuro: 0.1 },
   caverna: { fundo: "fundo-caverna", pedra: [72, 56, 92], grama: [150, 110, 200], escuro: 0.3 },
 };
+// ---------- ROBÔS INIMIGOS ----------
+// Cada tipo tem seu jeito (as descrições vieram da imagem das crianças).
+//  alt = altura na tela, vel = velocidade andando, vida = golpes para derrotar, dano = vidas que tira
+const ROBOS = {
+  sentinela: { alt: 28, vel: 70, vida: 1, dano: 1 },  // rápido e ágil, alerta os outros robôs
+  soldado: { alt: 40, vel: 45, vida: 2, dano: 1 },    // o inimigo padrão, atira de longe
+  bruto: { alt: 54, vel: 25, vida: 5, dano: 2 },      // lento, resistente e muito perigoso
+};
+for (const tipo in ROBOS) loadSprite("robo-" + tipo, `assets/inimigos/${tipo}.png`);
+
 for (const fase in ESTILOS) loadSprite(ESTILOS[fase].fundo, `assets/fundos/${fase}.jpg`);
 
 // ---------- SALAS ----------
-// Legenda: = pedra   b ponte de madeira   @ início do jogador   E inimigo
+// Legenda: = pedra   b ponte de madeira   @ início do jogador   E soldado
+//          S sentinela   B bruto (E = soldado)
 //          P item pulo duplo   o moeda   ^ espinhos   L lava (morre na hora)
 //          1 e 2 = portas (levam para outra sala)   F = bandeira (vai para a próxima fase)
 const SALAS = {
@@ -111,7 +125,7 @@ const SALAS = {
       "=        oo   ====             ====            =",
       "=       ====                           oo      =",
       "=                    o   ====         ====     =",
-      "=  @        E             E                 E  2",
+      "=  @        S             E                 E  2",
       "====================   =========================",
     ],
     portas: { 2: { para: "floresta2", entrada: "1" } },
@@ -128,7 +142,7 @@ const SALAS = {
       "=                   ===       ==               =",
       "=                o                             =",
       "=            o  ===                            =",
-      "1       E                           E  ^^  E  F=",
+      "1       S                           E  ^^  E  F=",
       "============   ===============   ===============",
     ],
     portas: { 1: { para: "floresta1", entrada: "2" }, F: { para: "montanha1", entrada: "@" } },
@@ -143,9 +157,9 @@ const SALAS = {
       "=                                                      =",
       "=                            o                         =",
       "=                                       E oo           =",
-      "=               ooo    E               =======         =",
+      "=               ooo    S               =======         =",
       "=         ====bbbbbb========      ^^   =======         =",
-      "=  @      ====      ========   ===============    E   2=",
+      "=  @      ====      ========   ===============    B   2=",
       "==============      ========   =========================",
     ],
     portas: { 2: { para: "montanha2", entrada: "1" } },
@@ -161,8 +175,8 @@ const SALAS = {
       "=                     o       ====                     =",
       "=                     E      E                         =",
       "=        o   o     ======                              =",
-      "=             ^^   ======   ========       E           =",
-      "1    E     ==============   ========   =========   E F =",
+      "=             ^^   ======   ========       B           =",
+      "1    S     ==============   ========   =========   E F =",
       "========   ==============   ========   =================",
     ],
     portas: { 1: { para: "montanha1", entrada: "2" }, F: { para: "caverna1", entrada: "@" } },
@@ -178,8 +192,8 @@ const SALAS = {
       "=             ooo                                      =",
       "=            =====                                     =",
       "=                        oo                     ooo   2=",
-      "=              ^^       E                      =========",
-      "=  @        ======   =======       E^^   E     =========",
+      "=              ^^       S                      =========",
+      "=  @        ======   =======       B^^   E     =========",
       "=========LLL======LLL=======LLL=========================",
     ],
     portas: { 2: { para: "caverna2", entrada: "1" } },
@@ -194,9 +208,9 @@ const SALAS = {
       "=                             oo                       =",
       "=                                                      =",
       "=          o         oo                                =",
-      "1           E          E ^^           oo               =",
-      "=======             ==========              ^^E   E  F =",
-      "=======      ^^     ==========       E    ==============",
+      "1           S          E ^^           oo               =",
+      "=======             ==========              ^^E   B  F =",
+      "=======      ^^     ==========       B    ==============",
       "=======LLL=======LLL==========LLL=======================",
     ],
     portas: { 1: { para: "caverna1", entrada: "2" }, F: { para: "fim", entrada: null } },
@@ -218,8 +232,10 @@ scene("sala", ({ id, entrada }) => {
   let invencivel = 0;
 
   // --- fundo da fase (mexe devagarzinho com a câmera) ---
-  const LARG_FUNDO = 800, ALT_FUNDO = 450;
-  const fundo = add([sprite(estilo.fundo), pos(0, -(ALT_FUNDO - ALTURA) / 2), fixed(), z(-10)]);
+  // a imagem de fundo (800x450) é esticada o quanto precisar para cobrir a tela toda
+  const zoomFundo = Math.max(LARGURA / 800, ALTURA / 450);
+  const LARG_FUNDO = 800 * zoomFundo, ALT_FUNDO = 450 * zoomFundo;
+  const fundo = add([sprite(estilo.fundo), scale(zoomFundo), pos(0, -(ALT_FUNDO - ALTURA) / 2), fixed(), z(-10)]);
   add([rect(LARGURA, ALTURA), pos(0, 0), color(0, 0, 0), opacity(estilo.escuro), fixed(), z(-9)]);
 
   // --- montar o mapa lendo cada letra ---
@@ -237,8 +253,8 @@ scene("sala", ({ id, entrada }) => {
         }
       } else if (c === "b") {
         add([rect(T, 14), pos(x, y), color(130, 85, 45), outline(2, rgb(70, 40, 20)), area(), body({ isStatic: true }), "chao"]);
-      } else if (c === "E") {
-        criarInimigo(x + T / 2, y + T / 2);
+      } else if (c === "E" || c === "S" || c === "B") {
+        criarInimigo({ E: "soldado", S: "sentinela", B: "bruto" }[c], x + T / 2, y + T);
       } else if (c === "P" && !jogo.habilidades.puloDuplo) {
         add([rect(16, 16), pos(x + T / 2, y + T / 2), anchor("center"), color(255, 220, 60), area(), "item"]);
       } else if (c === "o" && !jogo.coletadas.includes(chave)) {
@@ -270,17 +286,81 @@ scene("sala", ({ id, entrada }) => {
     });
   });
 
-  // --- inimigo: anda de um lado pro outro ---
-  function criarInimigo(x, y) {
+  // --- robôs inimigos ---
+  // Todos andam de um lado pro outro. Quando um sentinela vê o jogador, ele dá o alarme e
+  // todos os robôs da sala correm atrás do jogador por uns segundos.
+  function criarInimigo(tipo, x, yChao) {
+    const cfg = ROBOS[tipo];
     const e = add([
-      rect(24, 24), pos(x, y), anchor("center"), color(220, 60, 70),
-      area(), body(), "inimigo", { dir: 1, x0: x },
+      sprite("robo-" + tipo), scale(cfg.alt / 128), color(255, 255, 255),
+      pos(x, yChao - cfg.alt / 2 - 1), anchor("center"), area(), body(),
+      "inimigo",
+      {
+        tipo, dir: 1, x0: x, vida: cfg.vida, vidaMax: cfg.vida, dano: cfg.dano, alerta: 0, tiro: 1.5,
+        // barrinha de vida (só para quem aguenta mais de 1 golpe e já levou dano)
+        draw() {
+          if (this.vidaMax > 1 && this.vida < this.vidaMax) {
+            drawRect({ pos: vec2(-50, -84), width: 100, height: 10, color: rgb(40, 0, 0) });
+            drawRect({ pos: vec2(-50, -84), width: (100 * this.vida) / this.vidaMax, height: 10, color: rgb(230, 50, 50) });
+          }
+        },
+      },
     ]);
+
+    // levar um golpe do jogador
+    e.tomarDano = () => {
+      e.vida--;
+      e.color = rgb(255, 90, 90); // pisca em vermelho
+      wait(0.12, () => e.exists() && (e.color = rgb(255, 255, 255)));
+      e.pos.x += jogador.dir * (tipo === "bruto" ? 4 : 14); // empurrãozinho (o bruto quase não sai do lugar)
+      if (e.vida <= 0) destroy(e);
+    };
+
     e.onUpdate(() => {
-      e.move(e.dir * 50, 0);
-      if (Math.abs(e.pos.x - e.x0) > 80) e.dir *= -1;
+      e.alerta = Math.max(0, e.alerta - dt());
+      const dx = jogador.pos.x - e.pos.x;
+      const dy = Math.abs(jogador.pos.y - e.pos.y);
+      let vel = cfg.vel;
+
+      if (e.alerta > 0) {
+        // alarme ligado: corre atrás do jogador (sem se afastar demais do seu cantinho)
+        e.dir = Math.sign(dx) || e.dir;
+        vel = cfg.vel * 1.8;
+        if (Math.abs(e.pos.x - e.x0) > 220 && Math.sign(e.pos.x - e.x0) === e.dir) vel = 0;
+      } else {
+        if (Math.abs(e.pos.x - e.x0) > 80) e.dir = -Math.sign(e.pos.x - e.x0);
+      }
+
+      if (tipo === "sentinela" && e.alerta <= 0 && Math.abs(dx) < 190 && dy < 70) {
+        // viu o jogador: dá o alarme!
+        get("inimigo").forEach((o) => (o.alerta = 5));
+        const aviso = add([text("!", { size: 24 }), pos(e.pos.x, e.pos.y - 26), anchor("center"), color(255, 60, 60), z(50)]);
+        wait(0.8, () => destroy(aviso));
+      }
+
+      if (tipo === "soldado" && Math.abs(dx) < 240 && dy < 70) {
+        // vê o jogador: para, olha para ele e atira
+        e.dir = Math.sign(dx) || e.dir;
+        vel = 0;
+        e.tiro -= dt();
+        if (e.tiro <= 0) {
+          e.tiro = 1.8;
+          const dirTiro = e.dir;
+          const bala = add([
+            rect(12, 5), pos(e.pos.x + dirTiro * 26, e.pos.y - 4), anchor("center"),
+            color(255, 80, 60), area(), "bala",
+          ]);
+          bala.onUpdate(() => bala.move(dirTiro * 190, 0));
+          bala.onCollide("chao", () => destroy(bala));
+          wait(1.6, () => bala.exists() && destroy(bala));
+        }
+      }
+
+      e.move(e.dir * vel, 0);
+      e.flipX = e.dir < 0; // os desenhos olham para a direita
       if (e.pos.y > altura + 200) destroy(e); // caiu num buraco
     });
+    return e;
   }
 
   // --- jogador ---
@@ -308,7 +388,12 @@ scene("sala", ({ id, entrada }) => {
       color(255, 255, 255), opacity(0.7), area(), "golpe",
     ]);
     golpe.onUpdate(() => (golpe.pos = jogador.pos.add(jogador.dir * 26, 0)));
-    golpe.onCollide("inimigo", (e) => destroy(e));
+    const acertados = new Set(); // cada robô leva no máximo 1 dano por golpe
+    golpe.onCollide("inimigo", (e) => {
+      if (acertados.has(e)) return;
+      acertados.add(e);
+      e.tomarDano();
+    });
     wait(0.15, () => destroy(golpe));
   }
 
@@ -367,15 +452,16 @@ scene("sala", ({ id, entrada }) => {
   });
 
   // dano (inimigo ou espinho): perde 1 de vida e fica invencível por 1 segundo
-  function machucar() {
+  function machucar(dano = 1) {
     if (invencivel > 0) return;
     invencivel = 1;
-    vida--;
+    vida -= dano;
     jogador.jump(250);
     if (vida <= 0) morrer();
   }
-  jogador.onCollide("inimigo", machucar);
-  jogador.onCollide("espinho", machucar);
+  jogador.onCollide("inimigo", (e) => machucar(e.dano));
+  jogador.onCollide("espinho", () => machucar(1));
+  jogador.onCollide("bala", (b) => { destroy(b); machucar(1); });
   jogador.onCollide("lava", () => morrer());
 
   function morrer() {
