@@ -97,12 +97,27 @@ const ESTILOS = {
 };
 // ---------- ROBÔS INIMIGOS ----------
 // Cada tipo tem seu jeito (as descrições vieram da imagem das crianças).
-//  alt = altura na tela, vel = velocidade andando, vida = golpes para derrotar, dano = vidas que tira
+//  alt = altura do desenho, caixa = [largura, altura] do corpo que bate nas coisas,
+//  vel = velocidade andando, vida = golpes para derrotar, dano = vidas que tira ao encostar
 const ROBOS = {
-  sentinela: { alt: 28, vel: 70, vida: 1, dano: 1 },  // rápido e ágil, alerta os outros robôs
-  soldado: { alt: 40, vel: 45, vida: 2, dano: 1 },    // o inimigo padrão, atira de longe
-  bruto: { alt: 54, vel: 25, vida: 5, dano: 2 },      // lento, resistente e muito perigoso
+  sentinela: { alt: 28, caixa: [36, 22], vel: 70, vida: 1, dano: 1 }, // rápido e ágil, pula, alerta os outros
+  soldado: { alt: 40, caixa: [20, 38], vel: 45, vida: 2, dano: 1 },   // o inimigo padrão, atira de longe
+  bruto: { alt: 54, caixa: [40, 52], vel: 25, vida: 5, dano: 1 },     // lento, resistente, dá soco (2 de dano)
 };
+
+// Movimento dos bonecos: como cada um é uma imagem só, a gente balança, amassa e estica o desenho.
+//   visual = o desenho, k = tamanho dele, yBase = onde fica o "pé" em relação ao corpo
+function animar(visual, k, yBase, andando, noChao) {
+  let sx = k, sy = k, pulinho = 0, giro = 0;
+  if (!noChao) { sx = k * 0.93; sy = k * 1.07; }                 // no ar: estica
+  else if (andando) {                                             // andando: balança e quica
+    const s = Math.sin(time() * 18);
+    sx = k * (1 + 0.04 * s); sy = k * (1 - 0.05 * s); pulinho = Math.abs(s) * 2.5; giro = s * 3;
+  } else sy = k * (1 + 0.02 * Math.sin(time() * 3));              // parado: respira
+  visual.scale = vec2(sx, sy);
+  visual.pos.y = yBase - pulinho;
+  visual.angle = giro;
+}
 for (const tipo in ROBOS) loadSprite("robo-" + tipo, `assets/inimigos/${tipo}.png`);
 
 for (const fase in ESTILOS) loadSprite(ESTILOS[fase].fundo, `assets/fundos/${fase}.jpg`);
@@ -289,32 +304,48 @@ scene("sala", ({ id, entrada }) => {
   // --- robôs inimigos ---
   // Todos andam de um lado pro outro. Quando um sentinela vê o jogador, ele dá o alarme e
   // todos os robôs da sala correm atrás do jogador por uns segundos.
+  // O "corpo" (que bate nas coisas) é separado do "visual" (o desenho, que balança).
   function criarInimigo(tipo, x, yChao) {
     const cfg = ROBOS[tipo];
+    const [cw, ch] = cfg.caixa;
+    const k = cfg.alt / 128;
     const e = add([
-      sprite("robo-" + tipo), scale(cfg.alt / 128), color(255, 255, 255),
-      pos(x, yChao - cfg.alt / 2 - 1), anchor("center"), area(), body(),
+      pos(x, yChao - ch / 2 - 1), anchor("center"), area({ shape: new Rect(vec2(0, 0), cw, ch) }), body(),
       "inimigo",
       {
-        tipo, dir: 1, x0: x, vida: cfg.vida, vidaMax: cfg.vida, dano: cfg.dano, alerta: 0, tiro: 1.5,
+        tipo, dir: 1, x0: x, vida: cfg.vida, vidaMax: cfg.vida, dano: cfg.dano, alerta: 0,
+        tiro: 1.5, pulo: rand(0.5, 2), soco: 0, esperaSoco: 1, punho: null,
         // barrinha de vida (só para quem aguenta mais de 1 golpe e já levou dano)
         draw() {
           if (this.vidaMax > 1 && this.vida < this.vidaMax) {
-            drawRect({ pos: vec2(-50, -84), width: 100, height: 10, color: rgb(40, 0, 0) });
-            drawRect({ pos: vec2(-50, -84), width: (100 * this.vida) / this.vidaMax, height: 10, color: rgb(230, 50, 50) });
+            drawRect({ pos: vec2(-20, -ch / 2 - 14), width: 40, height: 4, color: rgb(40, 0, 0) });
+            drawRect({ pos: vec2(-20, -ch / 2 - 14), width: (40 * this.vida) / this.vidaMax, height: 4, color: rgb(230, 50, 50) });
           }
         },
       },
     ]);
+    const visual = e.add([sprite("robo-" + tipo), scale(k), color(255, 255, 255), anchor("bot"), pos(0, ch / 2), rotate(0)]);
 
     // levar um golpe do jogador
     e.tomarDano = () => {
       e.vida--;
-      e.color = rgb(255, 90, 90); // pisca em vermelho
-      wait(0.12, () => e.exists() && (e.color = rgb(255, 255, 255)));
+      visual.color = rgb(255, 90, 90); // pisca em vermelho
+      wait(0.12, () => visual.exists() && (visual.color = rgb(255, 255, 255)));
       e.pos.x += jogador.dir * (tipo === "bruto" ? 4 : 14); // empurrãozinho (o bruto quase não sai do lugar)
       if (e.vida <= 0) destroy(e);
     };
+
+    // soco do bruto: o punho é uma caixa na frente dele por um instante
+    function socar() {
+      e.punho = add([
+        rect(34, 30), pos(e.pos.add(e.dir * 38, 0)), anchor("center"),
+        color(255, 140, 40), opacity(0.6), area(), "soco", { dano: 2 },
+      ]);
+      e.punho.onUpdate(() => {
+        if (!e.exists()) return destroy(e.punho);
+        e.punho.pos = e.pos.add(e.dir * 38, 0);
+      });
+    }
 
     e.onUpdate(() => {
       e.alerta = Math.max(0, e.alerta - dt());
@@ -327,15 +358,23 @@ scene("sala", ({ id, entrada }) => {
         e.dir = Math.sign(dx) || e.dir;
         vel = cfg.vel * 1.8;
         if (Math.abs(e.pos.x - e.x0) > 220 && Math.sign(e.pos.x - e.x0) === e.dir) vel = 0;
-      } else {
-        if (Math.abs(e.pos.x - e.x0) > 80) e.dir = -Math.sign(e.pos.x - e.x0);
+      } else if (Math.abs(e.pos.x - e.x0) > 80) {
+        e.dir = -Math.sign(e.pos.x - e.x0);
       }
 
-      if (tipo === "sentinela" && e.alerta <= 0 && Math.abs(dx) < 190 && dy < 70) {
-        // viu o jogador: dá o alarme!
-        get("inimigo").forEach((o) => (o.alerta = 5));
-        const aviso = add([text("!", { size: 24 }), pos(e.pos.x, e.pos.y - 26), anchor("center"), color(255, 60, 60), z(50)]);
-        wait(0.8, () => destroy(aviso));
+      if (tipo === "sentinela") {
+        if (e.alerta <= 0 && Math.abs(dx) < 190 && dy < 70) {
+          // viu o jogador: dá o alarme!
+          get("inimigo").forEach((o) => (o.alerta = 5));
+          const aviso = add([text("!", { size: 24 }), pos(e.pos.x, e.pos.y - 26), anchor("center"), color(255, 60, 60), z(50)]);
+          wait(0.8, () => destroy(aviso));
+        }
+        // o sentinela vive pulando (e pula mais quando está em alerta)
+        e.pulo -= dt();
+        if (e.pulo <= 0 && e.isGrounded()) {
+          e.jump(380);
+          e.pulo = e.alerta > 0 ? rand(0.5, 1) : rand(1.2, 2.4);
+        }
       }
 
       if (tipo === "soldado" && Math.abs(dx) < 240 && dy < 70) {
@@ -356,19 +395,52 @@ scene("sala", ({ id, entrada }) => {
         }
       }
 
+      let avanco = 0; // quanto o desenho "se joga" para frente no soco
+      if (tipo === "bruto") {
+        e.esperaSoco -= dt();
+        if (e.soco > 0) {
+          // soco em andamento: primeiro puxa o braço (laranja), depois bate
+          e.soco -= dt();
+          vel = 0;
+          if (e.soco > 0.25) {
+            visual.color = rgb(255, 190, 90);
+            avanco = -5;
+          } else {
+            visual.color = rgb(255, 255, 255);
+            avanco = 10;
+            if (!e.punho || !e.punho.exists()) socar();
+          }
+          if (e.soco <= 0) {
+            e.esperaSoco = 1.8;
+            if (e.punho) destroy(e.punho);
+            e.punho = null;
+          }
+        } else if (e.esperaSoco <= 0 && Math.abs(dx) < 80 && dy < 50) {
+          e.soco = 0.55;
+          e.dir = Math.sign(dx) || e.dir;
+        }
+      }
+
       e.move(e.dir * vel, 0);
-      e.flipX = e.dir < 0; // os desenhos olham para a direita
+      visual.flipX = e.dir < 0; // os desenhos olham para a direita
+      animar(visual, k, ch / 2, vel > 0, e.isGrounded());
+      visual.pos.x = avanco * e.dir;
       if (e.pos.y > altura + 200) destroy(e); // caiu num buraco
     });
     return e;
   }
 
   // --- jogador ---
+  // O "corpo" (caixa que bate no chão) é separado do "visual" (o desenho, que balança ao andar).
+  // A caixa é menor que o desenho: a faca e o rabo não contam.
+  const CAIXA_W = 28, CAIXA_H = 36;
+  const kCao = ALTURA_CAO / 128;
   const jogador = add([
-    sprite(jogo.personagem), scale(ALTURA_CAO / 128), pos(inicio), anchor("center"),
-    // caixa de colisão menor que o desenho (a faca não conta)
-    area({ shape: new Rect(vec2(-50, -60), 100, 120) }),
-    body(), opacity(1), "jogador", { dir: 1, pulos: 0 },
+    pos(inicio), anchor("center"), area({ shape: new Rect(vec2(0, 0), CAIXA_W, CAIXA_H) }), body(),
+    "jogador", { dir: 1, pulos: 0 },
+  ]);
+  const visualCao = jogador.add([
+    sprite(jogo.personagem), scale(kCao), anchor("bot"), pos(0, CAIXA_H / 2), opacity(1), rotate(0),
   ]);
   jogador.onGround(() => (jogador.pulos = 0));
 
@@ -408,7 +480,8 @@ scene("sala", ({ id, entrada }) => {
     if (isKeyDown("right") || isKeyDown("d") || toque.dir) mov += 1;
     jogador.move(mov * VEL, 0);
     if (mov !== 0) jogador.dir = mov;
-    jogador.flipX = jogador.dir > 0; // o desenho olha para a esquerda
+    visualCao.flipX = jogador.dir > 0; // o desenho olha para a esquerda
+    animar(visualCao, kCao, CAIXA_H / 2, mov !== 0, jogador.isGrounded());
 
     // botões de toque que contam só uma vez
     if (aperto.pulo) { aperto.pulo = false; pular(); }
@@ -416,7 +489,7 @@ scene("sala", ({ id, entrada }) => {
 
     // piscar quando levou dano
     invencivel = Math.max(0, invencivel - dt());
-    jogador.opacity = invencivel > 0 && Math.floor(time() * 20) % 2 ? 0.3 : 1;
+    visualCao.opacity = invencivel > 0 && Math.floor(time() * 20) % 2 ? 0.3 : 1;
 
     // câmera segue o jogador, sem sair da sala
     const cx = clamp(jogador.pos.x, LARGURA / 2, Math.max(largura - LARGURA / 2, LARGURA / 2));
@@ -462,6 +535,7 @@ scene("sala", ({ id, entrada }) => {
   jogador.onCollide("inimigo", (e) => machucar(e.dano));
   jogador.onCollide("espinho", () => machucar(1));
   jogador.onCollide("bala", (b) => { destroy(b); machucar(1); });
+  jogador.onCollide("soco", (s) => machucar(s.dano));
   jogador.onCollide("lava", () => morrer());
 
   function morrer() {
