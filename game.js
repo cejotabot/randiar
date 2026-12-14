@@ -8,8 +8,10 @@ import kaplay from "./lib/kaplay.mjs";
 const ALTURA = 360;    // altura da "tela" do jogo
 // A largura se adapta ao formato da tela do celular, para o jogo ocupar tudo sem faixas pretas.
 // (usa o lado maior / lado menor, assim não importa se abriu em pé ou deitado)
-const formato = Math.max(innerWidth, innerHeight) / Math.min(innerWidth, innerHeight);
-const LARGURA = Math.round(Math.min(Math.max(ALTURA * formato, 640), 900));
+// Usa o tamanho da TELA do aparelho (não da janela), assim já fica certo quando entrar em tela cheia.
+// Celular comprido (20:9) fica largo; tablet (4:3) fica mais "quadrado".
+const formato = Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height);
+const LARGURA = Math.round(Math.min(Math.max(ALTURA * formato, 480), 900));
 const T = 32;          // tamanho de cada quadradinho do mapa
 const VEL = 160;       // velocidade de andar
 const FORCA_PULO = 560;
@@ -78,15 +80,34 @@ for (const nome of ["esq", "dir", "pulo", "ataque"]) {
   el.addEventListener("pointercancel", desliga);
   el.addEventListener("lostpointercapture", desliga);
 }
-// Sem menu de "segurar" e tela cheia no primeiro toque
+// Sem menu de "segurar"
 document.addEventListener("contextmenu", (e) => e.preventDefault());
-document.addEventListener("pointerdown", () => {
-  if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-    document.documentElement.requestFullscreen()
-      .then(() => screen.orientation?.lock?.("landscape").catch(() => {}))
-      .catch(() => {});
-  }
-}, { once: true });
+
+// ---------- TELA CHEIA ----------
+const raiz = document.documentElement;
+const pedirTelaCheia = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+const telaCheiaAtiva = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+
+function entrarTelaCheia() {
+  if (telaCheiaAtiva() || !pedirTelaCheia) return;
+  Promise.resolve(pedirTelaCheia.call(raiz))
+    .then(() => screen.orientation?.lock?.("landscape").catch(() => {})) // deitado (só funciona em tela cheia)
+    .catch(() => {});
+}
+function alternarTelaCheia() {
+  if (telaCheiaAtiva()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else entrarTelaCheia();
+}
+function marcarTelaCheia() {
+  document.body.classList.toggle("cheia", telaCheiaAtiva());
+}
+document.addEventListener("fullscreenchange", marcarTelaCheia);
+document.addEventListener("webkitfullscreenchange", marcarTelaCheia);
+for (const botao of document.querySelectorAll(".botaoTelaCheia")) {
+  botao.addEventListener("click", alternarTelaCheia);
+  // iPhone não tem tela cheia no navegador: o jeito é instalar o app
+  if (!pedirTelaCheia) botao.textContent = "Para tela cheia: instale o app (menu do navegador)";
+}
 
 // ---------- FASES ----------
 // Cada fase tem um fundo (inspirado nas imagens em assets/Cenarios) e cores próprias.
@@ -103,6 +124,8 @@ const ROBOS = {
   sentinela: { alt: 28, caixa: [36, 22], vel: 70, vida: 1, dano: 1 }, // rápido e ágil, pula, alerta os outros
   soldado: { alt: 40, caixa: [20, 38], vel: 45, vida: 2, dano: 1 },   // o inimigo padrão, atira de longe
   bruto: { alt: 54, caixa: [40, 52], vel: 25, vida: 5, dano: 1 },     // lento, resistente, dá soco (2 de dano)
+  // O chefão usa o desenho do bruto, bem maior e roxo. É só trocar `imagem` quando as crianças desenharem o dele!
+  chefe: { alt: 120, caixa: [70, 104], vel: 40, vida: 15, dano: 1, imagem: "bruto", cor: [200, 140, 255] },
 };
 
 // Movimento dos bonecos: como cada um é uma imagem só, a gente balança, amassa e estica o desenho.
@@ -118,13 +141,13 @@ function animar(visual, k, yBase, andando, noChao) {
   visual.pos.y = yBase - pulinho;
   visual.angle = giro;
 }
-for (const tipo in ROBOS) loadSprite("robo-" + tipo, `assets/inimigos/${tipo}.png`);
+for (const tipo in ROBOS) if (!ROBOS[tipo].imagem) loadSprite("robo-" + tipo, `assets/inimigos/${tipo}.png`);
 
 for (const fase in ESTILOS) loadSprite(ESTILOS[fase].fundo, `assets/fundos/${fase}.jpg`);
 
 // ---------- SALAS ----------
 // Legenda: = pedra   b ponte de madeira   @ início do jogador   E soldado
-//          S sentinela   B bruto (E = soldado)
+//          S sentinela   B bruto   C chefão (E = soldado)
 //          P item pulo duplo   o moeda   ^ espinhos   L lava (morre na hora)
 //          1 e 2 = portas (levam para outra sala)   F = bandeira (vai para a próxima fase)
 const SALAS = {
@@ -228,7 +251,24 @@ const SALAS = {
       "=======      ^^     ==========       B    ==============",
       "=======LLL=======LLL==========LLL=======================",
     ],
-    portas: { 1: { para: "caverna1", entrada: "2" }, F: { para: "fim", entrada: null } },
+    portas: { 1: { para: "caverna1", entrada: "2" }, F: { para: "chefe", entrada: "1" } },
+  },
+  chefe: {
+    nome: "Arena do Chefao", fase: "caverna",
+    mapa: [
+      "========================================",
+      "=                                      =",
+      "=                                      =",
+      "=                                      =",
+      "=                                      =",
+      "=                                      =",
+      "=        oo                 oo         =",
+      "=       ====               ====        =",
+      "=                                      =",
+      "1                                C     =",
+      "========================================",
+    ],
+    portas: { 1: { para: "caverna2", entrada: "1" } },
   },
 };
 
@@ -268,8 +308,8 @@ scene("sala", ({ id, entrada }) => {
         }
       } else if (c === "b") {
         add([rect(T, 14), pos(x, y), color(130, 85, 45), outline(2, rgb(70, 40, 20)), area(), body({ isStatic: true }), "chao"]);
-      } else if (c === "E" || c === "S" || c === "B") {
-        criarInimigo({ E: "soldado", S: "sentinela", B: "bruto" }[c], x + T / 2, y + T);
+      } else if (c === "E" || c === "S" || c === "B" || c === "C") {
+        criarInimigo({ E: "soldado", S: "sentinela", B: "bruto", C: "chefe" }[c], x + T / 2, y + T);
       } else if (c === "P" && !jogo.habilidades.puloDuplo) {
         add([rect(16, 16), pos(x + T / 2, y + T / 2), anchor("center"), color(255, 220, 60), area(), "item"]);
       } else if (c === "o" && !jogo.coletadas.includes(chave)) {
@@ -315,6 +355,8 @@ scene("sala", ({ id, entrada }) => {
       {
         tipo, dir: 1, x0: x, vida: cfg.vida, vidaMax: cfg.vida, dano: cfg.dano, alerta: 0,
         tiro: 1.5, pulo: rand(0.5, 2), soco: 0, esperaSoco: 1, punho: null,
+        // só do chefão
+        invul: 0, fase2: false, ativo: false, tiroChefe: 3, salto: 4, noAr: false, noArDesde: 0,
         // barrinha de vida (só para quem aguenta mais de 1 golpe e já levou dano)
         draw() {
           if (this.vidaMax > 1 && this.vida < this.vidaMax) {
@@ -324,26 +366,89 @@ scene("sala", ({ id, entrada }) => {
         },
       },
     ]);
-    const visual = e.add([sprite("robo-" + tipo), scale(k), color(255, 255, 255), anchor("bot"), pos(0, ch / 2), rotate(0)]);
+    const corBase = rgb(...(cfg.cor || [255, 255, 255])); // cor normal do desenho
+    const visual = e.add([sprite("robo-" + (cfg.imagem || tipo)), scale(k), color(corBase), anchor("bot"), pos(0, ch / 2), rotate(0)]);
 
     // levar um golpe do jogador
     e.tomarDano = () => {
+      if (e.invul > 0) return; // o chefão tem um respiro entre os golpes
+      if (tipo === "chefe") e.invul = 0.2;
       e.vida--;
       visual.color = rgb(255, 90, 90); // pisca em vermelho
-      wait(0.12, () => visual.exists() && (visual.color = rgb(255, 255, 255)));
-      e.pos.x += jogador.dir * (tipo === "bruto" ? 4 : 14); // empurrãozinho (o bruto quase não sai do lugar)
-      if (e.vida <= 0) destroy(e);
+      wait(0.12, () => visual.exists() && (visual.color = corBaseChefe));
+      if (tipo !== "chefe") e.pos.x += jogador.dir * (tipo === "bruto" ? 4 : 14); // empurrãozinho
+      if (tipo === "chefe" && !e.fase2 && e.vida <= e.vidaMax / 2) furia();
+      if (e.vida <= 0) {
+        destroy(e);
+        if (tipo === "chefe") venceu();
+      }
     };
 
+    // ---- coisas só do chefão ----
+    // metade da vida: fica furioso (mais rápido), chama 2 sentinelas
+    function furia() {
+      e.fase2 = true;
+      corBaseChefe = rgb(255, 120, 120);
+      visual.color = corBaseChefe;
+      get("inimigo").forEach((o) => (o.alerta = 0));
+      criarInimigo("sentinela", e.pos.x - 120, e.pos.y + ch / 2).alerta = 8;
+      criarInimigo("sentinela", e.pos.x + 120, e.pos.y + ch / 2).alerta = 8;
+      shake(10);
+      const t = add([text("O chefao ficou furioso!", { size: 18 }), pos(LARGURA / 2, 80), anchor("center"), fixed(), color(255, 90, 90), z(100)]);
+      wait(2.5, () => destroy(t));
+    }
+    // 3 tiros em leque
+    function tiros() {
+      for (const vy of [-45, 0, 45]) {
+        const bala = add([
+          rect(14, 7), pos(e.pos.x + e.dir * 50, e.pos.y - 10), anchor("center"),
+          color(255, 80, 60), area(), "bala",
+        ]);
+        const dirTiro = e.dir;
+        bala.onUpdate(() => bala.move(dirTiro * 200, vy));
+        bala.onCollide("chao", () => destroy(bala));
+        wait(2, () => bala.exists() && destroy(bala));
+      }
+    }
+    // pulou e caiu: duas ondas de choque correm pelo chão (pule por cima!)
+    function onda() {
+      for (const lado of [-1, 1]) {
+        const o = add([
+          rect(26, 18), pos(e.pos.x + lado * 50, e.pos.y + ch / 2 - 9), anchor("center"),
+          color(255, 170, 60), area(), "onda",
+        ]);
+        o.onUpdate(() => o.move(lado * 170, 0));
+        wait(1.8, () => o.exists() && destroy(o));
+      }
+    }
+    function venceu() {
+      shake(16);
+      const t = add([text("Chefao derrotado!", { size: 28 }), pos(LARGURA / 2, 120), anchor("center"), fixed(), color(255, 220, 60), z(100)]);
+      wait(2.5, () => go("fim"));
+    }
+    let corBaseChefe = corBase;
+    if (tipo === "chefe") {
+      e.onGround(() => {
+        if (e.noAr && time() - e.noArDesde > 0.25) { e.noAr = false; onda(); shake(6); }
+      });
+      // barra de vida grande no alto da tela
+      add([rect(300, 10), pos(LARGURA / 2 - 150, 34), fixed(), color(40, 0, 0), z(100)]);
+      const preenchimento = add([rect(300, 10), pos(LARGURA / 2 - 150, 34), fixed(), color(230, 50, 50), z(101)]);
+      add([text("CHEFAO", { size: 12 }), pos(LARGURA / 2, 28), anchor("center"), fixed(), color(255, 255, 255), z(102)]);
+      e.onUpdate(() => (preenchimento.width = (300 * Math.max(0, e.vida)) / e.vidaMax));
+      e.onDestroy(() => (preenchimento.width = 0));
+    }
+
     // soco do bruto: o punho é uma caixa na frente dele por um instante
+    const alcanceSoco = tipo === "chefe" ? 70 : 38;
     function socar() {
       e.punho = add([
-        rect(34, 30), pos(e.pos.add(e.dir * 38, 0)), anchor("center"),
+        rect(tipo === "chefe" ? 60 : 34, tipo === "chefe" ? 60 : 30), pos(e.pos.add(e.dir * alcanceSoco, 0)), anchor("center"),
         color(255, 140, 40), opacity(0.6), area(), "soco", { dano: 2 },
       ]);
       e.punho.onUpdate(() => {
         if (!e.exists()) return destroy(e.punho);
-        e.punho.pos = e.pos.add(e.dir * 38, 0);
+        e.punho.pos = e.pos.add(e.dir * alcanceSoco, 0);
       });
     }
 
@@ -395,8 +500,27 @@ scene("sala", ({ id, entrada }) => {
         }
       }
 
+      if (tipo === "chefe") {
+        e.invul = Math.max(0, e.invul - dt());
+        if (!e.ativo && Math.abs(dx) < 520) e.ativo = true; // acorda quando o jogador chega perto
+        if (!e.ativo) vel = 0;
+        else {
+          e.dir = Math.sign(dx) || e.dir;
+          vel = cfg.vel * (e.fase2 ? 1.7 : 1);
+          if (Math.abs(dx) < 70) vel = 0;
+          e.tiroChefe -= dt();
+          if (e.tiroChefe <= 0 && Math.abs(dx) > 150) { tiros(); e.tiroChefe = e.fase2 ? 2 : 3.2; }
+          e.salto -= dt();
+          if (e.salto <= 0 && e.isGrounded() && Math.abs(dx) > 100) {
+            e.jump(520);
+            e.noAr = true; e.noArDesde = time();
+            e.salto = e.fase2 ? 3.5 : 5.5;
+          }
+        }
+      }
+
       let avanco = 0; // quanto o desenho "se joga" para frente no soco
-      if (tipo === "bruto") {
+      if (tipo === "bruto" || tipo === "chefe") {
         e.esperaSoco -= dt();
         if (e.soco > 0) {
           // soco em andamento: primeiro puxa o braço (laranja), depois bate
@@ -406,7 +530,7 @@ scene("sala", ({ id, entrada }) => {
             visual.color = rgb(255, 190, 90);
             avanco = -5;
           } else {
-            visual.color = rgb(255, 255, 255);
+            visual.color = corBaseChefe;
             avanco = 10;
             if (!e.punho || !e.punho.exists()) socar();
           }
@@ -415,12 +539,13 @@ scene("sala", ({ id, entrada }) => {
             if (e.punho) destroy(e.punho);
             e.punho = null;
           }
-        } else if (e.esperaSoco <= 0 && Math.abs(dx) < 80 && dy < 50) {
+        } else if (e.esperaSoco <= 0 && Math.abs(dx) < (tipo === "chefe" ? 120 : 80) && dy < (tipo === "chefe" ? 90 : 50)) {
           e.soco = 0.55;
           e.dir = Math.sign(dx) || e.dir;
         }
       }
 
+      if (tipo === "chefe" && e.noAr) vel = Math.max(vel, 90); // no pulo ele se joga para cima do jogador
       e.move(e.dir * vel, 0);
       visual.flipX = e.dir < 0; // os desenhos olham para a direita
       animar(visual, k, ch / 2, vel > 0, e.isGrounded());
@@ -454,7 +579,10 @@ scene("sala", ({ id, entrada }) => {
     }
   }
 
+  let esperaAtaque = 0; // tempinho entre um golpe e outro (não dá para apertar sem parar)
   function atacar() {
+    if (esperaAtaque > 0) return;
+    esperaAtaque = 0.3;
     const golpe = add([
       rect(28, 20), pos(jogador.pos.add(jogador.dir * 26, 0)), anchor("center"),
       color(255, 255, 255), opacity(0.7), area(), "golpe",
@@ -486,6 +614,8 @@ scene("sala", ({ id, entrada }) => {
     // botões de toque que contam só uma vez
     if (aperto.pulo) { aperto.pulo = false; pular(); }
     if (aperto.ataque) { aperto.ataque = false; atacar(); }
+
+    esperaAtaque = Math.max(0, esperaAtaque - dt());
 
     // piscar quando levou dano
     invencivel = Math.max(0, invencivel - dt());
@@ -536,6 +666,7 @@ scene("sala", ({ id, entrada }) => {
   jogador.onCollide("espinho", () => machucar(1));
   jogador.onCollide("bala", (b) => { destroy(b); machucar(1); });
   jogador.onCollide("soco", (s) => machucar(s.dano));
+  jogador.onCollide("onda", (o) => { destroy(o); machucar(1); });
   jogador.onCollide("lava", () => morrer());
 
   function morrer() {
@@ -562,7 +693,7 @@ function primeiraEntrada(id) {
 // ---------- FIM DO JOGO ----------
 scene("fim", () => {
   add([text("Parabens!", { size: 40 }), pos(LARGURA / 2, 120), anchor("center"), color(255, 220, 60)]);
-  add([text(`Voce terminou as fases!\nMoedas: ${jogo.moedas}`, { size: 20, align: "center" }), pos(LARGURA / 2, 200), anchor("center")]);
+  add([text(`Voce derrotou o chefao!\nMoedas: ${jogo.moedas}`, { size: 20, align: "center" }), pos(LARGURA / 2, 200), anchor("center")]);
   add([text("Toque para jogar de novo", { size: 16 }), pos(LARGURA / 2, 290), anchor("center"), color(180, 180, 180)]);
   const recomecar = () => {
     jogo.sala = "floresta1";
@@ -601,6 +732,7 @@ for (const carta of document.querySelectorAll(".carta")) {
     jogo.personagem = carta.dataset.nome;
     salvar();
     document.body.classList.add("jogando"); // esconde a escolha e mostra os botões de toque
+    entrarTelaCheia(); // (se o aparelho deixar)
     if (imagensProntas) comecar();
     else comecarQuandoPronto = comecar;
   });

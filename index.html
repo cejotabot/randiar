@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/icon-192.png">
   <title>Jogo dos Moleques</title>
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+    html, body { margin: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #000; }
     body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     canvas { display: block; }
     /* Botões de toque (ficam por cima do jogo) */
@@ -29,6 +29,12 @@
     .carta img { height: 22vh; max-height: 130px; width: auto; }
     .carta:active, .carta:hover { border-color: #f08c28; }
     .carta.ultimo { border-color: #f0c040; }
+    /* Botão de tela cheia */
+    .botaoTelaCheia { background: #f08c28; color: #101820; border: 0; border-radius: 12px; padding: 10px 22px;
+      font: bold 18px sans-serif; cursor: pointer; }
+    #miniTela { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right));
+      z-index: 6; display: none; width: 44px; height: 44px; padding: 0; font-size: 22px; opacity: .7; }
+    body.jogando:not(.cheia) #miniTela { display: block; }
     #esq   { left: calc(16px + env(safe-area-inset-left));  bottom: calc(16px + env(safe-area-inset-bottom)); }
     #dir   { left: calc(110px + env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); }
     #ataque{ right: calc(110px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); }
@@ -47,7 +53,9 @@
       <button class="carta" data-nome="beagle"><img src="assets/characters/beagle.png" alt="">Beagle</button>
       <button class="carta" data-nome="pastor"><img src="assets/characters/pastor.png" alt="">Pastor</button>
     </div>
+    <button class="botaoTelaCheia" id="telaCheia">⛶ Tela cheia</button>
   </div>
+  <button class="botaoTelaCheia" id="miniTela" aria-label="Tela cheia">⛶</button>
   <div class="btn" id="esq">◀</div>
   <div class="btn" id="dir">▶</div>
   <div class="btn" id="ataque">⚔</div>
