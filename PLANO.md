@@ -57,6 +57,11 @@
 - Código já ligado: robôs animados (andar/atacar/dano/morrer), chefão com folha própria, folha 2 dos cachorros (dash, escorregada, super mordida, mordida cima/baixo, comemorar, pulo duplo, desmaiado), ícones de itens/amuletos, casinha/loja/gato, sacola, fragmento, logo, ícone do app e fundos de regiões novas.
 - **6 robôs novos funcionando** com desenho provisório: drone (voa e solta bomba), torreta (leque), rolo (vira bola), escudo (de frente não leva dano; por trás ou super mordida), escavador (sai do chão), sujão (poça de gosma = ferrugem). Letras no mapa: D T R P G U.
 
+## Nona leva: desenhos novos entregues (feita)
+- Do Randiar_Assets_Completo.zip: robôs animados (sentinela, soldado, bruto), folha 2 do Rottweiler e do Beagle, casinha, loja e 3 cenários. Preparados por `tools/preparar_pranchas.py` + `npm run arte`.
+- 6 salas novas (ramo opcional pela porta da direita da Mina): Cidade Devastada x2, Fábrica de Robôs x2, Ferro-Velho Tóxico x2, com os robôs novos e 4 fragmentos de coração (agora são 8 no total).
+- Ainda sem desenho: folha 2 do Pastor, chefão animado, drone/torreta/rolo/escudo/escavador/sujão (seguem com desenho provisório), ícones de itens/amuletos, logo e ícone do app.
+
 ## Como evoluir (receitas)
 | Quero... | Mexer em... |
 |---|---|
