@@ -132,3 +132,8 @@ Achados da avaliação independente (ainda por fazer):
 ## Lote 12 — desenhos individuais
 - `python3 tools/separar_individuais.py` gera `assets/individuais/` (um PNG por quadro, em `caes/ robos/ cenarios/ efeitos/ icones/ mundo/`, nomes tipo `03_andar1.png`). O jogo NÃO usa essa pasta; é só para conferir e guardar.
 - Corrigido: o soldado tinha faixas de título ("PARADO", "ATACAR – TIRO") coladas no topo dos quadros; limpas na prancha `assets/novos/soldado_anim.png`.
+
+## Lote 13 — Pastor, drone, escudo e torreta
+- `tools/preparar_pastor.py`: monta `pastor_anim2` a partir da linha "pastor_anim" do atlas (21 poses, encaixadas nos 23 papéis; baixa resolução).
+- `tools/enriquecer_robos.py`: drone/escudo/torreta só têm 1–3 poses desenhadas; cria balanço, avanço, dano vermelho e queda com explosão. Poses originais guardadas em `assets/novos/_base/`.
+- `Randiar_Assets_Por_Quadro_Final.zip` (lixeira) foi conferido: só recortes menores do mesmo material, nada melhor.
