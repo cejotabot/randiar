@@ -1,0 +1,29 @@
+// HUD: vidas, barra de fome, moedas, itens e doença. Fica parado na tela.
+import { jogo } from "./estado.js";
+
+export function criarHud() {
+  const PIPS = 12; // máximo de vidas que cabem (só aparecem `vidaMax`)
+  const pips = [];
+  for (let i = 0; i < PIPS; i++) {
+    pips.push(add([rect(14, 14, { radius: 4 }), pos(12 + i * 17, 10), color(220, 50, 60), opacity(1), fixed(), z(100)]));
+  }
+  add([rect(100, 6), pos(12, 30), color(40, 30, 10), fixed(), z(100)]);
+  const barraFome = add([rect(100, 6), pos(12, 30), color(255, 190, 60), fixed(), z(101)]);
+  add([rect(2, 10), pos(12 + 50, 28), color(255, 255, 255), fixed(), z(102)]); // marca dos 50% (super mordida)
+  const textoMoedas = add([text("", { size: 14 }), pos(12, 42), fixed(), color(255, 220, 90), z(100)]);
+  const textoItens = add([text("", { size: 12 }), pos(12, 60), fixed(), color(230, 230, 230), z(100)]);
+  const textoStatus = add([text("", { size: 12 }), pos(12, 76), fixed(), color(255, 150, 80), z(100)]);
+  pips[0].onUpdate(() => {
+    pips.forEach((pp, i) => {
+      pp.opacity = i < jogo.vidaMax ? 1 : 0;
+      pp.color = i < jogo.vida ? rgb(225, 55, 65) : rgb(70, 30, 35);
+    });
+    barraFome.width = jogo.fome;
+    textoMoedas.text = `Moedas: ${jogo.moedas}`;
+    textoItens.text = `Racao ${jogo.itens.racao}  Vacina ${jogo.itens.vacina}  Carne ${jogo.itens.carne}`;
+    const status = [];
+    if (jogo.doenca) status.push({ ferrugem: "FERRUGEM", pane: "PANE", virus: "VIRUS" }[jogo.doenca]);
+    if (jogo.buffCarne > 0) status.push(`FORTE ${Math.ceil(jogo.buffCarne)}s`);
+    textoStatus.text = status.join("  ");
+  });
+}

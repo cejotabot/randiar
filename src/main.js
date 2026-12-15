@@ -1,0 +1,79 @@
+// COMEÇO DO JOGO: liga tudo, mostra a abertura e a escolha do personagem.
+// Mapa dos arquivos (todos em src/):
+//   config.js   números e tabelas (poderes, robôs, preços)      estado.js    o que o jogo "lembra" + salvar
+//   entrada.js  teclado e toque                                  interface.js avisos, menu, mapa e loja (HTML)
+//   cenas.js    a sala e o fim do jogo                          mapa.js      monta a sala a partir das letras
+//   jogador.js  o cachorro                                       inimigos.js  os robôs
+//   objetos.js  moedas, itens, casinha, loja                     hud.js       vidas, fome, moedas
+//   efeitos.js  faíscas e animações                              sons.js      sons feitos por código
+//   mundo.js    as 12 salas desenhadas com letras
+import "./motor.js";   // (precisa ser o primeiro: liga o Kaplay)
+import "./assets.js";
+import "./cenas.js";
+import { jogo, salvar, carregar } from "./estado.js";
+import { iniciarSom } from "./sons.js";
+import { $ } from "./entrada.js";
+import { ligarInterface } from "./interface.js";
+import { ligarBotoesTelaCheia, entrarTelaCheia } from "./telacheia.js";
+
+document.addEventListener("visibilitychange", () => { if (document.hidden) salvar(); });
+carregar();
+ligarInterface();
+ligarBotoesTelaCheia();
+
+// ---------- ABERTURA (rápida: 3 segundos, ou toque para pular) ----------
+let abrindo = true;
+function terminarAbertura() {
+  if (!abrindo) return;
+  abrindo = false;
+  const el = $("abertura");
+  el.classList.add("sumindo");
+  setTimeout(() => el.remove(), 500);
+}
+$("abertura").addEventListener("pointerdown", () => { iniciarSom(); terminarAbertura(); });
+document.addEventListener("keydown", terminarAbertura);
+setTimeout(terminarAbertura, 3200);
+
+// ---------- TELA INICIAL (escolher o personagem) ----------
+// A tela é feita em HTML (no index.html). Aqui só ligamos os cliques.
+let imagensProntas = false;
+let comecarQuandoPronto = null;
+onLoad(() => {
+  imagensProntas = true;
+  if (comecarQuandoPronto) comecarQuandoPronto();
+});
+
+function comecar() {
+  // para testar tudo rápido: abra o jogo com ?teste no endereço (todos os poderes e moedas)
+  if (location.search.includes("teste")) {
+    for (const k in jogo.habilidades) jogo.habilidades[k] = true;
+    jogo.moedas = Math.max(jogo.moedas, 200);
+    jogo.itens = { racao: 3, vacina: 2, carne: 2 };
+    jogo.fome = 100;
+  }
+  const alvo = jogo.casinha ? { id: jogo.casinha.sala, entrada: "H" } : { id: "vila", entrada: "@" };
+  go("sala", alvo);
+}
+
+for (const carta of document.querySelectorAll(".carta")) {
+  if (carta.dataset.nome === jogo.personagem) carta.classList.add("ultimo"); // destaca o último escolhido
+  carta.addEventListener("click", () => {
+    iniciarSom();
+    jogo.personagem = carta.dataset.nome;
+    salvar();
+    document.body.classList.add("jogando"); // esconde a escolha e mostra os botões de toque
+    entrarTelaCheia(); // (se o aparelho deixar)
+    if (imagensProntas) comecar();
+    else comecarQuandoPronto = comecar;
+  });
+}
+
+// ---------- PWA: registra o service worker (modo offline) ----------
+if ("serviceWorker" in navigator) {
+  // Se já tinha uma versão instalada e chegou uma nova, recarrega sozinho para usar a nova.
+  const jaTinhaVersao = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (jaTinhaVersao) location.reload();
+  });
+  navigator.serviceWorker.register("sw.js").then((r) => r.update()).catch(() => {});
+}

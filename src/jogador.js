@@ -1,0 +1,426 @@
+// O JOGADOR: o cachorro. Anda, pula, morde, usa os poderes e leva dano.
+// Cada botão faz UMA coisa:
+//   direcional = andar, mirar (cima/baixo) e entrar na casinha/loja (CIMA, perto dela)
+//   pulo = pular (e pulo duplo, se tiver o poder)   morder = morder (segure e solte = super mordida)
+//   dash = arrancada (só depois de ganhar o poder)   item = usa vacina, ração ou carne
+// Poderes que ainda não foram ganhos simplesmente não funcionam.
+import {
+  T, VEL, FORCA_PULO, COYOTE, BUFFER_PULO, DASH_VEL, DASH_DUR, DASH_ESPERA, DESLIZE_VEL, DESLIZE_DUR,
+  CAIXA_W, CAIXA_H, CAIXA_BAIXO, ALTURA_CAO, ARTE_OLHA_ESQUERDA, FOME_POR_GOLPE, FOME_SUPER, DOENCAS,
+  LARGURA, ALTURA,
+} from "./config.js";
+import { jogo } from "./estado.js";
+import { tocar } from "./sons.js";
+import { aviso, dica, vibrar, ui } from "./interface.js";
+import { toque, pegou, soltou } from "./entrada.js";
+import { faiscas, poeira, animar } from "./efeitos.js";
+
+export function criarJogador(ctx) {
+  const { id, sala, entrada, grupos, marcas, W, H, largura, altura } = ctx;
+  const nasc = acharEntrada();
+
+  const jogador = add([
+    pos(nasc.x, nasc.y), anchor("center"), area({ shape: new Rect(vec2(0, 0), CAIXA_W, CAIXA_H) }), body(),
+    "jogador", { dir: nasc.dir, pulos: 0 },
+  ]);
+  ctx.jogador = jogador;
+  // O "corpo" (caixa que bate no chão) é separado do "visual" (o desenho, que balança ao andar).
+  // A caixa é menor que o desenho: o rabo e as orelhas não contam.
+  const kCao = ALTURA_CAO / 128;
+  const visualCao = jogador.add([
+    sprite(jogo.personagem), scale(kCao), color(255, 255, 255), anchor("bot"), pos(0, CAIXA_H / 2), opacity(1), rotate(0),
+  ]);
+  if (nasc.impulso) jogador.jump(nasc.impulso);
+
+  // estado dos movimentos
+  const p = {
+    dashT: 0, dashEspera: 0, dashLivre: true,
+    deslizaT: 0, agachado: false,
+    mordidaEspera: 0, mordidaT: 0, segurando: 0,
+    atordoado: 0, tempoPane: 3,
+    coyote: 0, bufferPulo: 0, subindo: false, tempoNoAr: 0,
+    empurrao: 0, invencivel: 0, caindo: false,
+  };
+  ctx.saindo = ctx.saindo || false;
+
+  // Descobre onde ele nasce: perto de "@", da casinha, ou da saída por onde chegou.
+  function acharEntrada() {
+    const meio = (g) => ((g.c0 + g.c1 + 1) / 2) * T;
+    if (entrada === "@" && marcas["@"]) {
+      return { x: marcas["@"].c * T + T / 2, y: (marcas["@"].l + 1) * T - CAIXA_H / 2 - 1, dir: 1, impulso: 0 };
+    }
+    if (entrada === "H" && marcas.H) {
+      return { x: marcas.H.c * T + T / 2 + 8, y: (marcas.H.l + 1) * T - CAIXA_H / 2 - 1, dir: 1, impulso: 0 };
+    }
+    const g = grupos[entrada];
+    if (g) {
+      if (g.l0 === 0) return { x: meio(g), y: (g.l1 + 1) * T + 24, dir: 1, impulso: 0 };                          // veio por cima: cai
+      if (g.l1 === H - 1) return { x: meio(g), y: g.l0 * T - 24, dir: 1, impulso: 600 };                          // veio por baixo: sobe pulando
+      if (g.c0 === 0) return { x: (g.c1 + 1) * T + 20, y: (g.l1 + 1) * T - CAIXA_H / 2 - 1, dir: 1, impulso: 0 };     // veio pela esquerda
+      if (g.c1 === W - 1) return { x: g.c0 * T - 20, y: (g.l1 + 1) * T - CAIXA_H / 2 - 1, dir: -1, impulso: 0 };      // veio pela direita
+    }
+    return { x: T * 2, y: (H - 2) * T, dir: 1, impulso: 0 }; // não achou: perto do começo
+  }
+
+  function hitbox(alt) {
+    jogador.area.shape = new Rect(vec2(0, (CAIXA_H - alt) / 2), CAIXA_W, alt);
+  }
+  // tem espaço em cima para levantar?
+  function tetoLivre() {
+    const topo = jogador.pos.y - CAIXA_H / 2 + 2;
+    return ![-12, 0, 12].some((dx) => ctx.solidoEm(jogador.pos.x + dx, topo));
+  }
+
+  jogador.onGround(() => {
+    jogador.pulos = 0; p.dashLivre = true; p.subindo = false;
+    if (p.tempoNoAr > 0.25) poeira(jogador.pos.x, jogador.pos.y + CAIXA_H / 2, 5); // pousou de longe
+    p.tempoNoAr = 0;
+  });
+
+  // ---------- PULAR ----------
+  // devolve true se pulou
+  function pular() {
+    if (p.agachado && !tetoLivre()) return false;
+    if (jogador.isGrounded() || p.coyote > 0) {
+      jogador.jump(FORCA_PULO);
+      jogador.pulos = 1; p.coyote = 0; p.subindo = true;
+      tocar("pulo");
+      return true;
+    }
+    if (jogo.habilidades.puloDuplo && jogador.pulos < 2) {
+      jogador.jump(FORCA_PULO);
+      jogador.pulos = 2; p.subindo = true;
+      tocar("puloDuplo");
+      faiscas(jogador.pos.x, jogador.pos.y + 14, [220, 240, 255], 5);
+      return true;
+    }
+    return false;
+  }
+
+  // ---------- A MORDIDA ----------
+  const danoMordida = () => jogo.forca + (jogo.buffCarne > 0 ? 1 : 0);
+
+  // dirV: -1 = para cima, 1 = para baixo, 0 = para frente
+  function criarMordida(dirV, dano, w, h, alcance, ehSuper) {
+    const offset = () => (dirV === -1 ? vec2(0, -alcance) : dirV === 1 ? vec2(0, alcance) : vec2(jogador.dir * alcance, 2));
+    const g = add([
+      pos(jogador.pos.add(offset())), anchor("center"), area({ shape: new Rect(vec2(0, 0), w, h) }), z(30), "golpe",
+      {
+        t: ehSuper ? 0.22 : 0.13,
+        draw() {
+          const cor = ehSuper ? rgb(255, 220, 80) : rgb(255, 255, 255);
+          drawRect({ pos: vec2(-w / 2, -h / 2), width: w, height: h, color: cor, opacity: 0.35 });
+          // dentes (triângulos) em duas fileiras
+          const n = Math.max(2, Math.floor((dirV === 0 ? w : h) / 12));
+          for (let i = 0; i < n; i++) {
+            if (dirV === 0) {
+              const x = -w / 2 + (i + 0.5) * (w / n);
+              drawTriangle({ p1: vec2(x - 4, -h / 2), p2: vec2(x + 4, -h / 2), p3: vec2(x, -h / 2 + 8), color: cor });
+              drawTriangle({ p1: vec2(x - 4, h / 2), p2: vec2(x + 4, h / 2), p3: vec2(x, h / 2 - 8), color: cor });
+            } else {
+              const y = -h / 2 + (i + 0.5) * (h / n);
+              drawTriangle({ p1: vec2(-w / 2, y - 4), p2: vec2(-w / 2, y + 4), p3: vec2(-w / 2 + 8, y), color: cor });
+              drawTriangle({ p1: vec2(w / 2, y - 4), p2: vec2(w / 2, y + 4), p3: vec2(w / 2 - 8, y), color: cor });
+            }
+          }
+        },
+      },
+    ]);
+    g.onUpdate(() => {
+      g.pos = jogador.pos.add(offset());
+      g.t -= dt();
+      if (g.t <= 0) destroy(g);
+    });
+    const acertados = new Set(); // cada robô leva no máximo 1 dano por golpe
+    g.onCollide("inimigo", (e) => {
+      if (acertados.has(e)) return;
+      acertados.add(e);
+      e.tomarDano(dano);
+      jogo.fome = Math.min(100, jogo.fome + FOME_POR_GOLPE);
+      faiscas(e.pos.x, e.pos.y, [255, 255, 255], 5);
+      shake(ehSuper ? 5 : 2);
+      if (dirV === 1) quicar();   // mordida para baixo: quica no inimigo
+    });
+    g.onCollide("espinho", () => { if (dirV === 1) quicar(); });
+    if (ehSuper) g.onCollide("rachada", (r) => quebrarParede(r));
+  }
+  // quicar depois de uma mordida para baixo
+  function quicar() {
+    jogador.jump(430);
+    jogador.pulos = 1; p.subindo = false;
+    p.dashLivre = true;
+  }
+  function quebrarParede(r) {
+    if (!r.exists()) return;
+    ctx.celulas[r.l][r.c] = " ";
+    jogo.quebradas.push(r.chave);
+    faiscas(r.pos.x + T / 2, r.pos.y + T / 2, [180, 160, 140], 10);
+    tocar("acerto");
+    shake(5);
+    destroy(r);
+  }
+
+  function morder() {
+    if (p.mordidaEspera > 0 || p.atordoado > 0 || p.agachado || p.dashT > 0) return;
+    const noAr = !jogador.isGrounded();
+    let dirV = 0;
+    if (toque.cima) { if (jogo.habilidades.mordidaCima) dirV = -1; }
+    else if (toque.baixo && noAr) { if (jogo.habilidades.mordidaBaixo) dirV = 1; }
+    if (noAr && dirV === 0 && !jogo.habilidades.mordidaAr) return; // sem o poder, não morde no ar
+    p.mordidaEspera = 0.28;
+    p.mordidaT = 0.15;
+    if (!noAr && dirV === 0) p.empurrao = jogador.dir * 110; // um pulinho para frente na mordida
+    tocar("mordida");
+    if (dirV === 0) criarMordida(0, danoMordida(), 40, 30, 30, false);
+    else criarMordida(dirV, danoMordida(), 30, 40, 30, false);
+  }
+  function superMordida() {
+    jogo.fome -= FOME_SUPER;
+    p.mordidaEspera = 0.5;
+    p.mordidaT = 0.25;
+    tocar("superMordida");
+    shake(4);
+    criarMordida(0, danoMordida() * 3, 90, 60, 54, true);
+  }
+
+  // ---------- DOENÇAS E ITENS ----------
+  function adoecer(tipo) {
+    if (jogo.doenca) return;
+    jogo.doenca = tipo; jogo.doencaT = 40;
+    aviso("Você ficou doente!", DOENCAS[tipo] + ". Use uma vacina (ITEM) ou descanse na casinha.", 4000);
+  }
+  function usarItem() {
+    if (jogo.doenca && jogo.itens.vacina > 0) {
+      jogo.itens.vacina--; jogo.doenca = null; jogo.doencaT = 0;
+      tocar("cura"); aviso("Curado!"); return;
+    }
+    if (jogo.vida < jogo.vidaMax && jogo.itens.racao > 0) {
+      jogo.itens.racao--; jogo.vida = Math.min(jogo.vidaMax, jogo.vida + 2);
+      tocar("cura"); aviso("Ração!", "+2 de vida"); return;
+    }
+    if (jogo.itens.carne > 0 && jogo.buffCarne <= 0) {
+      jogo.itens.carne--; jogo.buffCarne = 60;
+      tocar("cura"); aviso("Carne!", "Mordida mais forte por 1 minuto"); return;
+    }
+    tocar("negado");
+  }
+
+  // ---------- DANO E MORTE ----------
+  // deX = de que lado veio o golpe (o cachorro é empurrado para o lado contrário)
+  function machucar(dano = 1, deX = jogador.pos.x) {
+    if (p.invencivel > 0 || p.dashT > 0 || ctx.saindo) return false;
+    p.invencivel = 1;
+    jogo.vida -= dano;
+    tocar("dano");
+    vibrar(80);
+    shake(3);
+    jogador.jump(250); p.subindo = false;
+    p.empurrao = (Math.sign(jogador.pos.x - deX) || -jogador.dir) * 230;
+    p.mordidaEspera = Math.max(p.mordidaEspera, 0.15);
+    if (jogo.vida <= 0) desmaiar();
+    return true;
+  }
+  // zerou a vida: volta para a última casinha (ou o começo) com a vida cheia
+  function desmaiar() {
+    if (ctx.saindo) return;
+    ctx.saindo = true;
+    jogo.vida = jogo.vidaMax;
+    jogo.doenca = null; jogo.doencaT = 0;
+    const alvo = jogo.casinha ? { id: jogo.casinha.sala, entrada: "H" } : { id: "vila", entrada: "@" };
+    aviso("Você desmaiou...", "Voltando para a casinha");
+    wait(0.9, () => go("sala", alvo));
+  }
+  // caiu num buraco ou na lava: perde 1 de vida e volta para a entrada da sala
+  function cair() {
+    if (p.caindo || ctx.saindo) return;
+    p.caindo = true;
+    jogo.vida -= 1;
+    tocar("dano");
+    vibrar(80);
+    if (jogo.vida <= 0) { p.caindo = false; desmaiar(); return; }
+    ctx.saindo = true;
+    go("sala", { id, entrada });
+  }
+
+  // ---------- A CADA QUADRO ----------
+  let perto = null;               // casinha ou loja ao alcance
+  const cam = { x: 0, y: 0, frente: 0 };
+  const alvoY = () => (altura <= ALTURA ? altura - ALTURA / 2 : clamp(jogador.pos.y - 20, ALTURA / 2, altura - ALTURA / 2));
+  const alvoX = () => clamp(jogador.pos.x + cam.frente, LARGURA / 2, Math.max(largura - LARGURA / 2, LARGURA / 2));
+  cam.x = alvoX(); cam.y = alvoY();
+
+  jogador.onUpdate(() => {
+    const d = dt();
+
+    // tempos correndo
+    p.invencivel = Math.max(0, p.invencivel - d);
+    p.dashEspera = Math.max(0, p.dashEspera - d);
+    p.mordidaEspera = Math.max(0, p.mordidaEspera - d);
+    p.mordidaT = Math.max(0, p.mordidaT - d);
+    p.atordoado = Math.max(0, p.atordoado - d);
+    p.bufferPulo = Math.max(0, p.bufferPulo - d);
+    if (jogo.buffCarne > 0) jogo.buffCarne = Math.max(0, jogo.buffCarne - d);
+    if (jogo.doenca) {
+      jogo.doencaT -= d;
+      if (jogo.doencaT <= 0) { jogo.doenca = null; aviso("A doença passou."); }
+      else if (jogo.doenca === "pane") {
+        p.tempoPane -= d;
+        if (p.tempoPane <= 0) { p.tempoPane = rand(2.5, 4); p.atordoado = 0.5; }
+      }
+    }
+
+    const noChao = jogador.isGrounded();
+    if (noChao) { p.dashLivre = true; p.coyote = COYOTE; p.tempoNoAr = 0; }
+    else {
+      p.coyote = Math.max(0, p.coyote - d);
+      p.tempoNoAr += d;
+      // caiu da beirada sem pular: conta como se já tivesse usado o primeiro pulo
+      if (jogador.pulos === 0 && p.coyote <= 0) jogador.pulos = 1;
+    }
+
+    // --- o que o jogador quer fazer ---
+    let esq = toque.esq, dir = toque.dir;
+    if (jogo.doenca === "virus") [esq, dir] = [dir, esq]; // comandos invertidos
+    let mov = (dir ? 1 : 0) - (esq ? 1 : 0);
+    if (p.atordoado > 0) mov = 0;
+    const fator = jogo.doenca === "ferrugem" ? 0.6 : 1;
+    const querBaixo = toque.baixo;
+
+    const apertouPulo = pegou("pulo");
+    const soltouPulo = soltou("pulo");
+    const apertouDash = pegou("dash");
+    const apertouMorder = pegou("morder");
+    const soltouMorder = soltou("morder");
+    const apertouItem = pegou("item");
+    const apertouCima = pegou("cima");
+
+    // --- dash: arrancada rápida (invencível enquanto dura). Só depois de ganhar o poder ---
+    if (apertouDash && jogo.habilidades.dash && p.dashEspera <= 0 && p.dashLivre && !p.agachado && p.atordoado <= 0) {
+      p.dashT = DASH_DUR; p.dashEspera = DASH_ESPERA;
+      if (!noChao) p.dashLivre = false;
+      if (mov !== 0) jogador.dir = mov;
+      jogador.gravityScale = 0;
+      p.empurrao = 0;
+      tocar("dash");
+    }
+    if (p.dashT > 0) {
+      p.dashT -= d;
+      jogador.vel.y = 0;
+      jogador.move(jogador.dir * DASH_VEL, 0);
+      if (p.dashT <= 0) jogador.gravityScale = 1;
+      if (Math.floor(time() * 40) % 2 === 0) faiscas(jogador.pos.x - jogador.dir * 10, jogador.pos.y, [150, 200, 255], 1);
+    } else if (jogador.gravityScale !== 1) {
+      jogador.gravityScale = 1;
+    }
+
+    // --- escorregada: abaixa e desliza (passa por túneis de 1 quadradinho). Só com o poder ---
+    if (!p.agachado && jogo.habilidades.escorregada && noChao && querBaixo && mov !== 0 && p.dashT <= 0 && p.atordoado <= 0) {
+      p.agachado = true; p.deslizaT = DESLIZE_DUR;
+      jogador.dir = mov;
+      hitbox(CAIXA_BAIXO);
+      tocar("deslizar");
+      poeira(jogador.pos.x, jogador.pos.y + CAIXA_BAIXO / 2, 4);
+    }
+    if (p.agachado) {
+      p.deslizaT -= d;
+      if (p.deslizaT > 0) jogador.move(jogador.dir * DESLIZE_VEL, 0);
+      else if (!tetoLivre()) jogador.move(jogador.dir * 110, 0);    // ainda no túnel: continua andando abaixado
+      else if (!querBaixo || !noChao) { p.agachado = false; hitbox(CAIXA_H); }
+      else jogador.move(mov * 90, 0);
+    } else if (p.dashT <= 0) {
+      jogador.move(mov * VEL * fator, 0);
+    }
+    if (mov !== 0 && !p.agachado && p.dashT <= 0) jogador.dir = mov;
+
+    // empurrão (do golpe que levou ou do pulinho da mordida): some rápido
+    if (Math.abs(p.empurrao) > 8 && p.dashT <= 0) {
+      jogador.move(p.empurrao, 0);
+      p.empurrao *= Math.max(0, 1 - d * 9);
+    } else p.empurrao = 0;
+
+    // --- pular (o pulo apertado um pouquinho antes de pousar fica "guardado") ---
+    if (apertouPulo && p.atordoado <= 0) p.bufferPulo = BUFFER_PULO;
+    if (p.bufferPulo > 0 && p.atordoado <= 0) {
+      if (p.agachado && tetoLivre()) { p.agachado = false; hitbox(CAIXA_H); }
+      if (pular()) p.bufferPulo = 0;
+    }
+    // soltou o botão no meio do pulo: pula mais baixo
+    if (soltouPulo && p.subindo && jogador.vel.y < -150) { jogador.vel.y *= 0.45; p.subindo = false; }
+    if (jogador.vel.y >= 0) p.subindo = false;
+
+    // --- morder (segurar e soltar = super mordida) ---
+    if (apertouMorder && p.atordoado <= 0) { morder(); p.segurando = 0.001; }
+    if (p.segurando > 0) {
+      if (toque.morder) p.segurando += d;
+      if (soltouMorder) {
+        if (p.segurando >= 0.7 && jogo.habilidades.superMordida && jogo.fome >= FOME_SUPER && !p.agachado && p.mordidaEspera <= 0.3) superMordida();
+        p.segurando = 0;
+      }
+    }
+
+    // --- itens e interações ---
+    if (apertouItem) usarItem();
+    perto = null;
+    for (const o of get("interagivel")) {
+      if (Math.abs(o.cx - jogador.pos.x) < 46 && Math.abs(o.cy - jogador.pos.y) < 50) { perto = o; break; }
+    }
+    dica(perto ? perto.dica : "");
+    if (apertouCima && perto && !ctx.saindo) perto.acao();
+
+    // --- o desenho do cachorro ---
+    visualCao.flipX = ARTE_OLHA_ESQUERDA ? jogador.dir > 0 : jogador.dir < 0;
+    if (p.agachado) {
+      visualCao.scale = vec2(kCao * 1.15, kCao * 0.55); visualCao.pos.y = CAIXA_H / 2; visualCao.angle = 0;
+    } else if (p.dashT > 0) {
+      visualCao.scale = vec2(kCao * 1.35, kCao * 0.8); visualCao.pos.y = CAIXA_H / 2; visualCao.angle = 0;
+    } else {
+      animar(visualCao, kCao, CAIXA_H / 2, mov !== 0, noChao);
+    }
+    visualCao.pos.x = p.mordidaT > 0 ? jogador.dir * 5 : 0; // se joga um pouco na mordida
+    // cor: doente, forte (carne) ou carregando a super mordida
+    let tinta = [255, 255, 255];
+    if (jogo.doenca === "ferrugem") tinta = [210, 150, 100];
+    else if (jogo.doenca === "pane") tinta = Math.floor(time() * 8) % 2 ? [255, 255, 120] : [255, 255, 255];
+    else if (jogo.doenca === "virus") tinta = [140, 230, 140];
+    else if (p.segurando > 0.7 && jogo.habilidades.superMordida && jogo.fome >= FOME_SUPER) tinta = Math.floor(time() * 12) % 2 ? [255, 230, 100] : [255, 255, 255];
+    else if (jogo.buffCarne > 0) tinta = [255, 200, 200];
+    visualCao.color = rgb(...tinta);
+    visualCao.opacity = p.invencivel > 0 && Math.floor(time() * 20) % 2 ? 0.3 : 1; // pisca quando levou dano
+
+    // --- câmera segue o jogador (olhando um pouco para frente), sem sair da sala ---
+    cam.frente += ((p.agachado ? 0 : jogador.dir * 50) - cam.frente) * Math.min(1, d * 3);
+    cam.x += (alvoX() - cam.x) * Math.min(1, d * 8);
+    cam.y += (alvoY() - cam.y) * Math.min(1, d * 6);
+    camPos(Math.round(cam.x), Math.round(cam.y));
+    ctx.aoMoverCamera(cam);
+
+    // onde estou no mundo (para o mapa)
+    ui.posMundo = { x: sala.origem[0] + jogador.pos.x / T, y: sala.origem[1] + jogador.pos.y / T };
+
+    // caiu da sala
+    if (jogador.pos.y > altura + 120) cair();
+  });
+
+  // ---------- EVENTOS ----------
+  jogador.onCollide("porta", (porta) => {
+    if (ctx.saindo) return;
+    ctx.saindo = true;
+    tocar("porta");
+    go("sala", { id: porta.destino.para, entrada: porta.destino.entrada });
+  });
+  jogador.onCollide("item", (it) => ctx.pegarItem(it));
+  jogador.onCollide("moeda", (m) => { jogo.moedas += m.valor; tocar("moeda"); destroy(m); });
+  jogador.onCollide("coracao", (c) => {
+    destroy(c);
+    if (jogo.vida < jogo.vidaMax) { jogo.vida++; tocar("cura"); faiscas(jogador.pos.x, jogador.pos.y, [255, 120, 150], 6); }
+    else tocar("moeda");
+  });
+  jogador.onCollide("inimigo", (e) => machucar(e.dano, e.pos.x));
+  jogador.onCollide("espinho", () => machucar(1, jogador.pos.x - jogador.dir));
+  jogador.onCollide("bala", (b) => { destroy(b); if (machucar(b.dano, b.pos.x) && Math.random() < b.chance) adoecer(b.doenca); });
+  jogador.onCollide("soco", (s) => { if (machucar(s.dano, s.pos.x) && Math.random() < s.chance) adoecer(s.doenca); });
+  jogador.onCollide("onda", (o) => { destroy(o); machucar(1, o.pos.x); });
+  jogador.onCollide("lava", () => cair());
+
+  return jogador;
+}

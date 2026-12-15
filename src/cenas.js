@@ -1,0 +1,85 @@
+// CENAS: a sala (onde se joga) e o fim do jogo.
+import { LARGURA, ALTURA, ESTILOS, T } from "./config.js";
+import { jogo, salvar, reiniciarJogo } from "./estado.js";
+import { SALAS } from "./mundo.js";
+import { aviso, dica, ui } from "./interface.js";
+import { limparEntrada } from "./entrada.js";
+import { aparecerDevagar } from "./efeitos.js";
+import { criarMapa } from "./mapa.js";
+import { criarJogador } from "./jogador.js";
+import { criarHud } from "./hud.js";
+import { pegarItem } from "./objetos.js";
+
+// Uma única cena serve para todas as salas. `entrada` diz por onde o cachorro chegou:
+//   "@" = início do jogo, "H" = casinha, ou o número de uma saída (1 a 9)
+scene("sala", ({ id, entrada }) => {
+  const sala = SALAS[id];
+  const estilo = ESTILOS[sala.regiao];
+  ui.emJogo = true;
+  jogo.sala = id;
+  if (!jogo.visitadas.includes(id)) jogo.visitadas.push(id);
+  salvar();
+  limparEntrada();
+  dica("");
+  document.body.classList.toggle("tem-dash", jogo.habilidades.dash);
+
+  // cópia do mapa que podemos mudar (paredes rachadas somem)
+  const celulas = sala.mapa.map((linha) => [...linha]);
+  const H = celulas.length, W = celulas[0].length;
+  const SOLIDOS = "=bx";
+
+  // O "pacote" da sala: tudo que os outros arquivos precisam saber dela.
+  const ctx = {
+    id, sala, estilo, entrada, celulas, W, H, largura: W * T, altura: H * T,
+    grupos: {},   // saídas (1 a 9): retângulo que cada uma ocupa
+    marcas: {},   // lugar de "@" e "H"
+    jogador: null, saindo: false,
+    solidoEm: (px, py) => {
+      const c = Math.floor(px / T), l = Math.floor(py / T);
+      if (l < 0 || l >= H || c < 0 || c >= W) return false;
+      return SOLIDOS.includes(celulas[l][c]);
+    },
+    pegarItem: (it) => pegarItem(ctx, it),
+    aoMoverCamera: () => {},
+  };
+
+  // --- fundo da região (anda mais devagar que a câmera: efeito de profundidade) ---
+  // a imagem de fundo (800x450) é esticada o quanto precisar para cobrir a tela toda
+  const zoomFundo = Math.max(LARGURA / 800, ALTURA / 450);
+  const LARG_FUNDO = 800 * zoomFundo, ALT_FUNDO = 450 * zoomFundo;
+  const fundo = add([sprite(estilo.fundo), scale(zoomFundo), pos(0, -(ALT_FUNDO - ALTURA) / 2), fixed(), z(-10)]);
+  add([rect(LARGURA, ALTURA), pos(0, 0), color(0, 0, 0), opacity(estilo.escuro), fixed(), z(-9)]);
+  ctx.aoMoverCamera = (cam) => {
+    const progX = ctx.largura > LARGURA ? (cam.x - LARGURA / 2) / (ctx.largura - LARGURA) : 0;
+    const progY = ctx.altura > ALTURA ? (cam.y - ALTURA / 2) / (ctx.altura - ALTURA) : 0.5;
+    fundo.pos.x = -progX * (LARG_FUNDO - LARGURA);
+    fundo.pos.y = -progY * (ALT_FUNDO - ALTURA);
+  };
+
+  criarMapa(ctx);
+  criarJogador(ctx);
+  criarHud();
+  aparecerDevagar();
+  aviso(sala.nome, "", 2500); // mostra o nome do lugar ao entrar
+});
+
+// ---------- FIM DO JOGO ----------
+scene("fim", () => {
+  ui.emJogo = false;
+  dica("");
+  add([text("Parabens!", { size: 40 }), pos(LARGURA / 2, 110), anchor("center"), color(255, 220, 60)]);
+  add([text(`Voce derrotou o chefao!\nMoedas: ${jogo.moedas}`, { size: 20, align: "center" }), pos(LARGURA / 2, 190), anchor("center")]);
+  add([text("Toque para jogar de novo", { size: 16 }), pos(LARGURA / 2, 290), anchor("center"), color(180, 180, 180)]);
+  const recomecar = () => {
+    document.removeEventListener("pointerdown", recomecar); // (para um toque depois não reiniciar o jogo de novo)
+    document.removeEventListener("keydown", recomecar);
+    reiniciarJogo();
+    salvar();
+    go("sala", { id: "vila", entrada: "@" });
+  };
+  // espera um pouquinho para um toque sem querer não pular o fim
+  wait(1, () => {
+    document.addEventListener("pointerdown", recomecar);
+    document.addEventListener("keydown", recomecar);
+  });
+});

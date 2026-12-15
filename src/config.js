@@ -1,0 +1,68 @@
+// ============================================================
+// CONFIG: todos os números e tabelas do jogo ficam aqui.
+// Quer deixar o jogo mais fácil ou mais difícil? Mexa neste arquivo.
+// ============================================================
+
+export const ALTURA = 360; // altura da "tela" do jogo
+// A largura se adapta ao formato da tela do aparelho, para o jogo ocupar tudo sem faixas pretas.
+// Usa o tamanho da TELA (não da janela), assim já fica certo quando entrar em tela cheia.
+const formato = Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height);
+export const LARGURA = Math.round(Math.min(Math.max(ALTURA * formato, 480), 900));
+
+export const T = 32;            // tamanho de cada quadradinho do mapa
+export const VEL = 160;         // velocidade de andar
+export const FORCA_PULO = 560;
+export const COYOTE = 0.1;      // tempo (s) que ainda dá para pular depois de sair da beirada
+export const BUFFER_PULO = 0.12; // tempo (s) que o pulo "fica guardado" se apertar um pouco antes de pousar
+export const DASH_VEL = 520, DASH_DUR = 0.2, DASH_ESPERA = 0.5;
+export const DESLIZE_VEL = 230, DESLIZE_DUR = 0.45;
+export const CAIXA_W = 28, CAIXA_H = 36, CAIXA_BAIXO = 20; // corpo do cachorro (em pé e escorregando)
+export const VIDA_INICIAL = 5;
+export const FOME_POR_GOLPE = 20, FOME_SUPER = 50; // a super mordida gasta metade da barra
+export const PRECOS = { racao: 8, vacina: 12, carne: 15 };
+
+// ---------- PERSONAGENS ----------
+// Os 3 cachorros que as crianças escolhem na tela inicial. As imagens têm 128 de altura.
+export const PERSONAGENS = ["rottweiler", "beagle", "pastor"];
+export const ALTURA_CAO = 42;            // altura do cachorro dentro do jogo
+export const ARTE_OLHA_ESQUERDA = false; // os desenhos atuais olham para a direita
+
+// ---------- PODERES ----------
+// Cada poder é ganho num lugar do mapa (letra I em mundo.js) e libera caminhos novos.
+// Enquanto o poder não é ganho, o botão dele não faz nada.
+export const PODERES = {
+  mordidaAr: { nome: "Mordida no ar", dica: "Morda enquanto pula" },
+  puloDuplo: { nome: "Pulo duplo", dica: "Aperte PULA de novo no ar" },
+  mordidaCima: { nome: "Mordida para cima", dica: "Segure CIMA e morda" },
+  mordidaBaixo: { nome: "Mordida para baixo", dica: "No ar, segure BAIXO e morda: quica nos inimigos e espinhos" },
+  dash: { nome: "Dash", dica: "Aperte o botão redondo para dar uma arrancada" },
+  escorregada: { nome: "Escorregada", dica: "Segure BAIXO e ande no chão para escorregar por túneis baixos" },
+  superMordida: { nome: "Super mordida", dica: "Segure MORDE e solte (gasta fome). Quebra paredes rachadas" },
+};
+
+// ---------- ROBÔS INIMIGOS ----------
+//  alt = altura do desenho, caixa = [largura, altura] do corpo que bate nas coisas,
+//  vel = velocidade, vida = golpes para derrotar, dano = vidas que tira ao encostar,
+//  moedas = quantas moedas solta (quanto mais difícil, mais moedas),
+//  coracao = chance (0 a 1) de soltar um coração de cura
+export const ROBOS = {
+  sentinela: { alt: 34, caixa: [38, 24], vel: 70, vida: 1, dano: 1, moedas: 2, coracao: 0.05 },  // rápido, pula, alerta os outros
+  soldado: { alt: 44, caixa: [22, 40], vel: 45, vida: 2, dano: 1, moedas: 4, coracao: 0.12 },    // atira de longe
+  bruto: { alt: 60, caixa: [46, 56], vel: 25, vida: 5, dano: 1, moedas: 12, coracao: 0.3 },      // lento, resistente, dá soco
+  // O chefão usa o desenho do bruto, bem maior e roxo. É só trocar `imagem` quando as crianças desenharem o dele!
+  chefe: { alt: 120, caixa: [70, 104], vel: 40, vida: 15, dano: 1, moedas: 60, coracao: 0, imagem: "bruto", cor: [200, 140, 255] },
+};
+
+// ---------- REGIÕES (cores e fundos) ----------
+export const ESTILOS = {
+  floresta: { fundo: "fundo-floresta", pedra: [96, 84, 58], grama: [96, 170, 60], escuro: 0.15 },
+  montanha: { fundo: "fundo-montanha", pedra: [112, 102, 108], grama: [96, 160, 64], escuro: 0.1 },
+  caverna: { fundo: "fundo-caverna", pedra: [72, 56, 92], grama: [150, 110, 200], escuro: 0.3 },
+};
+
+// Doenças causadas por alguns robôs
+export const DOENCAS = {
+  ferrugem: "Ferrugem: você anda devagar",
+  pane: "Pane elétrica: você trava de vez em quando",
+  virus: "Vírus: os comandos de lado ficam invertidos",
+};
