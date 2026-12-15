@@ -48,6 +48,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
   // fica tonto (sem andar nem atacar) por alguns segundos — a super mordida faz isso
   e.atordoar = (seg) => {
     if (tipo === "chefe") seg *= 0.4; // o chefão só fica tonto por um instante
+    if (e.tonto <= 0 && seg > 0.5) efeito("fx_tonto", e.pos.x, e.pos.y - cfg.alt / 2 - 6, 34, Math.min(seg, 1.2), false, 4); // estrelinhas
     e.tonto = Math.max(e.tonto, seg);
     if (e.punho) { destroy(e.punho); e.punho = null; }
     e.soco = 0;

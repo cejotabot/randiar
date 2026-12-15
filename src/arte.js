@@ -40,7 +40,25 @@ export const ARTE = {
   "n": 18,
   "w": 150
  },
+ "fundo_base": {
+  "ext": "jpg",
+  "h": 450,
+  "n": 1,
+  "w": 800
+ },
  "fundo_cidade": {
+  "ext": "jpg",
+  "h": 450,
+  "n": 1,
+  "w": 800
+ },
+ "fundo_cripta": {
+  "ext": "jpg",
+  "h": 450,
+  "n": 1,
+  "w": 800
+ },
+ "fundo_deserto": {
   "ext": "jpg",
   "h": 450,
   "n": 1,
@@ -57,6 +75,73 @@ export const ARTE = {
   "h": 450,
   "n": 1,
   "w": 800
+ },
+ "fundo_torre": {
+  "ext": "jpg",
+  "h": 450,
+  "n": 1,
+  "w": 800
+ },
+ "fundo_vulcao": {
+  "ext": "jpg",
+  "h": 450,
+  "n": 1,
+  "w": 800
+ },
+ "fx_combo": {
+  "h": 70,
+  "n": 1,
+  "w": 96
+ },
+ "fx_cura": {
+  "h": 78,
+  "n": 1,
+  "w": 96
+ },
+ "fx_dash": {
+  "h": 67,
+  "n": 1,
+  "w": 96
+ },
+ "fx_escudo": {
+  "h": 57,
+  "n": 1,
+  "w": 96
+ },
+ "fx_explosao": {
+  "h": 74,
+  "n": 1,
+  "w": 96
+ },
+ "fx_faisca_acerto": {
+  "h": 67,
+  "n": 1,
+  "w": 96
+ },
+ "fx_mordida": {
+  "h": 88,
+  "n": 1,
+  "w": 96
+ },
+ "fx_nuvem_pulo": {
+  "h": 65,
+  "n": 1,
+  "w": 96
+ },
+ "fx_poeira": {
+  "h": 65,
+  "n": 1,
+  "w": 96
+ },
+ "fx_super_mordida": {
+  "h": 78,
+  "n": 1,
+  "w": 96
+ },
+ "fx_tonto": {
+  "h": 77,
+  "n": 1,
+  "w": 96
  },
  "item_agua_energia": {
   "h": 96,

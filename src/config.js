@@ -185,6 +185,10 @@ const REGIOES_NOVAS = {
   ferrovelho: { pedra: [88, 78, 60], grama: [120, 190, 70], escuro: 0.2 },
   torre: { pedra: [70, 56, 92], grama: [190, 120, 220], escuro: 0.3 },
   ceu: { pedra: [150, 160, 190], grama: [255, 255, 255], escuro: 0 },
+  deserto: { pedra: [168, 112, 70], grama: [225, 185, 95], escuro: 0.05 },
+  vulcao: { pedra: [74, 52, 52], grama: [255, 120, 40], escuro: 0.2 },
+  base: { pedra: [78, 90, 112], grama: [220, 70, 70], escuro: 0.1 },
+  cripta: { pedra: [64, 42, 86], grama: [200, 90, 230], escuro: 0.3 },
 };
 for (const [nome, estilo] of Object.entries(REGIOES_NOVAS)) {
   if (ARTE["fundo_" + nome]) ESTILOS[nome] = { fundo: "fundo-" + nome, arteFundo: true, ...estilo };

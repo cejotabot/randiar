@@ -178,6 +178,30 @@ def main():
     esc = [escudo[i] for i in [0, 1, 0, 1, 2, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]] + [escudo[0], escudo[1]]   # +bloqueio, +costas (sem o quadro do escudo azul: vinha cortado)
     gravar("escudo_anim", montar_folha(esc, "escudo", "robo"))
 
+    # ---- cenários (miniaturas das pranchas 01 e 03): corta o miolo em 16:9 e amplia ----
+    from PIL import ImageFilter
+    def fundo(img, box, nome):
+        c = img.crop(box).convert("RGB")
+        h = c.height; w = min(c.width, round(h * 16 / 9))
+        x0 = (c.width - w) // 2
+        c = c.crop((x0, 0, x0 + w, h)).resize((1600, 900), Image.LANCZOS)
+        c = c.filter(ImageFilter.UnsharpMask(radius=3, percent=60, threshold=2))
+        c.save(os.path.join(SAIDA, nome + ".jpg"), quality=88); print("  cenário", nome)
+    A3 = Image.open(P("atlas_assets_conceito_03.png"))
+    fundo(A1, (1383, 254, 1664, 360), "fundo_torre")        # cidade futurista roxa/azul = torre final
+    fundo(A1, (1383, 135, 1664, 241), "fundo_deserto")
+    fundo(A1, (1087, 10, 1368, 119), "fundo_base")
+    fundo(A3, (1405, 836, 1664, 933), "fundo_vulcao")
+    fundo(A3, (1118, 836, 1392, 933), "fundo_cripta")
+
+    # ---- efeitos soltos (atlas 05 e 06): um arquivo por efeito ----
+    A6 = Image.open(P("atlas_assets_conceito_06.png"))
+    centros6 = {"fx_poeira": 268, "fx_nuvem_pulo": 340, "fx_mordida": 422, "fx_faisca_acerto": 573, "fx_explosao": 740, "fx_cura": 1193, "fx_escudo": 1280}
+    for nome, cx in centros6.items():
+        A6.crop((cx - 42, 748, cx + 42, 798)).convert("RGB").save(os.path.join(SAIDA, nome + ".png")); print("  efeito", nome)
+    A5 = Image.open(P("atlas_assets_conceito_05.png"))
+    for nome, cx in {"fx_dash": 168, "fx_super_mordida": 505, "fx_tonto": 818, "fx_combo": 396}.items():
+        A5.crop((cx - 40, 692, cx + 40, 750)).convert("RGB").save(os.path.join(SAIDA, nome + ".png")); print("  efeito", nome)
 
 if __name__ == "__main__":
     main()

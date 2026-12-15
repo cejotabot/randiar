@@ -111,6 +111,7 @@ export function criarJogador(ctx) {
       tocar("puloDuplo"); p.duploT = 0.3;
       faiscas(jogador.pos.x, jogador.pos.y + 14, [220, 240, 255], 5);
       poeira(jogador.pos.x, jogador.pos.y + CAIXA_H / 2, 8); // nuvenzinha sob as patas
+      efeito("fx_nuvem_pulo", jogador.pos.x, jogador.pos.y + CAIXA_H / 2 - 4, 46, 0.4);
       return true;
     }
     return false;
@@ -156,6 +157,7 @@ export function criarJogador(ctx) {
       jogo.fome = Math.min(100, jogo.fome + FOME_POR_GOLPE * jeito.fomeK);
       faiscas(e.pos.x, e.pos.y, [255, 255, 255], 5);
       efeito("faisca_acerto", e.pos.x, e.pos.y, ehSuper ? 70 : ehCombo ? 56 : 40, 0.2);
+      if (ehCombo && !ehSuper) efeito("fx_combo", e.pos.x, e.pos.y, 80, 0.3);
       shake(ehSuper ? 5 : ehCombo ? 4 : 2);
       pausinha(ehSuper ? 90 : ehCombo ? 70 : 40);
       if (dirV === 1) quicar();   // mordida para baixo: quica no inimigo
@@ -202,6 +204,7 @@ export function criarJogador(ctx) {
     const al = jeito.alcance;
     if (ehCombo) { tocar("acerto"); p.empurrao = jogador.dir * 160; }
     if (dirV !== 0) { p.mordV = dirV; p.mordVT = 0.25; }
+    efeito("fx_mordida", jogador.pos.x + jogador.dir * 32 * al, jogador.pos.y + dirV * 24, 38 * al, 0.16, jogador.dir < 0);
     if (dirV === 0) criarMordida(0, danoMordida() + mais, 40 * al, 30, 30 * al, false, ehCombo);
     else criarMordida(dirV, danoMordida() + mais, 30, 40 * al, 30 * al, false, ehCombo);
   }
@@ -212,6 +215,7 @@ export function criarJogador(ctx) {
     visualCao.play("mordida");
     tocar("superMordida");
     efeito("faisca_acerto", jogador.pos.x + jogador.dir * 50, jogador.pos.y, 90, 0.25);
+    efeito("fx_super_mordida", jogador.pos.x + jogador.dir * 56, jogador.pos.y, 110, 0.35, jogador.dir < 0);
     shake(4);
     criarMordida(0, danoMordida() * (temMelhoria("superForte") ? 4 : 3), 90, 60, 54, true);
   }
@@ -371,6 +375,7 @@ export function criarJogador(ctx) {
     // --- dash: arrancada rápida (invencível enquanto dura). Só depois de ganhar o poder ---
     if (apertouDash && jogo.habilidades.dash && p.dashEspera <= 0 && p.dashLivre && !p.agachado && p.atordoado <= 0) {
       p.dashT = DASH_DUR * (temMelhoria("dashLongo") ? 1.35 : 1); p.dashEspera = DASH_ESPERA;
+      efeito("fx_dash", jogador.pos.x - jogador.dir * 26, jogador.pos.y, 64, 0.3, jogador.dir < 0);
       if (!noChao) p.dashLivre = false;
       if (mov !== 0) jogador.dir = mov;
       // no ar dá para fazer o dash para cima, para baixo ou na diagonal (segure CIMA/BAIXO)

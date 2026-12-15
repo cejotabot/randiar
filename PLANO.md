@@ -63,6 +63,12 @@
 - Segunda remessa do zip: drone, torreta e escudo (poucos quadros repetidos para completar 16), ícones de escudo/ímã/energia/super ração/botinhas/medalha e sacola de moedas.
 - Ainda sem desenho utilizável (no zip só há versões minúsculas e de estilo diferente): folha 2 do Pastor, chefão animado, escavador/rolo/sujão, amuletos coleira/bandana, logo e ícone do app.
 
+## Decima primeira leva: cenarios e efeitos das pranchas (feita)
+- 5 cenarios novos (torre, deserto, base, vulcao, cripta) cortados das miniaturas das pranchas (ficam um pouco macios).
+- 8 salas novas depois do Ferro-Velho: Deserto de Sucata x2, Vulcao Furioso x2 (com lava), Base dos Robos x2, Torre Final e Cripta Final (fim do ramo). Agora sao 31 salas e 8 fragmentos de coracao + 1 na torre/cripta.
+- Efeitos com desenho: explosao, faisca de acerto, cura, mordida (arco), super mordida, combo, dash, nuvem do pulo duplo e estrelinhas do robo tonto. Cada um so aparece se o arquivo fx_*.png existir.
+- Ferramenta: `tools/preparar_pranchas.py` recorta tudo das pranchas do zip; `npm run arte` prepara para o jogo.
+
 ## Como evoluir (receitas)
 | Quero... | Mexer em... |
 |---|---|

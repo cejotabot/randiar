@@ -1,6 +1,10 @@
 // EFEITOS: faíscas, poeira, o balanço dos bonecos e a transição entre salas.
 import { LARGURA, ALTURA } from "./config.js";
 import { opcoes } from "./opcoes.js";
+import { ARTE } from "./arte.js";
+
+// efeitos antigos que já têm desenho novo (se o arquivo foi entregue)
+const TROCA_ARTE = { explosao_robo: "fx_explosao", faisca_acerto: "fx_faisca_acerto", brilho_cura: "fx_cura" };
 
 // Faíscas que pulam e somem (acertos, itens, explosões)
 export function faiscas(x, y, cor = [255, 255, 255], n = 6) {
@@ -18,12 +22,19 @@ export function faiscas(x, y, cor = [255, 255, 255], n = 6) {
 }
 
 // Desenho de efeito que cresce e some (explosão, faísca, brilho de cura)
-export function efeito(nome, x, y, tamanho = 48, dur = 0.35) {
-  const e = add([sprite("fx-" + nome), pos(x, y), anchor("center"), opacity(1), scale(0.3), z(45), { t: dur }]);
+// `nome` pode ser um efeito antigo ("faisca_acerto") ou um desenho novo ("fx_mordida"); sem o desenho, não faz nada.
+// `espelhar` vira o desenho para a esquerda; `sobe` faz o efeito subir (px/s).
+export function efeito(nome, x, y, tamanho = 48, dur = 0.35, espelhar = false, sobe = 0) {
+  const chave = ARTE[nome] ? nome : ARTE[TROCA_ARTE[nome]] ? TROCA_ARTE[nome] : null;
+  if (!chave && !TROCA_ARTE[nome] && nome.startsWith("fx_")) return;
+  const larg = chave ? ARTE[chave].w : 128;
+  const e = add([sprite(chave ? "arte-" + chave : "fx-" + nome), pos(x, y), anchor("center"), opacity(1), scale(0.3), z(45), { t: dur }]);
   e.onUpdate(() => {
     e.t -= dt();
     const k = 1 - Math.max(0, e.t) / dur;               // 0 -> 1
-    e.scale = vec2((tamanho / 128) * (0.4 + 0.8 * k));  // cresce
+    const m = (tamanho / larg) * (0.4 + 0.8 * k);       // cresce
+    e.scale = vec2(espelhar ? -m : m, m);
+    e.pos.y -= sobe * dt();
     e.opacity = 1 - k * k;                              // some
     if (e.t <= 0) destroy(e);
   });

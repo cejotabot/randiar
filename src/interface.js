@@ -151,7 +151,7 @@ function atualizarAbaItens() {
 
 // Aba "Mapa": desenha as salas já visitadas.
 // Dá para dar zoom (botões + e −, roda do mouse ou pinça com 2 dedos) e arrastar o mapa com o dedo.
-const CORES_REGIAO = { floresta: "#4f8f3a", montanha: "#8a8590", caverna: "#6a4a8c", cidade: "#8a8a96", fabrica: "#7a8088", ferrovelho: "#8a7a50", torre: "#7a5aa0", ceu: "#9ab0d8" };
+const CORES_REGIAO = { floresta: "#4f8f3a", montanha: "#8a8590", caverna: "#6a4a8c", cidade: "#8a8a96", fabrica: "#7a8088", ferrovelho: "#8a7a50", torre: "#7a5aa0", ceu: "#9ab0d8", deserto: "#b8884a", vulcao: "#a84a2a", base: "#5a6e8a", cripta: "#7a4a9a" };
 const mz = { zoom: 1, cx: 0, cy: 0 };          // zoom e o ponto do mundo (em quadradinhos) no centro do mapa
 const ZOOM_MAX = 6;
 function limitesVistas() {
