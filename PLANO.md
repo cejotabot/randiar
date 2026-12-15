@@ -1,0 +1,68 @@
+# Plano de desenvolvimento — Jogo dos Moleques
+
+Última atualização: depois da "noite de jogabilidade" (organização em módulos, controles novos, abertura).
+
+## Onde estamos
+**Já funciona (tudo testado só por simulação, falta jogar no celular):**
+- 3 cachorros (Rottweiler, Beagle, Pastor) sem faca, desenhos novos olhando para a direita.
+- Mordida normal, no ar, para cima, para baixo (quica) e super mordida (segurar □). Dash, pulo duplo, escorregada.
+  Cada poder só funciona depois de ser conquistado no mapa.
+- 12 salas ligadas (floresta → montanha → caverna), 4 direções, mapa no menu, casinhas (salvam e curam), loja do gato.
+- Robôs: sentinela, soldado, bruto e o chefão. Moedas só caem deles; às vezes um coração.
+- Itens: ração, vacina (cura doenças), carne (força). Osso dourado = +1 vida máxima.
+- Controles: cruz à esquerda; ✕ pula, □ morde, ○ dash, △ item. CIMA perto da casinha/loja entra nela.
+- Sons por código, abertura de 3 s, modo fácil, salvar sozinho, pausa automática ao sair do app.
+
+## Como evoluir (receitas)
+| Quero... | Mexer em... |
+|---|---|
+| deixar mais fácil/difícil (vida, dano, moedas, preços, velocidade) | `src/config.js` |
+| criar uma sala nova | `src/mundo.js` (desenho em letras + `portas`), depois `npm run mundo` e `npm run alcance` |
+| criar um poder novo | `PODERES` em `config.js`, estado em `estado.js`, uso em `jogador.js`, item `{poder:"nome"}` numa sala |
+| criar um robô novo | `ROBOS` em `config.js`, imagem em `assets/inimigos/`, comportamento em `inimigos.js` |
+| trocar o desenho de alguém | substituir o PNG (fundo transparente, ~128 px de altura, olhando para a direita) |
+| novo som | `src/sons.js` |
+| publicar | trocar `CACHE` em `sw.js` (e listar arquivos novos) e dar push |
+
+## Próximos passos (em ordem)
+
+### 1. Jogar e ajustar (o mais importante!)
+- [ ] Jogar tudo no celular: o pulo está bom? os buracos do dash são justos? o chefão está difícil demais?
+- [ ] Ajustar botões (tamanho/posição) depois de ver na mão.
+- [ ] Botão de tela cheia: ainda sem diagnóstico (qual aparelho/navegador? mensagem no botão?).
+
+### 2. Arte (depende das crianças + IA de imagem)
+- [ ] Animações de verdade: folhas de quadros por cachorro (parado, andando, pulando, mordida, dano).
+- [ ] Robôs animados (andar, atacar, levar dano).
+- [ ] 6 inimigos novos: drone voador, torreta, rolo (bola que rola), escudo, escavador, sujão (tóxico).
+- [ ] 3 chefões novos (Aranha-Mãe, Zepelim de Guerra, Cérebro Central) + trocar o roxo atual.
+- [ ] 3 cenários novos (Cidade Devastada, Fábrica de Robôs, Ferro-velho/Esgoto) + salas novas.
+- [ ] Ícones dos poderes e itens; efeitos (mordida, dash, super mordida); logo.
+
+### 3. Conteúdo e jogabilidade
+- [ ] Mais salas e 2º/3º chefão (cada um dá um poder ou osso dourado).
+- [ ] Inimigos que usam os poderes novos (voadores pedem mordida para cima; escudo pede mordida de costas/super).
+- [ ] Mordida para baixo e para cima exigidas em algum caminho (hoje nenhum caminho obriga).
+- [ ] Salas secretas (paredes rachadas com ossos), atalhos entre casinhas.
+- [ ] Conversas com o gato da loja e um NPC com história; história original curta.
+- [ ] Mais doenças/itens (escudo temporário, ímã de moedas) e melhorias compradas (mais fome, mais força).
+- [ ] Chefões com 3 fases e padrões de ataque diferentes.
+
+### 4. Acabamento
+- [ ] Música de fundo por região (por código ou arquivos curtos).
+- [ ] Menu de pausa com opções de volume e ajuste de botões (tamanho/lado).
+- [ ] Vibração configurável; placar de tempo/colecionáveis na tela final.
+- [ ] Ícone e tela de abertura do app instalado (splash).
+
+### 5. Qualidade e código
+- [ ] Teste em navegador de verdade automatizado (Playwright) quando houver um ambiente que rode Chrome.
+- [ ] Separar `cenas.js` em `cena-sala.js` e `cena-fim.js` se crescer; criar `src/dados/` para tabelas grandes.
+- [ ] Tipos com JSDoc nas funções públicas (ajuda o editor a achar erros).
+- [ ] Lista de arquivos do `sw.js` gerada automaticamente (script).
+
+## Decisões já tomadas
+- Só a faca dos cachorros saiu; robôs seguem com tiro e soco.
+- Carne: temporária na loja, permanente e rara escondida no mapa.
+- Sons gerados por código (WebAudio), sem arquivos.
+- Moedas só de inimigos (mais difícil = mais moedas).
+- Código sem "build": abrir o index.html por um servidor simples já funciona.
