@@ -44,7 +44,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     // empurrãozinho para longe do jogador (o bruto e o chefão quase não saem do lugar)
     const lado = Math.sign(e.pos.x - ctx.jogador.pos.x) || 1;
     e.empurrao = lado * (tipo === "chefe" ? 30 : tipo === "bruto" ? 90 : 200);
-    if (tipo === "chefe" && !e.fase2 && e.vida <= e.vidaMax / 2) furia();
+    if (tipo === "chefe" && !e.fase2 && e.vida > 0 && e.vida <= e.vidaMax / 2) furia();
     if (e.vida <= 0) {
       soltarMoedas(ctx, e.pos.x, e.pos.y, cfg.moedas);
       if (Math.random() < cfg.coracao) soltarCoracao(ctx, e.pos.x, e.pos.y);
@@ -95,6 +95,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     }
   }
   function venceu() {
+    ctx.saindo = true; // nada mais pode acontecer na sala (portas, dano, queda) até a tela final
     shake(16);
     tocar("vitoria");
     if (!jogo.derrotados.includes(ctx.id)) jogo.derrotados.push(ctx.id);

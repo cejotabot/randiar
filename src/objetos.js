@@ -14,6 +14,7 @@ export function soltarMoedas(ctx, x, y, total) {
   let resto = total;
   while (resto >= 5 && valores.length < 8) { valores.push(5); resto -= 5; } // moeda grande vale 5
   while (resto > 0 && valores.length < 14) { valores.push(1); resto--; }
+  if (resto > 0) valores[valores.length - 1] += resto; // sobrou? a última moeda vale mais (ninguém perde moeda)
   valores.forEach((v) => criarColetavel(ctx, x, y, "moeda", v));
 }
 export function soltarCoracao(ctx, x, y) {

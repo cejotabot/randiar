@@ -37,7 +37,7 @@ G.rgb = (r, g, b) => ({ r, g, b });
 const reg = new Set(); const cenas = {}; let esperas = []; let cenaAtual = null;
 function novo() {
   const o = { _tags: new Set(["*"]), _up: [], _col: [], _dest: [], _kids: [], _dead: false, paused: false,
-    exists() { return !this._dead; }, onUpdate(f) { this._up.push(f); }, onCollide(t, f) { this._col.push([t, f]); },
+    exists() { return !this._dead; }, onUpdate(f) { this._up.push(f); }, onCollide(t, f) { this._col.push([t, f]); }, onCollideUpdate(t, f) { this._col.push([t, f]); },
     onDestroy(f) { this._dest.push(f); }, onGround(f) { this._gr = f; },
     is(t) { return this._tags.has(t); },
     add(arr) { const k = montar(arr); k.parent = this; this._kids.push(k); return k; } };

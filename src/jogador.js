@@ -81,6 +81,7 @@ export function criarJogador(ctx) {
   // devolve true se pulou
   function pular() {
     if (p.agachado && !tetoLivre()) return false;
+    if (p.dashT > 0) return false; // durante o dash o pulo fica guardado (buffer)
     if (jogador.isGrounded() || p.coyote > 0) {
       jogador.jump(FORCA_PULO);
       jogador.pulos = 1; p.coyote = 0; p.subindo = true;
@@ -331,7 +332,7 @@ export function criarJogador(ctx) {
     if (p.agachado) {
       p.deslizaT -= d;
       if (p.deslizaT > 0) jogador.move(jogador.dir * DESLIZE_VEL, 0);
-      else if (!tetoLivre()) jogador.move(jogador.dir * 110, 0);    // ainda no túnel: continua andando abaixado
+      else if (!tetoLivre()) { if (mov) jogador.dir = mov; jogador.move(jogador.dir * 110, 0); } // no túnel dá para voltar    // ainda no túnel: continua andando abaixado
       else if (!querBaixo || !noChao) { p.agachado = false; hitbox(CAIXA_H); }
       else jogador.move(mov * 90, 0);
     } else if (p.dashT <= 0) {
@@ -358,6 +359,7 @@ export function criarJogador(ctx) {
     // --- morder (segurar e soltar = super mordida) ---
     if (apertouMorder && p.atordoado <= 0) { morder(); p.segurando = 0.001; }
     if (p.segurando > 0) {
+      if (!toque.morder && !soltouMorder) p.segurando = 0; // pausou/perdeu o foco segurando
       if (toque.morder) p.segurando += d;
       if (soltouMorder) {
         if (p.segurando >= 0.7 && jogo.habilidades.superMordida && jogo.fome >= FOME_SUPER && !p.agachado && p.mordidaEspera <= 0.3) superMordida();
@@ -422,8 +424,9 @@ export function criarJogador(ctx) {
     if (jogo.vida < jogo.vidaMax) { jogo.vida++; tocar("cura"); faiscas(jogador.pos.x, jogador.pos.y, [255, 120, 150], 6); }
     else tocar("moeda");
   });
-  jogador.onCollide("inimigo", (e) => machucar(e.dano, e.pos.x));
-  jogador.onCollide("espinho", () => machucar(1, jogador.pos.x - jogador.dir));
+  // (onCollideUpdate: se continuar encostado quando a invencibilidade acabar, leva dano de novo)
+  jogador.onCollideUpdate("inimigo", (e) => machucar(e.dano, e.pos.x));
+  jogador.onCollideUpdate("espinho", () => machucar(1, jogador.pos.x - jogador.dir));
   jogador.onCollide("bala", (b) => { destroy(b); if (machucar(b.dano, b.pos.x) && Math.random() < b.chance) adoecer(b.doenca); });
   jogador.onCollide("soco", (s) => { if (machucar(s.dano, s.pos.x) && Math.random() < s.chance) adoecer(s.doenca); });
   jogador.onCollide("onda", (o) => { destroy(o); machucar(1, o.pos.x); });

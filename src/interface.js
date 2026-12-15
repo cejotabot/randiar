@@ -1,5 +1,5 @@
 // INTERFACE (em HTML, por cima do jogo): avisos, menu de pausa (mapa, itens, opções) e loja.
-import { jogo, salvar, apagarSave } from "./estado.js";
+import { jogo, salvar, apagarSave, reiniciarJogo } from "./estado.js";
 import { PODERES, PRECOS } from "./config.js";
 import { SALAS } from "./mundo.js";
 import { somLigado, tocar } from "./sons.js";
@@ -183,6 +183,7 @@ export function ligarInterface() {
   });
   $("btnReiniciar").addEventListener("click", () => {
     if (confirm("Recomeçar do zero? Você perde tudo que conseguiu.")) {
+      reiniciarJogo();   // (antes de apagar: o salvamento automático ao recarregar não pode trazer o save velho de volta)
       apagarSave();
       location.reload();
     }

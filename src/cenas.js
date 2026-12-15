@@ -2,7 +2,7 @@
 import { LARGURA, ALTURA, ESTILOS, T } from "./config.js";
 import { jogo, salvar, reiniciarJogo } from "./estado.js";
 import { SALAS } from "./mundo.js";
-import { aviso, dica, ui } from "./interface.js";
+import { aviso, dica, ui, pausarJogo } from "./interface.js";
 import { limparEntrada } from "./entrada.js";
 import { aparecerDevagar } from "./efeitos.js";
 import { criarMapa } from "./mapa.js";
@@ -60,6 +60,7 @@ scene("sala", ({ id, entrada }) => {
   criarJogador(ctx);
   criarHud();
   aparecerDevagar();
+  if (ui.menuAberto || ui.lojaAberta) pausarJogo(true); // (menu aberto durante a troca de sala: a sala nova nasce pausada)
   // dicas de quem está começando (só aparecem uma vez)
   if (id === "vila" && !jogo.coletados.includes("dica:inicio")) {
     jogo.coletados.push("dica:inicio");
@@ -74,7 +75,8 @@ scene("fim", () => {
   add([text("Parabens!", { size: 40 }), pos(LARGURA / 2, 110), anchor("center"), color(255, 220, 60)]);
   add([text(`Voce derrotou o chefao!\nMoedas: ${jogo.moedas}`, { size: 20, align: "center" }), pos(LARGURA / 2, 190), anchor("center")]);
   add([text("Toque para jogar de novo", { size: 16 }), pos(LARGURA / 2, 290), anchor("center"), color(180, 180, 180)]);
-  const recomecar = () => {
+  const recomecar = (e) => {
+    if (e && e.repeat) return; // tecla segurada não conta
     document.removeEventListener("pointerdown", recomecar); // (para um toque depois não reiniciar o jogo de novo)
     document.removeEventListener("keydown", recomecar);
     reiniciarJogo();
