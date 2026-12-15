@@ -147,5 +147,37 @@ def main():
     # (no Beagle o quadro 16 (parado bravo) vem antes da comemoração: repete o 17 no lugar do 16)
     gravar("beagle_anim2", montar_folha(qs, "beagle", "cao", ordem=list(range(15)) + [16] + list(range(16, 23))))
 
+    # ---- ícones soltos (atlas 01 e 04) ----
+    A1 = Image.open(P("atlas_assets_conceito_01.png"))
+    def tira(img, box, n):
+        faixa = img.crop(box).convert("RGB")
+        xs = separar_por_vazio(faixa, n, minimo=4)
+        if not xs: raise SystemExit(f"não achei {n} ícones em {box}")
+        return [faixa.crop((a - 6, 0, b + 6, faixa.height)) for a, b in xs]
+    linha1 = tira(A1, (1090, 488, 1672, 552), 9)     # moeda, cristal, kit, bateria, bomba, escudo, botas, ímã, chave
+    linha2 = tira(A1, (1090, 558, 1672, 618), 9)     # coxa, osso, maçã, poção azul, poção roxa, estrela, seta, balas, engrenagem
+    for nome, q in {"item_escudo": linha1[5], "amuleto_botinhas": linha1[6], "item_ima": linha1[7], "item_agua_energia": linha1[3],
+                    "item_super_racao": linha2[4], "amuleto_medalha": linha2[5]}.items():
+        q.save(os.path.join(SAIDA, nome + ".png")); print("  ícone", nome)
+    A4 = Image.open(P("atlas_assets_conceito_04.png"))
+    A4.crop((776, 636, 832, 688)).convert("RGB").save(os.path.join(SAIDA, "sacola_moedas.png")); print("  ícone sacola_moedas")
+
+    # ---- robôs novos (atlas 04/05): poucos quadros; repete para completar os 16 que o jogo espera ----
+    linha = A4.crop((180, 536, 1672, 622)).convert("RGB")
+    def grupo(x0, x1, n):
+        f = A4.crop((x0, 536, x1, 612)).convert("RGB")
+        xs = separar_por_vazio(f, n, minimo=3) or separar_por_vale(f, n)
+        return [f.crop((max(0, a - 3), 0, b + 3, f.height)) for a, b in xs]
+    drone = grupo(446, 646, 3)
+    escudo = grupo(672, 926, 4)
+    A5 = Image.open(P("atlas_assets_conceito_05.png"))
+    t = A5.crop((285, 556, 395, 632)).convert("RGB")
+    ordem16 = [0, 1, 0, 1, 2, 1, 0, 1, 2, 2, 2, 0, 2, 2, 2, 2]
+    gravar("drone_anim", montar_folha([drone[i] for i in ordem16], "drone", "robo"))
+    gravar("torreta_anim", montar_folha([t] * 16, "torreta", "robo"))
+    esc = [escudo[i] for i in [0, 1, 0, 1, 2, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]] + [escudo[0], escudo[1]]   # +bloqueio, +costas (sem o quadro do escudo azul: vinha cortado)
+    gravar("escudo_anim", montar_folha(esc, "escudo", "robo"))
+
+
 if __name__ == "__main__":
     main()

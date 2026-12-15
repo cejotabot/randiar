@@ -60,7 +60,8 @@
 ## Nona leva: desenhos novos entregues (feita)
 - Do Randiar_Assets_Completo.zip: robôs animados (sentinela, soldado, bruto), folha 2 do Rottweiler e do Beagle, casinha, loja e 3 cenários. Preparados por `tools/preparar_pranchas.py` + `npm run arte`.
 - 6 salas novas (ramo opcional pela porta da direita da Mina): Cidade Devastada x2, Fábrica de Robôs x2, Ferro-Velho Tóxico x2, com os robôs novos e 4 fragmentos de coração (agora são 8 no total).
-- Ainda sem desenho: folha 2 do Pastor, chefão animado, drone/torreta/rolo/escudo/escavador/sujão (seguem com desenho provisório), ícones de itens/amuletos, logo e ícone do app.
+- Segunda remessa do zip: drone, torreta e escudo (poucos quadros repetidos para completar 16), ícones de escudo/ímã/energia/super ração/botinhas/medalha e sacola de moedas.
+- Ainda sem desenho utilizável (no zip só há versões minúsculas e de estilo diferente): folha 2 do Pastor, chefão animado, escavador/rolo/sujão, amuletos coleira/bandana, logo e ícone do app.
 
 ## Como evoluir (receitas)
 | Quero... | Mexer em... |
