@@ -1,4 +1,4 @@
-# Jogo dos moleques
+# Randiar
 Jogo 2D estilo metroidvania, original, feito com meus filhos (crianças).
 Eles descrevem, você implementa.
 - Stack: HTML + JS puro + Kaplay (local em lib/), sem build. Código em src/ (módulos ES), veja o mapa dos arquivos no topo de src/main.js

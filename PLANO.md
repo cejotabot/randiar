@@ -1,4 +1,4 @@
-# Plano de desenvolvimento — Jogo dos Moleques
+# Plano de desenvolvimento — Randiar
 
 > Para avaliar com os meninos: veja **IDEIAS_PARA_AVALIAR.md** (ideias completas com caixinhas para marcar).
 

@@ -1,6 +1,6 @@
 {
-  "name": "Jogo dos Moleques",
-  "short_name": "Moleques",
+  "name": "Randiar",
+  "short_name": "Randiar",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

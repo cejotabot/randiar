@@ -1,4 +1,4 @@
-# 🐶 Jogo dos Moleques — Ideias para avaliar com os meninos
+# 🐶 Randiar — Ideias para avaliar com os meninos
 
 Este arquivo é para **ler junto com os meninos** e decidir o que vem a seguir.
 Em cada ideia tem uma caixinha: marquem **[x]** nas que querem, e **[?]** nas que ficaram em dúvida.
