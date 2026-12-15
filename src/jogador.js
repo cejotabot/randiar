@@ -13,7 +13,7 @@ import { jogo } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso, dica, vibrar, ui } from "./interface.js";
 import { toque, pegou, soltou } from "./entrada.js";
-import { faiscas, poeira } from "./efeitos.js";
+import { faiscas, poeira, efeito } from "./efeitos.js";
 
 export function criarJogador(ctx) {
   const { id, sala, entrada, grupos, marcas, W, H, largura, altura } = ctx;
@@ -139,6 +139,7 @@ export function criarJogador(ctx) {
       e.tomarDano(dano);
       jogo.fome = Math.min(100, jogo.fome + FOME_POR_GOLPE);
       faiscas(e.pos.x, e.pos.y, [255, 255, 255], 5);
+      efeito("faisca_acerto", e.pos.x, e.pos.y, ehSuper ? 70 : 40, 0.2);
       shake(ehSuper ? 5 : 2);
       if (dirV === 1) quicar();   // mordida para baixo: quica no inimigo
     });
@@ -199,7 +200,7 @@ export function criarJogador(ctx) {
     }
     if (jogo.vida < jogo.vidaMax && jogo.itens.racao > 0) {
       jogo.itens.racao--; jogo.vida = Math.min(jogo.vidaMax, jogo.vida + 2);
-      tocar("cura"); aviso("Ração!", "+2 de vida"); return;
+      tocar("cura"); efeito("brilho_cura", jogador.pos.x, jogador.pos.y - 10, 56, 0.6); aviso("Ração!", "+2 de vida"); return;
     }
     if (jogo.itens.carne > 0 && jogo.buffCarne <= 0) {
       jogo.itens.carne--; jogo.buffCarne = 60;
@@ -431,7 +432,7 @@ export function criarJogador(ctx) {
   jogador.onCollide("moeda", (m) => { jogo.moedas += m.valor; tocar("moeda"); destroy(m); });
   jogador.onCollide("coracao", (c) => {
     destroy(c);
-    if (jogo.vida < jogo.vidaMax) { jogo.vida++; tocar("cura"); faiscas(jogador.pos.x, jogador.pos.y, [255, 120, 150], 6); }
+    if (jogo.vida < jogo.vidaMax) { jogo.vida++; tocar("cura"); efeito("brilho_cura", jogador.pos.x, jogador.pos.y - 10, 48, 0.5); }
     else tocar("moeda");
   });
   // (onCollideUpdate: se continuar encostado quando a invencibilidade acabar, leva dano de novo)

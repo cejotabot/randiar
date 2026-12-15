@@ -6,7 +6,7 @@ import { ROBOS, LARGURA } from "./config.js";
 import { jogo, salvar } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso } from "./interface.js";
-import { faiscas, animar } from "./efeitos.js";
+import { faiscas, animar, efeito } from "./efeitos.js";
 import { soltarMoedas, soltarCoracao } from "./objetos.js";
 
 export function criarInimigo(ctx, tipo, x, yChao) {
@@ -49,6 +49,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
       soltarMoedas(ctx, e.pos.x, e.pos.y, cfg.moedas);
       if (Math.random() < cfg.coracao) soltarCoracao(ctx, e.pos.x, e.pos.y);
       faiscas(e.pos.x, e.pos.y, [255, 170, 60], 14);
+      efeito("explosao_robo", e.pos.x, e.pos.y, tipo === "chefe" ? 160 : tipo === "bruto" ? 90 : 60, 0.45);
       tocar("inimigoMorre");
       if (e.punho) destroy(e.punho);
       destroy(e);

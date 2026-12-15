@@ -44,13 +44,13 @@ export const ARTE_OLHA_ESQUERDA = false; // os desenhos atuais olham para a dire
 // Cada poder é ganho num lugar do mapa (letra I em mundo.js) e libera caminhos novos.
 // Enquanto o poder não é ganho, o botão dele não faz nada.
 export const PODERES = {
-  mordidaAr: { nome: "Mordida no ar", dica: "Morda enquanto pula" },
-  puloDuplo: { nome: "Pulo duplo", dica: "Aperte PULA de novo no ar" },
-  mordidaCima: { nome: "Mordida para cima", dica: "Segure CIMA e morda" },
-  mordidaBaixo: { nome: "Mordida para baixo", dica: "No ar, segure BAIXO e morda: quica nos inimigos e espinhos" },
-  dash: { nome: "Dash", dica: "Aperte o botão redondo para dar uma arrancada" },
-  escorregada: { nome: "Escorregada", dica: "Segure BAIXO e ande no chão para escorregar por túneis baixos" },
-  superMordida: { nome: "Super mordida", dica: "Segure MORDE e solte (gasta fome). Quebra paredes rachadas" },
+  mordidaAr: { icone: "mordida_pulando", nome: "Mordida no ar", dica: "Morda enquanto pula" },
+  puloDuplo: { icone: "pulo_duplo", nome: "Pulo duplo", dica: "Aperte PULA de novo no ar" },
+  mordidaCima: { icone: "mordida_cima", nome: "Mordida para cima", dica: "Segure CIMA e morda" },
+  mordidaBaixo: { icone: "mordida_baixo", nome: "Mordida para baixo", dica: "No ar, segure BAIXO e morda: quica nos inimigos e espinhos" },
+  dash: { icone: "dash", nome: "Dash", dica: "Aperte o botão redondo para dar uma arrancada" },
+  escorregada: { icone: "escorregada", nome: "Escorregada", dica: "Segure BAIXO e ande no chão para escorregar por túneis baixos" },
+  superMordida: { icone: "super_mordida", nome: "Super mordida", dica: "Segure MORDE e solte (gasta fome). Quebra paredes rachadas" },
 };
 
 // ---------- ROBÔS INIMIGOS ----------

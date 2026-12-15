@@ -66,7 +66,7 @@ function alternarMenu() {
 // Aba "Itens": poderes e números
 function atualizarAbaItens() {
   const poderes = Object.entries(PODERES).map(([k, p]) =>
-    `<div class="${jogo.habilidades[k] ? "" : "off"}"><b>${jogo.habilidades[k] ? "✔" : "🔒"} ${p.nome}</b><br><small>${jogo.habilidades[k] ? p.dica : "???"}</small></div>`).join("");
+    `<div class="${jogo.habilidades[k] ? "" : "off"}"><img class="icone" src="assets/ui/poder_${p.icone}.png" alt=""><b>${jogo.habilidades[k] ? "✔" : "🔒"} ${p.nome}</b><br><small>${jogo.habilidades[k] ? p.dica : "???"}</small></div>`).join("");
   $("aba-itens").innerHTML =
     `<div class="grade">
       <div>❤ Vida: ${jogo.vida}/${jogo.vidaMax}</div><div>🪙 Moedas: ${jogo.moedas}</div>
@@ -134,14 +134,14 @@ export function fecharLoja() {
   pausarJogo(false);
 }
 const PRODUTOS = [
-  { id: "racao", nome: "🥫 Ração de cura", desc: "Devolve 2 vidas." },
-  { id: "vacina", nome: "💉 Vacina", desc: "Cura doenças causadas por robôs." },
-  { id: "carne", nome: "🥩 Carne", desc: "Mordida mais forte por 1 minuto." },
+  { id: "racao", img: "racao_cura", nome: "Ração de cura", desc: "Devolve 2 vidas." },
+  { id: "vacina", img: "vacina", nome: "Vacina", desc: "Cura doenças causadas por robôs." },
+  { id: "carne", img: "carne", nome: "Carne", desc: "Mordida mais forte por 1 minuto." },
 ];
 function desenharLoja() {
   $("lojaMoedas").innerHTML = `<p>🪙 Suas moedas: <b>${jogo.moedas}</b></p>`;
   $("lojaProdutos").innerHTML = PRODUTOS.map((p) =>
-    `<div class="produto"><div><b>${p.nome}</b><span>${p.desc} Você tem: ${jogo.itens[p.id]}</span></div>
+    `<div class="produto"><img class="icone grande" src="assets/ui/${p.img}.png" alt=""><div style="flex:1"><b>${p.nome}</b><span>${p.desc} Você tem: ${jogo.itens[p.id]}</span></div>
      <button class="botao" data-comprar="${p.id}">🪙 ${PRECOS[p.id]}</button></div>`).join("");
   for (const b of document.querySelectorAll("[data-comprar]")) {
     b.addEventListener("click", () => {

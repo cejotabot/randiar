@@ -16,6 +16,18 @@ export function faiscas(x, y, cor = [255, 255, 255], n = 6) {
   }
 }
 
+// Desenho de efeito que cresce e some (explosão, faísca, brilho de cura)
+export function efeito(nome, x, y, tamanho = 48, dur = 0.35) {
+  const e = add([sprite("fx-" + nome), pos(x, y), anchor("center"), opacity(1), scale(0.3), z(45), { t: dur }]);
+  e.onUpdate(() => {
+    e.t -= dt();
+    const k = 1 - Math.max(0, e.t) / dur;               // 0 -> 1
+    e.scale = vec2((tamanho / 128) * (0.4 + 0.8 * k));  // cresce
+    e.opacity = 1 - k * k;                              // some
+    if (e.t <= 0) destroy(e);
+  });
+}
+
 // Poeirinha ao pousar ou deslizar
 export function poeira(x, y, n = 4) {
   for (let i = 0; i < n; i++) {

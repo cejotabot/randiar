@@ -4,7 +4,7 @@ import { T, PODERES, VIDA_INICIAL, FOME_SUPER } from "./config.js";
 import { jogo, salvar } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso, abrirLoja } from "./interface.js";
-import { faiscas } from "./efeitos.js";
+import { faiscas, efeito } from "./efeitos.js";
 
 // ---------- COISAS QUE CAEM DOS INIMIGOS ----------
 // Moedas (e às vezes um coraçãozinho) pulam para fora do inimigo, caem no chão e
@@ -23,10 +23,10 @@ export function soltarCoracao(ctx, x, y) {
 
 function criarColetavel(ctx, x, y, tag, valor) {
   const ehMoeda = tag === "moeda";
+  const largura = ehMoeda ? (valor > 1 ? 24 : 16) : 20;          // tamanho na tela (moeda grande vale 5)
   const m = add([
-    circle(ehMoeda ? (valor > 1 ? 8 : 5) : 7), pos(x, y), anchor("center"),
-    color(...(ehMoeda ? [255, valor > 1 ? 190 : 215, 40] : [240, 70, 100])), opacity(1),
-    outline(2, ehMoeda ? rgb(170, 110, 0) : rgb(120, 20, 40)), area(), z(20), tag,
+    sprite(ehMoeda ? "ui-moeda_pata" : "ui-coracao_vida"), scale(largura / 96), pos(x, y), anchor("center"), opacity(1),
+    area(), z(20), tag,
     { valor, vx: rand(-90, 90), vy: rand(-280, -140), vida: 14, idade: 0 },
   ]);
   m.onUpdate(() => {
@@ -54,9 +54,8 @@ function criarColetavel(ctx, x, y, tag, valor) {
 // ---------- ITENS ESPECIAIS (poderes, ossos...) ----------
 export function criarItem(ctx, info, idItem, x, y) {
   const it = add([
-    rect(18, 18), pos(x, y), anchor("center"), rotate(45), area({ shape: new Rect(vec2(0, 0), 26, 26) }),
-    color(...(info.poder ? [255, 220, 60] : info.osso ? [255, 245, 200] : info.carneRara ? [220, 70, 70] : [120, 220, 255])),
-    outline(2, rgb(255, 255, 255)), z(15), "item", { info, idItem, y0: y },
+    sprite(info.poder ? "poder-" + info.poder : info.osso ? "ui-osso_dourado" : info.carneRara ? "ui-carne" : "ui-coracao_vida"),
+    scale(info.poder ? 30 / 72 : 28 / 96), pos(x, y), anchor("center"), area(), z(15), "item", { info, idItem, y0: y },
   ]);
   it.onUpdate(() => (it.pos.y = it.y0 + Math.sin(time() * 3) * 3)); // flutua
 }
