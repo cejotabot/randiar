@@ -1,6 +1,6 @@
 // Service worker: deixa o jogo funcionar sem internet.
 // IMPORTANTE: troque o número da versão a cada publicação, senão o celular fica com a versão antiga.
-const CACHE = "moleques-v9";
+const CACHE = "moleques-v10";
 const ARQUIVOS = [
   "./", "index.html", "game.js", "sons.js", "mundo.js", "manifest.json", "lib/kaplay.mjs",
   "assets/icon-192.png", "assets/icon-512.png",

@@ -36,8 +36,8 @@ setGravity(1400);
 // Os 3 cachorros que as crianças escolhem na tela inicial. As imagens têm 128 de altura.
 const PERSONAGENS = ["rottweiler", "beagle", "pastor"];
 for (const nome of PERSONAGENS) loadSprite(nome, `assets/characters/${nome}.png`);
-const ALTURA_CAO = 40;           // altura do cachorro dentro do jogo
-const ARTE_OLHA_ESQUERDA = true; // os desenhos atuais olham para a esquerda (os novos devem olhar para a direita)
+const ALTURA_CAO = 42;           // altura do cachorro dentro do jogo
+const ARTE_OLHA_ESQUERDA = false; // os desenhos novos olham para a direita (os antigos, em assets/originais, olham para a esquerda)
 
 // ---------- PODERES ----------
 // Cada poder é ganho num lugar do mapa (letra I) e libera caminhos novos.
@@ -56,9 +56,9 @@ const PODERES = {
 //  vel = velocidade, vida = golpes para derrotar, dano = vidas que tira ao encostar,
 //  moedas = quantas moedas solta (quanto mais difícil, mais moedas)
 const ROBOS = {
-  sentinela: { alt: 28, caixa: [36, 22], vel: 70, vida: 1, dano: 1, moedas: 2 },  // rápido, pula, alerta os outros
-  soldado: { alt: 40, caixa: [20, 38], vel: 45, vida: 2, dano: 1, moedas: 4 },    // atira de longe
-  bruto: { alt: 54, caixa: [40, 52], vel: 25, vida: 5, dano: 1, moedas: 12 },     // lento, resistente, dá soco
+  sentinela: { alt: 34, caixa: [38, 24], vel: 70, vida: 1, dano: 1, moedas: 2 },  // rápido, pula, alerta os outros
+  soldado: { alt: 44, caixa: [22, 40], vel: 45, vida: 2, dano: 1, moedas: 4 },    // atira de longe
+  bruto: { alt: 60, caixa: [46, 56], vel: 25, vida: 5, dano: 1, moedas: 12 },     // lento, resistente, dá soco
   // O chefão usa o desenho do bruto, bem maior e roxo. É só trocar `imagem` quando as crianças desenharem o dele!
   chefe: { alt: 120, caixa: [70, 104], vel: 40, vida: 15, dano: 1, moedas: 60, imagem: "bruto", cor: [200, 140, 255] },
 };
