@@ -4,7 +4,7 @@ import { jogo } from "./estado.js";
 import { criarInimigo } from "./inimigos.js";
 import { criarItem, criarCasinha, criarLoja } from "./objetos.js";
 
-const SOLIDOS = "=bx"; // pedra, ponte e parede rachada
+const SOLIDOS = "=bxy"; // pedra, ponte, parede rachada e bloco fraco
 
 export function criarMapa(ctx) {
   const { id, sala, estilo, celulas, W, H } = ctx;
@@ -49,13 +49,14 @@ export function criarMapa(ctx) {
   function criarCelula(ch, l, c) {
     const x = c * T, y = l * T;
     const chave = `${id}:${c}:${l}`;
-    if (ch === "x") {
+    if (ch === "x" || ch === "y") {
       if (jogo.quebradas.includes(chave)) { celulas[l][c] = " "; return; }
+      const fraco = ch === "y"; // "y" quebra com qualquer mordida; "x" só com a super mordida
       add([
-        pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "rachada", { chave, lin: l, col: c }, // (não usar "c" ou "l" como nome: o Kaplay já tem um método c())
+        pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "rachada", ...(fraco ? ["fraca"] : []), { chave, lin: l, col: c }, // (não usar "c" ou "l" como nome: o Kaplay já tem um método c())
         {
           draw() {
-            drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(120, 105, 95) });
+            drawRect({ pos: vec2(0, 0), width: T, height: T, color: fraco ? rgb(150, 130, 105) : rgb(120, 105, 95) });
             drawLine({ p1: vec2(6, 0), p2: vec2(14, 14), width: 2, color: rgb(40, 30, 30) });
             drawLine({ p1: vec2(14, 14), p2: vec2(8, 26), width: 2, color: rgb(40, 30, 30) });
             drawLine({ p1: vec2(14, 14), p2: vec2(26, 20), width: 2, color: rgb(40, 30, 30) });

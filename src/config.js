@@ -75,7 +75,7 @@ export const ANIMACOES_CAO = {
 // Obs.: velocidade e pulo nunca ficam abaixo de 1, para todas as salas continuarem possíveis com qualquer um.
 export const JEITOS = {
   rottweiler: { frase: "Forte: mordida +1, mas morde mais devagar", dano: 1, espera: 1.3, alcance: 1.1, puloK: 1, velK: 1, superK: 1, fomeK: 1 },
-  beagle: { frase: "Rápido: corre e pula mais, mordida curta", dano: 0, espera: 0.85, alcance: 0.8, puloK: 1.06, velK: 1.12, superK: 1, fomeK: 1 },
+  beagle: { frase: "Rápido: corre e pula mais, PLANA segurando PULA no ar", planar: true, dano: 0, espera: 0.85, alcance: 0.8, puloK: 1.06, velK: 1.12, superK: 1, fomeK: 1 },
   pastor: { frase: "Equilibrado: super mordida carrega rápido", dano: 0, espera: 1, alcance: 1, puloK: 1, velK: 1, superK: 0.6, fomeK: 1.3 },
 };
 export const ARTE_OLHA_ESQUERDA = false; // os desenhos atuais olham para a direita

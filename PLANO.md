@@ -38,6 +38,11 @@
 - Robôs ficam tontos por 1,2 s depois de 3 golpes seguidos (menos de 1,5 s entre eles).
 - Loja: osso dourado (+1 vida, só 1 vez, 120 moedas) e melhorias de poder de compra única: Dash longo, Super mordida forte, Mordida rápida (`MELHORIAS` em config.js).
 
+## Quinta leva (feita, falta jogar no celular)
+- Beagle **planeia**: segurando PULA no ar, cai devagar. A frase de cada cachorro aparece na tela de escolha.
+- Bloco novo **`y`** (bloco fraco): quebra com qualquer mordida (o `x` continua só com a super mordida).
+- **Toca Secreta** (osso dourado + casinha) nos Picos Ventosos: plugue de bloco fraco e túnel baixo, só passa quebrando o bloco e **escorregando**. Primeira sala que exige a escorregada.
+
 ## Como evoluir (receitas)
 | Quero... | Mexer em... |
 |---|---|

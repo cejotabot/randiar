@@ -2,6 +2,7 @@
 // MUNDO DO JOGO: todas as salas
 // Legenda do mapa:
 //   =  pedra            b  ponte de madeira      x  parede rachada (quebra com a super mordida)
+//   y  bloco fraco (quebra com qualquer mordida; esconde segredos)
 //   ^  espinhos         L  lava                  @  onde o jogo começa
 //   E  soldado   S  sentinela   B  bruto   C  chefão
 //   I  item (poder, osso, carne...; segue a lista `itens` da sala, na ordem de leitura)
@@ -285,20 +286,35 @@ export const SALAS = {
     nome: "Picos Ventosos", regiao: "montanha", origem: [180, -12],
     mapa: [
       "==========================",
-      "=                        =",
-      "=                        =",
-      "=                        =",
-      "=                        =",
-      "=                        =",
-      "=                        =",
-      "=                  I     =",
-      "=                 ====   =",
-      "1                        =",
-      "1   H   V    ^^       S  =",
+      "=                     ====",
+      "=                     ====",
+      "=                     ====",
+      "=                     ====",
+      "=                     ====",
+      "=                     ====",
+      "=                  I  ====",
+      "=                 ========",
+      "1                     =  2",
+      "1   H   V    ^^   S   y  2",
       "==========================",
     ],
-    portas: { 1: { para: "mirante", entrada: "5" } },
+    portas: { 1: { para: "mirante", entrada: "5" }, 2: { para: "toca", entrada: "1" } },
     itens: [{ itens: { superRacao: 1, energia: 2 } }],
+  },
+
+  toca: {
+    nome: "Toca Secreta", regiao: "montanha", origem: [206, -7],
+    mapa: [
+      "==============",
+      "=            =",
+      "=            =",
+      "=            =",
+      "1            =",
+      "1   H   I    =",
+      "==============",
+    ],
+    portas: { 1: { para: "picos", entrada: "2" } },
+    itens: [{ osso: true }],
   },
   arena: {
     nome: "Arena do Chefao", regiao: "caverna", origem: [400, 0],

@@ -16,7 +16,7 @@ function grupo(mapa, ch) {
 for (const [id, s] of Object.entries(SALAS)) {
   const W = s.mapa[0].length, H = s.mapa.length;
   s.mapa.forEach((l, i) => { if (l.length !== W) erro(id, "linha", i, "com largura diferente"); });
-  const solido = (r, c) => r >= 0 && r < H && c >= 0 && c < W && "=bx".includes(s.mapa[r][c]);
+  const solido = (r, c) => r >= 0 && r < H && c >= 0 && c < W && "=bxy".includes(s.mapa[r][c]);
 
   // saídas
   const digitos = new Set([...s.mapa.join("")].filter((x) => x >= "1" && x <= "9"));

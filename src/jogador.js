@@ -155,6 +155,7 @@ export function criarJogador(ctx) {
     });
     g.onCollide("espinho", () => { if (dirV === 1) quicar(); });
     if (ehSuper) g.onCollide("rachada", (r) => quebrarParede(r));
+    else g.onCollide("fraca", (r) => quebrarParede(r)); // bloco fraco: qualquer mordida quebra
   }
   // quicar depois de uma mordida para baixo
   function quicar() {
@@ -399,6 +400,9 @@ export function criarJogador(ctx) {
       jogador.move(mov * VEL * jeito.velK * (usando("bandana") ? 1.08 : 1) * fator, 0);
     }
     if (mov !== 0 && !p.agachado && p.dashT <= 0) jogador.dir = mov;
+
+    // planar (Beagle): segurando PULA no ar, cai bem devagar
+    if (jeito.planar && !noChao && toque.pulo && jogador.vel.y > 90 && p.dashT <= 0 && !p.agachado) jogador.vel.y = 90;
 
     // empurrão (do golpe que levou ou do pulinho da mordida): some rápido
     if (Math.abs(p.empurrao) > 8 && p.dashT <= 0) {

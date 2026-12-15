@@ -26,7 +26,7 @@ scene("sala", ({ id, entrada }) => {
   // cópia do mapa que podemos mudar (paredes rachadas somem)
   const celulas = sala.mapa.map((linha) => [...linha]);
   const H = celulas.length, W = celulas[0].length;
-  const SOLIDOS = "=bx";
+  const SOLIDOS = "=bxy";
 
   // O "pacote" da sala: tudo que os outros arquivos precisam saber dela.
   const ctx = {

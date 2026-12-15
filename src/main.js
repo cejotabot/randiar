@@ -17,6 +17,7 @@ import { $ } from "./entrada.js";
 import { ligarInterface, abrirMenu, ui } from "./interface.js";
 import { ligarBotoesTelaCheia, entrarTelaCheia } from "./telacheia.js";
 import { carregarOpcoes } from "./opcoes.js";
+import { JEITOS } from "./config.js";
 
 // ao sair do jogo (trocar de aba/app): salva e pausa
 // para depurar no navegador (F12): window.moleques.jogo, window.moleques.ui
@@ -69,6 +70,7 @@ function comecar() {
 
 for (const carta of document.querySelectorAll(".carta")) {
   if (carta.dataset.nome === jogo.personagem) carta.classList.add("ultimo"); // destaca o último escolhido
+  if (JEITOS[carta.dataset.nome]) carta.insertAdjacentHTML?.("beforeend", `<small style="font:13px sans-serif;color:#c8d4e0;max-width:150px;text-align:center">${JEITOS[carta.dataset.nome].frase}</small>`);
   carta.addEventListener("click", () => {
     iniciarSom();
     jogo.personagem = carta.dataset.nome;
