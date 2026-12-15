@@ -31,6 +31,14 @@ export const AMULETOS = {
   botinhas: { emoji: "👟", nome: "Botinhas de Mola", desc: "Você pula um pouco mais alto.", preco: 50 },
   medalha: { emoji: "🏅", nome: "Medalha Valente", desc: "A primeira pancada de cada sala não machuca.", preco: 60 },
 };
+// ---------- MELHORIAS DE PODER E OSSO NA LOJA ----------
+// Compra única. `requer` = só aparece depois de ganhar esse poder.
+export const MELHORIAS = {
+  dashLongo: { emoji: "💨", nome: "Dash longo", desc: "A arrancada vai 35% mais longe.", preco: 60, requer: "dash" },
+  superForte: { emoji: "💥", nome: "Super mordida forte", desc: "A super mordida causa 4x de dano (em vez de 3x).", preco: 80, requer: "superMordida" },
+  mordidaRapida: { emoji: "⚡", nome: "Mordida rápida", desc: "Dá mordidas 15% mais depressa.", preco: 50, requer: null },
+};
+export const OSSO_LOJA_PRECO = 120; // osso dourado (+1 de vida) à venda, só 1 vez
 export const ESCUDO_DUR = 10;   // segundos sem levar dano (item "escudo")
 export const IMA_DUR = 25;      // segundos em que as moedas vêm de longe (item "ímã")
 

@@ -189,6 +189,16 @@ passo("zoom, opções e amuletos", () => {
   for (const k of ["morder", "morder", "morder"]) { clique("morder"); E.tick(30); clique("morder", "pointerup"); }
   jogo.dificuldade = "normal";
 });
+passo("loja: melhorias e osso", () => {
+  const jogo = G.moleques.jogo;
+  jogo.melhorias = ["dashLongo", "superForte", "mordidaRapida"];
+  G.go("sala", { id: "vila", entrada: "@" }); E.tick(5);
+  const lj = G.get("interagivel").find((o) => o.nome === "loja"); const jj = G.get("jogador")[0];
+  jj.pos.x = lj.cx; jj.pos.y = lj.cy; E.tick(2); clique("cima"); E.tick(2); clique("cima", "pointerup");
+  (E.els.fecharLoja._h.click || [])[0](); E.tick(2); // (fecha a loja, senão a próxima sala nasce pausada)
+  for (const k of ["dash", "morder", "morder"]) { clique(k); E.tick(30); clique(k, "pointerup"); }
+  jogo.melhorias = [];
+});
 passo("sacola e ajuda (modo difícil)", () => {
   const jogo = G.moleques.jogo;
   G.go("sala", { id: "vila", entrada: "@" }); E.tick(5);

@@ -18,7 +18,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     "inimigo",
     {
       tipo, dir: 1, x0: x, vida: cfg.vida, vidaMax: cfg.vida, dano: cfg.dano, alerta: 0,
-      tiro: 1.5, pulo: rand(0.5, 2), soco: 0, esperaSoco: 1, punho: null, empurrao: 0, tonto: 0,
+      tiro: 1.5, pulo: rand(0.5, 2), soco: 0, esperaSoco: 1, punho: null, empurrao: 0, tonto: 0, seguidos: 0, ultimoGolpe: -9,
       // só do chefão
       invul: 0, fase2: false, ativo: false, tiroChefe: 3, salto: 4, noAr: false, noArDesde: 0,
       // barrinha de vida (só para quem aguenta mais de 1 golpe e já levou dano)
@@ -44,6 +44,10 @@ export function criarInimigo(ctx, tipo, x, yChao) {
   // empurroK = força do empurrão (a 3ª mordida e a super mordida empurram mais)
   e.tomarDano = (dano = 1, empurroK = 1) => {
     if (e.invul > 0) return; // o chefão tem um respiro entre os golpes
+    // 3 golpes seguidos (em menos de 1,5 s) deixam o robô tonto por um instante
+    e.seguidos = time() - e.ultimoGolpe < 1.5 ? e.seguidos + 1 : 1;
+    e.ultimoGolpe = time();
+    if (e.seguidos >= 3 && e.vida - dano > 0) { e.seguidos = 0; e.atordoar(1.2); }
     if (tipo === "chefe") e.invul = 0.2;
     e.vida -= dano;
     tocar("acerto");

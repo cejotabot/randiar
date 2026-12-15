@@ -1,6 +1,6 @@
 // INTERFACE (em HTML, por cima do jogo): avisos, menu de pausa (mapa, itens, opções) e loja.
 import { jogo, salvar, apagarSave, reiniciarJogo } from "./estado.js";
-import { PODERES, PRECOS, DIFICULDADES, ORDEM_DIFICULDADE, ESCUDO_DUR, IMA_DUR, AMULETOS, MAX_AMULETOS } from "./config.js";
+import { PODERES, PRECOS, DIFICULDADES, ORDEM_DIFICULDADE, ESCUDO_DUR, IMA_DUR, AMULETOS, MAX_AMULETOS, MELHORIAS, OSSO_LOJA_PRECO, VIDA_INICIAL } from "./config.js";
 import { opcoes, mudarOpcao, textoOpcao } from "./opcoes.js";
 import { SALAS } from "./mundo.js";
 import { somLigado, tocar } from "./sons.js";
@@ -262,10 +262,37 @@ function desenharLoja() {
     return `<div class="produto"><span style="font-size:36px;width:44px;text-align:center">${a.emoji}</span><div style="flex:1"><b>${a.nome}</b><span>${a.desc}</span></div>
      ${tem ? `<button class="botao cinza" disabled>Já tem</button>` : `<button class="botao" data-amuleto-comprar="${k}">🪙 ${a.preco}</button>`}</div>`;
   }).join("");
+  const osso = jogo.coletados.includes("loja:osso");
+  const ossoLoja = `<div class="produto"><img class="icone grande" src="assets/ui/osso_dourado.png" alt=""><div style="flex:1"><b>Osso dourado</b><span>+1 de vida máxima (só 1 vez).</span></div>
+     ${osso ? `<button class="botao cinza" disabled>Já tem</button>` : `<button class="botao" data-osso-comprar="1">🪙 ${OSSO_LOJA_PRECO}</button>`}</div>`;
+  const melhoriasLoja = Object.entries(MELHORIAS).filter(([, m]) => !m.requer || jogo.habilidades[m.requer]).map(([k, m]) =>
+    `<div class="produto"><span style="font-size:36px;width:44px;text-align:center">${m.emoji}</span><div style="flex:1"><b>${m.nome}</b><span>${m.desc}</span></div>
+     ${jogo.melhorias.includes(k) ? `<button class="botao cinza" disabled>Já tem</button>` : `<button class="botao" data-melhoria-comprar="${k}">🪙 ${m.preco}</button>`}</div>`).join("");
   $("lojaProdutos").innerHTML = PRODUTOS.map((p) =>
     `<div class="produto">${p.img ? `<img class="icone grande" src="assets/ui/${p.img}.png" alt="">` : `<span style="font-size:36px;width:44px;text-align:center">${p.emoji}</span>`}<div style="flex:1"><b>${p.nome}</b><span>${p.desc} Você tem: ${jogo.itens[p.id]}</span></div>
      <button class="botao" data-comprar="${p.id}">🪙 ${PRECOS[p.id]}</button></div>`).join("")
+    + `<h3 style="margin:12px 0 2px">Melhorias</h3>` + ossoLoja + melhoriasLoja
     + `<h3 style="margin:12px 0 2px">Amuletos (equipe no menu)</h3>` + amuletosLoja;
+  for (const b of document.querySelectorAll("[data-osso-comprar]")) {
+    b.addEventListener("click", () => {
+      if (jogo.coletados.includes("loja:osso")) return;
+      if (jogo.moedas < OSSO_LOJA_PRECO) { tocar("negado"); return; }
+      jogo.moedas -= OSSO_LOJA_PRECO;
+      jogo.coletados.push("loja:osso");
+      jogo.ossos++; jogo.vidaMax = VIDA_INICIAL + jogo.ossos; jogo.vida = jogo.vidaMax;
+      tocar("comprar"); salvar(); desenharLoja();
+    });
+  }
+  for (const b of document.querySelectorAll("[data-melhoria-comprar]")) {
+    b.addEventListener("click", () => {
+      const k = b.dataset.melhoriaComprar, m = MELHORIAS[k];
+      if (jogo.melhorias.includes(k)) return;
+      if (jogo.moedas < m.preco) { tocar("negado"); return; }
+      jogo.moedas -= m.preco;
+      jogo.melhorias.push(k);
+      tocar("comprar"); salvar(); desenharLoja();
+    });
+  }
   for (const b of document.querySelectorAll("[data-amuleto-comprar]")) {
     b.addEventListener("click", () => {
       const k = b.dataset.amuletoComprar, a = AMULETOS[k];

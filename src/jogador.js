@@ -9,7 +9,7 @@ import {
   CAIXA_W, CAIXA_H, CAIXA_BAIXO, ANIM_CAO, ARTE_OLHA_ESQUERDA, FOME_POR_GOLPE, FOME_SUPER, SUPER_SEGURAR, DOENCA_DURACAO, DOENCAS,
   LARGURA, ALTURA, JEITOS, DIFICULDADES,
 } from "./config.js";
-import { jogo, usando, sessao, salvar } from "./estado.js";
+import { jogo, usando, sessao, salvar, temMelhoria } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso, dica, vibrar, ui } from "./interface.js";
 import { toque, pegou, soltou } from "./entrada.js";
@@ -185,7 +185,7 @@ export function criarJogador(ctx) {
     ui.combo = p.combo;            // (o HUD mostra "COMBO x2", "COMBO x3")
     if (ehCombo) p.combo = 0;
     p.comboT = 0.7;
-    p.mordidaEspera = 0.28 * jeito.espera;
+    p.mordidaEspera = 0.28 * jeito.espera * (temMelhoria("mordidaRapida") ? 0.85 : 1);
     p.mordidaT = 0.15; p.animMordidaT = 0.22;
     visualCao.play("mordida");
     if (!noAr && dirV === 0) p.empurrao = jogador.dir * 110; // um pulinho para frente na mordida
@@ -204,7 +204,7 @@ export function criarJogador(ctx) {
     tocar("superMordida");
     efeito("faisca_acerto", jogador.pos.x + jogador.dir * 50, jogador.pos.y, 90, 0.25);
     shake(4);
-    criarMordida(0, danoMordida() * 3, 90, 60, 54, true);
+    criarMordida(0, danoMordida() * (temMelhoria("superForte") ? 4 : 3), 90, 60, 54, true);
   }
 
   // ---------- DOENÇAS E ITENS ----------
@@ -358,7 +358,7 @@ export function criarJogador(ctx) {
 
     // --- dash: arrancada rápida (invencível enquanto dura). Só depois de ganhar o poder ---
     if (apertouDash && jogo.habilidades.dash && p.dashEspera <= 0 && p.dashLivre && !p.agachado && p.atordoado <= 0) {
-      p.dashT = DASH_DUR; p.dashEspera = DASH_ESPERA;
+      p.dashT = DASH_DUR * (temMelhoria("dashLongo") ? 1.35 : 1); p.dashEspera = DASH_ESPERA;
       if (!noChao) p.dashLivre = false;
       if (mov !== 0) jogador.dir = mov;
       // no ar dá para fazer o dash para cima, para baixo ou na diagonal (segure CIMA/BAIXO)

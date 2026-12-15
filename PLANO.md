@@ -34,6 +34,10 @@
 - Ajuda automática: depois de desmaiar 3 vezes na mesma sala, a volta vem com escudo de 15 s.
 - Modo Cão de aço (difícil): ao desmaiar perde metade das moedas, que ficam numa sacola onde pisou por último; pegue de volta.
 
+## Quarta leva (feita, falta jogar no celular)
+- Robôs ficam tontos por 1,2 s depois de 3 golpes seguidos (menos de 1,5 s entre eles).
+- Loja: osso dourado (+1 vida, só 1 vez, 120 moedas) e melhorias de poder de compra única: Dash longo, Super mordida forte, Mordida rápida (`MELHORIAS` em config.js).
+
 ## Como evoluir (receitas)
 | Quero... | Mexer em... |
 |---|---|
