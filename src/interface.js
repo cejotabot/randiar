@@ -22,7 +22,10 @@ export function aviso(titulo, texto = "", ms = 3000) {
   clearTimeout(temporizadorAviso);
   temporizadorAviso = setTimeout(() => (el.style.display = "none"), ms);
 }
+let dicaAtual = null;
 export function dica(texto) {
+  if (texto === dicaAtual) return; // só mexe no HTML quando muda
+  dicaAtual = texto;
   const el = $("dica");
   if (!texto) { el.style.display = "none"; return; }
   el.textContent = texto;

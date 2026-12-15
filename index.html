@@ -15,18 +15,18 @@
 
     /* ---------- Botões de toque (ficam por cima do jogo) ---------- */
     /* Esquerda: direcional em cruz. Direita: 4 botões (✕ ○ □ △), cada um faz UMA coisa. */
-    :root { --m: 12px; --g: 156px; --b: 58px; }
+    :root { --m: 12px; --g: clamp(104px, 36vh, 156px); --b: calc(var(--g) * .37); }
     #dpad, #acoes { position: fixed; z-index: 4; width: var(--g); height: var(--g); display: none;
       bottom: calc(var(--m) + env(safe-area-inset-bottom)); touch-action: none; }
     #dpad { left: calc(var(--m) + env(safe-area-inset-left)); border-radius: 50%; background: rgba(255,255,255,.07); }
     #acoes { right: calc(var(--m) + env(safe-area-inset-right)); }
     body.jogando #dpad, body.jogando #acoes { display: block; }
     .seta, .btn { position: absolute; width: var(--b); height: var(--b); display: flex; flex-direction: column;
-      align-items: center; justify-content: center; color: #fff; font: bold 24px/1 sans-serif;
+      align-items: center; justify-content: center; color: #fff; font: bold clamp(16px, 6vh, 24px)/1 sans-serif;
       border: 2px solid rgba(255,255,255,.55); background: rgba(255,255,255,.2); box-sizing: border-box; }
     .seta { pointer-events: none; border-radius: 12px; font-size: 22px; }
     .btn { border-radius: 50%; }
-    .btn small { font: bold 9px sans-serif; margin-top: 1px; letter-spacing: .5px; }
+    .btn small { font: bold clamp(7px, 2.2vh, 9px) sans-serif; margin-top: 1px; letter-spacing: .5px; }
     .seta.ativo, .btn.ativo, .btn:active { background: rgba(255,255,255,.5); transform: scale(.94); }
     /* a cruz: cada seta num lado */
     #cima  { left: calc(50% - var(--b) / 2); top: 0; }

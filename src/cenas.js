@@ -60,7 +60,11 @@ scene("sala", ({ id, entrada }) => {
   criarJogador(ctx);
   criarHud();
   aparecerDevagar();
-  aviso(sala.nome, "", 2500); // mostra o nome do lugar ao entrar
+  // dicas de quem está começando (só aparecem uma vez)
+  if (id === "vila" && !jogo.coletados.includes("dica:inicio")) {
+    jogo.coletados.push("dica:inicio");
+    aviso("Bem-vindo!", "Cruz = andar  |  ✕ pula  |  □ morde  |  Perto da casinha ou da loja: CIMA", 7000);
+  } else aviso(sala.nome, "", 2500); // mostra o nome do lugar ao entrar
 });
 
 // ---------- FIM DO JOGO ----------

@@ -13,10 +13,15 @@ import "./cenas.js";
 import { jogo, salvar, carregar } from "./estado.js";
 import { iniciarSom } from "./sons.js";
 import { $ } from "./entrada.js";
-import { ligarInterface } from "./interface.js";
+import { ligarInterface, abrirMenu } from "./interface.js";
 import { ligarBotoesTelaCheia, entrarTelaCheia } from "./telacheia.js";
 
-document.addEventListener("visibilitychange", () => { if (document.hidden) salvar(); });
+// ao sair do jogo (trocar de aba/app): salva e pausa
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) return;
+  salvar();
+  abrirMenu();
+});
 carregar();
 ligarInterface();
 ligarBotoesTelaCheia();
@@ -66,6 +71,12 @@ for (const carta of document.querySelectorAll(".carta")) {
     if (imagensProntas) comecar();
     else comecarQuandoPronto = comecar;
   });
+}
+
+// para testar sem clicar: ?auto no endereço já começa o jogo (e pula a abertura)
+if (location.search.includes("auto")) {
+  terminarAbertura();
+  document.querySelector(".carta").click();
 }
 
 // ---------- PWA: registra o service worker (modo offline) ----------
