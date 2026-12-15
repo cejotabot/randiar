@@ -165,11 +165,21 @@ def main():
     if not teste:
         os.makedirs(SAIDA, exist_ok=True)
     feitos = 0
-    for arq in sorted(os.listdir(ENTRADA)):
+    # lê assets/novos e também as subpastas (robos/, caes/, ...); pastas que começam com "_" são ignoradas
+    achados = []
+    for pasta, subs, arqs in os.walk(ENTRADA):
+        subs[:] = sorted(d for d in subs if not d.startswith("_"))
+        achados += [os.path.join(pasta, a) for a in sorted(arqs)]
+    vistos = {}
+    for caminho in achados:
+        arq = os.path.basename(caminho)
         nome, ext = os.path.splitext(arq)
         if ext.lower() not in (".png", ".jpg", ".jpeg", ".webp") or (so and nome != so):
             continue
-        caminho = os.path.join(ENTRADA, arq)
+        if nome in vistos:
+            erros.append(f"{arq}: nome repetido ({vistos[nome]} e {caminho}); usei o primeiro")
+            continue
+        vistos[nome] = caminho
         try:
             if nome == "icone_app":
                 if not teste: gerar_icones_app(caminho)
