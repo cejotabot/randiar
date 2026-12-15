@@ -185,7 +185,7 @@ export function criarJogador(ctx) {
     const noAr = !jogador.isGrounded();
     let dirV = 0;
     if (toque.cima) { if (jogo.habilidades.mordidaCima) dirV = -1; }
-    else if (toque.baixo && noAr) { if (jogo.habilidades.mordidaBaixo) dirV = 1; }
+    else if ((toque.baixo || toque.agachar) && noAr) { if (jogo.habilidades.mordidaBaixo) dirV = 1; }
     if (noAr && dirV === 0 && !jogo.habilidades.mordidaAr) return; // sem o poder, não morde no ar
     // combo: 3 mordidas seguidas; a 3ª é mais forte e empurra o robô longe
     p.combo = p.comboT > 0 ? p.combo + 1 : 1;
@@ -358,7 +358,7 @@ export function criarJogador(ctx) {
     let mov = (dir ? 1 : 0) - (esq ? 1 : 0);
     if (p.atordoado > 0) mov = 0;
     const fator = jogo.doenca === "ferrugem" ? 0.6 : 1;
-    const querBaixo = toque.baixo;
+    const querBaixo = toque.baixo || toque.agachar;
 
     const apertouPulo = pegou("pulo");
     const soltouPulo = soltou("pulo");
@@ -374,7 +374,7 @@ export function criarJogador(ctx) {
       if (!noChao) p.dashLivre = false;
       if (mov !== 0) jogador.dir = mov;
       // no ar dá para fazer o dash para cima, para baixo ou na diagonal (segure CIMA/BAIXO)
-      p.dashV = noChao ? 0 : toque.cima ? -1 : toque.baixo ? 1 : 0;
+      p.dashV = noChao ? 0 : toque.cima ? -1 : (toque.baixo || toque.agachar) ? 1 : 0;
       jogador.gravityScale = 0;
       p.empurrao = 0;
       tocar("dash");

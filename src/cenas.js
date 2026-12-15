@@ -73,7 +73,7 @@ scene("sala", ({ id, entrada }) => {
   // dicas de quem está começando (só aparecem uma vez)
   if (id === "vila" && !jogo.coletados.includes("dica:inicio")) {
     jogo.coletados.push("dica:inicio");
-    aviso("Bem-vindo!", "Cruz = andar  |  ✕ pula  |  □ morde  |  Perto da casinha ou da loja: CIMA", 7000);
+    aviso("Bem-vindo!", "Joystick = andar  |  retângulo pula  |  □ morde  |  ✕ agacha  |  Perto da casinha ou da loja: joystick para CIMA", 7000);
   } else aviso(sala.nome, "", 2500); // mostra o nome do lugar ao entrar
 });
 
