@@ -6,7 +6,7 @@ import { ROBOS, LARGURA } from "./config.js";
 import { jogo, salvar } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso } from "./interface.js";
-import { faiscas, animar, efeito } from "./efeitos.js";
+import { faiscas, animar, efeito, numeroFlutuante } from "./efeitos.js";
 import { soltarMoedas, soltarCoracao } from "./objetos.js";
 
 export function criarInimigo(ctx, tipo, x, yChao) {
@@ -49,6 +49,12 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     e.ultimoGolpe = time();
     if (e.seguidos >= 3 && e.vida - dano > 0) { e.seguidos = 0; e.atordoar(1.2); }
     if (tipo === "chefe") e.invul = 0.2;
+    // contra-ataque: morder na hora em que o bruto/chefão puxa o braço para socar deixa ele tonto
+    if (e.soco > 0 && (tipo === "bruto" || tipo === "chefe")) {
+      e.atordoar(2.2);
+      numeroFlutuante(e.pos.x, e.pos.y - ch / 2 - 18, "CONTRA!", [120, 255, 160]);
+      shake(5);
+    }
     e.vida -= dano;
     tocar("acerto");
     visual.color = rgb(255, 90, 90); // pisca em vermelho

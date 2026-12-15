@@ -71,7 +71,7 @@ export function criarSacola(ctx, x, y, moedas) {
 // ---------- ITENS ESPECIAIS (poderes, ossos...) ----------
 export function criarItem(ctx, info, idItem, x, y) {
   const it = add([
-    sprite(info.poder ? "poder-" + info.poder : info.osso ? "ui-osso_dourado" : info.carneRara ? "ui-carne" : "ui-coracao_vida"),
+    sprite(info.poder ? "poder-" + info.poder : info.osso ? "ui-osso_dourado" : info.fragmento ? "ui-coracao_vida" : info.carneRara ? "ui-carne" : "ui-coracao_vida"),
     scale(info.poder ? 30 / 72 : 28 / 96), pos(x, y), anchor("center"), area(), z(15), "item", { info, idItem, y0: y },
   ]);
   it.onUpdate(() => (it.pos.y = it.y0 + Math.sin(time() * 3) * 3)); // flutua
@@ -89,6 +89,12 @@ export function pegarItem(ctx, it) {
   } else if (info.osso) {
     jogo.ossos++; jogo.vidaMax = VIDA_INICIAL + jogo.ossos; jogo.vida = jogo.vidaMax;
     tocar("item"); aviso("Osso dourado!", "Vida máxima +1");
+  } else if (info.fragmento) {
+    jogo.fragmentos++;
+    if (jogo.fragmentos >= 4) {
+      jogo.fragmentos = 0; jogo.ossos++; jogo.vidaMax = VIDA_INICIAL + jogo.ossos; jogo.vida = jogo.vidaMax;
+      tocar("poder"); aviso("Coração completo!", "4 fragmentos viraram +1 de vida máxima");
+    } else { tocar("item"); aviso("Fragmento de coração!", `${jogo.fragmentos}/4 (com 4 você ganha +1 de vida)`); }
   } else if (info.carneRara) {
     jogo.forca++;
     tocar("item"); aviso("Carne rara!", "Sua mordida ficou mais forte para sempre");

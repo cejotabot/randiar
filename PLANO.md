@@ -48,6 +48,10 @@
 - **Vender** itens na loja por metade do preço.
 - **Clima** visual (chuva na Trilha e no Poço; neblina nos Picos, Ponte do Céu e Mirante), com opção para desligar em Opções (`clima:` em `src/mundo.js`).
 
+## Setima leva (feita, falta jogar no celular)
+- **Contra-ataque:** morder o bruto ou o chefão na hora em que ele puxa o braço para socar o deixa tonto por 2,2 s ("CONTRA!").
+- **Fragmentos de coração** (4 = +1 vida máxima): um na Clareira, um na Ponte do Céu, um nos Túneis e um na Mina. Contador no menu > Itens.
+
 ## Como evoluir (receitas)
 | Quero... | Mexer em... |
 |---|---|
