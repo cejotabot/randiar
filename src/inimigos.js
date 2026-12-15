@@ -184,7 +184,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
 
     if (tipo === "chefe") {
       e.invul = Math.max(0, e.invul - dt());
-      if (!e.ativo && Math.abs(dx) < 520) { e.ativo = true; tocar("chefe"); } // acorda quando o jogador chega perto
+      if (!e.ativo && Math.abs(dx) < 520) { e.ativo = true; tocar("chefe"); aviso("CHEFÃO!", "Pule as ondas de choque e morda com cuidado", 3000); } // acorda quando o jogador chega perto
       if (!e.ativo) vel = 0;
       else {
         e.dir = Math.sign(dx) || e.dir;

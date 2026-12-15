@@ -209,8 +209,10 @@ export function criarJogador(ctx) {
   // deX = de que lado veio o golpe (o cachorro é empurrado para o lado contrário)
   function machucar(dano = 1, deX = jogador.pos.x) {
     if (p.invencivel > 0 || p.dashT > 0 || ctx.saindo) return false;
-    p.invencivel = 1;
+    if (jogo.facil) dano = Math.min(dano, 1);
+    p.invencivel = jogo.facil ? 1.6 : 1;
     jogo.vida -= dano;
+    flashVermelho();
     tocar("dano");
     vibrar(80);
     shake(3);
@@ -219,6 +221,11 @@ export function criarJogador(ctx) {
     p.mordidaEspera = Math.max(p.mordidaEspera, 0.15);
     if (jogo.vida <= 0) desmaiar();
     return true;
+  }
+  // a tela fica vermelha por um instante
+  function flashVermelho() {
+    const f = add([rect(LARGURA, ALTURA), pos(0, 0), color(255, 0, 0), opacity(0.35), fixed(), z(150)]);
+    f.onUpdate(() => { f.opacity -= dt() * 1.5; if (f.opacity <= 0) destroy(f); });
   }
   // zerou a vida: volta para a última casinha (ou o começo) com a vida cheia
   function desmaiar() {

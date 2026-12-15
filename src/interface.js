@@ -48,6 +48,7 @@ export function abrirMenu() {
   atualizarAbaItens();
   desenharMapa();
   $("btnSom").textContent = "Som: " + (somLigado() ? "ligado" : "desligado");
+  $("btnFacil").textContent = "Modo fácil: " + (jogo.facil ? "ligado" : "desligado");
   $("menu").classList.add("aberto");
 }
 export function fecharMenu() {
@@ -72,6 +73,7 @@ function atualizarAbaItens() {
       <div>💪 Força: ${jogo.forca}</div><div>🦴 Ossos dourados: ${jogo.ossos}</div>
       <div>🥫 Ração: ${jogo.itens.racao}</div><div>💉 Vacina: ${jogo.itens.vacina}</div>
       <div>🥩 Carne: ${jogo.itens.carne}</div><div>🍖 Fome: ${Math.round(jogo.fome)}%</div>
+      <div>🗺 Salas vistas: ${jogo.visitadas.length}/${Object.keys(SALAS).length}</div><div>🦴 Ossos achados: ${jogo.ossos}</div>
     </div><h3 style="margin:10px 0 4px">Poderes</h3><div class="grade">${poderes}</div>
     <p style="font-size:13px;color:#c8d4e0">Botão ITEM (triângulo): usa a vacina se estiver doente, senão a ração (se faltar vida), senão a carne.</p>`;
 }
@@ -172,6 +174,12 @@ export function ligarInterface() {
     somLigado(!somLigado());
     $("btnSom").textContent = "Som: " + (somLigado() ? "ligado" : "desligado");
     tocar("clique");
+  });
+  $("btnFacil").addEventListener("click", () => {
+    jogo.facil = !jogo.facil;
+    $("btnFacil").textContent = "Modo fácil: " + (jogo.facil ? "ligado" : "desligado");
+    tocar("clique");
+    salvar();
   });
   $("btnReiniciar").addEventListener("click", () => {
     if (confirm("Recomeçar do zero? Você perde tudo que conseguiu.")) {

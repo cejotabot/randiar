@@ -1,0 +1,189 @@
+import fs from "node:fs";
+const G = globalThis;
+let relogio = 0;
+G.window = G; G.addEventListener = () => {};
+G.screen = { width: 2400, height: 1080 };
+G.innerWidth = 1280; G.innerHeight = 720;
+G.location = { search: process.env.TESTE ? "?teste" : "", reload() {} };
+G.navigator = { vibrate() {} };
+G.confirm = () => false;
+const store = {};
+G.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = v), removeItem: (k) => delete store[k] };
+const hooks = {};
+const mkEl = (id) => ({
+  id, style: {}, dataset: {}, textContent: "", innerHTML: "",
+  classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, toggle(c, f) { (f ?? !this._s.has(c)) ? this._s.add(c) : this._s.delete(c); }, contains(c) { return this._s.has(c); } },
+  _h: {}, remove() {}, getBoundingClientRect() { return { left: 0, top: 0, width: 156, height: 156 }; }, addEventListener(t, f) { (this._h[t] ||= []).push(f); }, setPointerCapture() {},
+  getContext: () => new Proxy({}, { get: () => () => {}, set: () => true }), width: 600, height: 260,
+});
+const els = {};
+G.document = {
+  hidden: false, fullscreenElement: null,
+  getElementById: (id) => (els[id] ||= mkEl(id)),
+  querySelectorAll: (sel) => {
+    if (sel === ".carta") return ["rottweiler", "beagle", "pastor"].map((n) => { const e = mkEl("carta-" + n); e.dataset.nome = n; (els["carta-" + n] = e); return e; });
+    return [];
+  },
+  addEventListener(t, f) { (hooks[t] ||= []).push(f); }, removeEventListener(t, f) { hooks[t] = (hooks[t] || []).filter((x) => x !== f); },
+  body: mkEl("body"), documentElement: { requestFullscreen: undefined },
+};
+// ---- Kaplay de mentira ----
+class V { constructor(x = 0, y = 0) { this.x = x; this.y = y; }
+  add(a, b) { return a instanceof V ? new V(this.x + a.x, this.y + a.y) : new V(this.x + a, this.y + (b ?? a)); }
+  sub(a) { return new V(this.x - a.x, this.y - a.y); } scale(k) { return new V(this.x * k, this.y * k); } }
+G.vec2 = (x, y) => new V(x, y ?? x);
+G.Rect = class { constructor(p, w, h) { this.pos = p; this.width = w; this.height = h; } };
+G.rgb = (r, g, b) => ({ r, g, b });
+const reg = new Set(); const cenas = {}; let esperas = []; let cenaAtual = null;
+function novo() {
+  const o = { _tags: new Set(["*"]), _up: [], _col: [], _dest: [], _kids: [], _dead: false, paused: false,
+    exists() { return !this._dead; }, onUpdate(f) { this._up.push(f); }, onCollide(t, f) { this._col.push([t, f]); },
+    onDestroy(f) { this._dest.push(f); }, onGround(f) { this._gr = f; },
+    is(t) { return this._tags.has(t); },
+    add(arr) { const k = montar(arr); k.parent = this; this._kids.push(k); return k; } };
+  return o;
+}
+function montar(arr) {
+  const o = novo();
+  for (const c of arr) { if (typeof c === "string") o._tags.add(c); else if (c && typeof c === "object") Object.defineProperties(o, Object.getOwnPropertyDescriptors(c)); }
+  if (!o.pos) o.pos = new V(0, 0);
+  reg.add(o);
+  return o;
+}
+G.add = montar;
+G.destroy = (o) => { if (o._dead) return; o._dead = true; reg.delete(o); o._dest.forEach((f) => f()); o._kids.forEach(G.destroy); };
+G.get = (t) => [...reg].filter((o) => !o._dead && o._tags.has(t));
+G.scene = (n, f) => (cenas[n] = f);
+G.go = (n, p) => { for (const o of [...reg]) o._dead = true; reg.clear(); esperas = []; cenaAtual = n; cenas[n](p); };
+G.wait = (t, f) => esperas.push([relogio + t, f]);
+G.onKeyPress = () => {}; G.onKeyRelease = () => {};
+G.isKeyDown = () => false;
+G.onLoad = (f) => setTimeout(f, 0);
+G.loadSprite = () => {}; G.setGravity = () => {}; G.camPos = () => {}; G.shake = () => {};
+G.dt = () => 0.016; G.time = () => relogio;
+G.rand = (a, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
+G.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+for (const f of ["drawRect", "drawTriangle", "drawCircle", "drawLine", "drawText"]) G[f] = () => {};
+// componentes
+G.pos = (x, y) => ({ pos: x instanceof V ? x : new V(x, y), move(a, b) { this.pos = this.pos.add(a * 0.016, (b ?? 0) * 0.016); } });
+G.anchor = () => ({}); G.z = () => ({}); G.fixed = () => ({}); G.opacity = (v) => ({ opacity: v });
+G.color = (...a) => ({ color: a.length === 1 ? a[0] : { r: a[0], g: a[1], b: a[2] } });
+G.rotate = (a) => ({ angle: a }); G.scale = (s) => ({ scale: s instanceof V ? s : new V(s, s) });
+G.outline = () => ({}); G.rect = (w, h) => ({ width: w, height: h }); G.circle = (r) => ({ radius: r });
+G.sprite = () => ({}); G.text = (t) => ({ text: t });
+G.area = (o) => ({ area: { shape: o?.shape } });
+G.body = () => ({ vel: new V(0, 0), gravityScale: 1, grounded: true,
+  isGrounded() { return this.grounded; }, jump() { this.grounded = false; this.vel.y = -1; },
+  move(x, y) { this.pos = this.pos.add(x * 0.016, (y ?? 0) * 0.016); } });
+G.sala = null;
+G.__estado = { reg, cenas, esperas: () => esperas, tick(n = 1) {
+  for (let i = 0; i < n; i++) {
+    relogio += 0.016;
+    for (const o of [...reg]) if (!o._dead && !o.paused) for (const f of o._up) f();
+    const prontas = esperas.filter(([t]) => t <= relogio); esperas = esperas.filter(([t]) => t > relogio);
+    prontas.forEach(([, f]) => f());
+    for (const o of [...reg]) if (!o._dead && o.vel) { /* física de mentira: cai para o chão */ o.grounded = true; }
+  }
+}, atual: () => cenaAtual, els, hooks, emitir(o, tag, outro) { o._col.filter(([t]) => t === tag).forEach(([, f]) => f(outro)); } };
+
+// ---- roda o jogo ----
+await import("./src/main.js");
+await new Promise((r) => setTimeout(r, 20));
+const E = G.__estado;
+const TECLA = { esq: "ArrowLeft", dir: "ArrowRight", cima: "ArrowUp", baixo: "ArrowDown", pulo: " ", morder: "z", dash: "c", item: "e" };
+const clique = (id, tipo = "pointerdown") => {
+  const t = TECLA[id]; if (!t) return (E.els[id]?._h[tipo] || []).forEach((f) => f({ preventDefault() {}, pointerId: 1 }));
+  (E.hooks[tipo === "pointerdown" ? "keydown" : "keyup"] || []).forEach((f) => f({ key: t, repeat: false, preventDefault() {} }));
+};
+const falhas = [];
+function passo(nome, fn) { try { fn(); } catch (e) { falhas.push(nome + ": " + e.stack.split("\n").slice(0, 3).join(" | ")); } }
+
+// escolhe o personagem e começa
+const cartas = []; // pega os elementos que o jogo escutou
+for (const k of Object.keys(E.els)) if (k.startsWith("carta-")) cartas.push(E.els[k]);
+// o jogo registra os listeners nas cartas devolvidas na 1a chamada; refaz a lista igual
+const cartasJogo = [...Object.values(E.els)].filter((e) => e.dataset?.nome);
+passo("iniciar", () => { for (const c of cartasJogo) if (c._h.click) { c._h.click[0](); break; } });
+await new Promise((r) => setTimeout(r, 20));
+passo("cena", () => { if (E.atual() !== "sala") throw new Error("não entrou na sala: " + E.atual()); });
+passo("frames 1", () => E.tick(120));
+
+// entra em cada sala por cada entrada possível e roda alguns quadros
+const { SALAS } = await import("./src/mundo.js");
+for (const [id, s] of Object.entries(SALAS)) {
+  const entradas = ["@", "H", ...Object.keys(s.portas)];
+  for (const ent of entradas) {
+    passo(`sala ${id} entrada ${ent}`, () => {
+      G.go("sala", { id, entrada: ent });
+      E.tick(60);
+      const j = G.get("jogador")[0];
+      if (!j) throw new Error("sem jogador");
+      if (!Number.isFinite(j.pos.x) || !Number.isFinite(j.pos.y)) throw new Error("posição inválida");
+    });
+  }
+}
+
+// ações do jogador numa sala com inimigos
+passo("ações", () => {
+  process.env.TESTE = "";
+  G.go("sala", { id: "trilha", entrada: "1" });
+  E.tick(5);
+  const j = G.get("jogador")[0];
+  for (const b of ["pulo", "morder", "dash", "item", "cima", "baixo", "esq", "dir"]) { clique(b); E.tick(3); clique(b, "pointerup"); E.tick(2); }
+  // segura morder para a super mordida
+  clique("morder"); E.tick(60); clique("morder", "pointerup"); E.tick(10);
+  // eventos de colisão
+  const inim = G.get("inimigo")[0];
+  if (inim) { E.emitir(j, "inimigo", inim); const g = G.get("golpe")[0]; if (g) E.emitir(g, "inimigo", inim); for (let i = 0; i < 6; i++) inim.tomarDano(1); }
+  E.tick(30);
+  for (const m of G.get("moeda")) E.emitir(j, "moeda", m);
+  for (const it of G.get("item")) E.emitir(j, "item", it);
+  const porta = G.get("porta")[0]; if (porta) E.emitir(j, "porta", porta);
+  E.tick(5);
+});
+passo("casinha e loja", () => {
+  G.go("sala", { id: "vila", entrada: "@" }); E.tick(3);
+  const j = G.get("jogador")[0];
+  for (const o of G.get("interagivel")) { j.pos.x = o.cx; j.pos.y = o.cy; E.tick(2); clique("cima"); E.tick(2); clique("cima", "pointerup"); E.tick(70); }
+  G.go("sala", { id: "vila", entrada: "@" }); E.tick(3);
+  const loja = G.get("interagivel").find((o) => o.nome === "loja"); const j2 = G.get("jogador")[0];
+  j2.pos.x = loja.cx; j2.pos.y = loja.cy; E.tick(2); clique("cima"); E.tick(2);
+  (E.hooks.click || []);
+  const botoes = E.els.lojaProdutos; if (!botoes.innerHTML.includes("Ração")) throw new Error("loja não abriu: " + botoes.innerHTML.slice(0, 80));
+});
+
+passo("combos de poderes", () => {
+  G.go("sala", { id: "caverna2", entrada: "1" }); E.tick(5);
+  const j = G.get("jogador")[0];
+  clique("baixo"); clique("dir"); E.tick(40); clique("dir", "pointerup"); clique("baixo", "pointerup"); E.tick(10);   // escorregada
+  clique("dir"); clique("dash"); E.tick(20); clique("dash", "pointerup"); clique("dir", "pointerup");                // dash
+  j.grounded = false; clique("baixo"); clique("morder"); E.tick(3); clique("morder", "pointerup"); clique("baixo", "pointerup"); // mordida para baixo no ar
+  clique("cima"); clique("morder"); E.tick(3); clique("morder", "pointerup"); clique("cima", "pointerup");           // mordida para cima
+  clique("pulo"); E.tick(2); clique("pulo", "pointerup"); j.grounded = false; clique("pulo"); E.tick(2); clique("pulo", "pointerup"); // pulo duplo
+  clique("morder"); E.tick(60); clique("morder", "pointerup"); E.tick(30);                                           // super mordida
+  const r = G.get("rachada"); 
+  G.go("sala", { id: "santuario", entrada: "1" }); E.tick(5);
+  const j2 = G.get("jogador")[0]; clique("morder"); E.tick(60); clique("morder", "pointerup"); E.tick(5);
+  const g = G.get("golpe")[0]; const rr = G.get("rachada")[0]; if (g && rr) E.emitir(g, "rachada", rr);
+  E.tick(5);
+  const loja = null;
+});
+passo("comprar na loja", () => {
+  G.go("sala", { id: "vila", entrada: "@" }); E.tick(3);
+  const lj = G.get("interagivel").find((o) => o.nome === "loja"); const jj = G.get("jogador")[0];
+  jj.pos.x = lj.cx; jj.pos.y = lj.cy; E.tick(2); clique("cima"); E.tick(2);
+  const el = E.els; 
+});
+passo("menu", () => { (E.els.pausa._h.click || [])[0](); E.tick(2); (E.els.fecharMenu._h.click || [])[0](); E.tick(2); });
+passo("chefão", () => {
+  G.go("sala", { id: "arena", entrada: "1" }); E.tick(10);
+  const j = G.get("jogador")[0]; const c = G.get("inimigo").find((o) => o.tipo === "chefe");
+  if (!c) throw new Error("sem chefe");
+  j.pos.x = c.pos.x - 200; E.tick(300);
+  for (let i = 0; i < 16; i++) { c.tomarDano(1); E.tick(20); }
+  E.tick(300);
+  if (E.atual() !== "fim") throw new Error("não foi para o fim: " + E.atual());
+});
+passo("fim", () => { E.tick(100); (E.hooks.pointerdown || []).forEach((f) => f()); (E.hooks.keydown || []).forEach((f) => f({ key: "x", preventDefault() {} })); E.tick(5); });
+console.log(falhas.length ? "FALHAS:\n" + falhas.join("\n") : "TUDO RODOU SEM ERRO");
+process.exit(falhas.length ? 1 : 0);

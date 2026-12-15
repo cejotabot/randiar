@@ -23,6 +23,7 @@ export function novoJogo(personagem = "rottweiler") {
     doenca: null,           // "ferrugem", "pane" ou "virus"
     doencaT: 0,
     buffCarne: 0,           // segundos de força extra
+    facil: false,           // modo fácil: golpes tiram no máximo 1 vida e o cachorro fica invencível por mais tempo
   };
 }
 

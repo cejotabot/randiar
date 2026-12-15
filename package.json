@@ -1,0 +1,11 @@
+{
+  "name": "jogo-dos-moleques",
+  "private": true,
+  "type": "module",
+  "description": "Metroidvania de cachorros feito com as crianças. Sem build: abra o index.html por um servidor local.",
+  "scripts": {
+    "teste": "bash testes/rodar.sh",
+    "mundo": "node testes/validar_mundo.mjs",
+    "alcance": "node testes/alcance.mjs"
+  }
+}
