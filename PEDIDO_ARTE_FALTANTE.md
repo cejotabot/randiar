@@ -1,4 +1,4 @@
-# Pedido para a IA de arte — só o que FALTA (copie tudo abaixo da linha)
+# Pedido para a IA de arte — o que FALTA + trocar o que já está no jogo (copie tudo abaixo da linha)
 
 Como usar: anexe `assets/referencias/` (3 cachorros e 3 robôs) e, para os cenários, anexe também 1 ou 2 fundos atuais de `assets/individuais/cenarios/` como exemplo do que **não** quero repetir (estão simples e feios). Peça **um bloco por vez** (A, B, C…). Regras de nome, pastas e tamanho completas: `PROMPT_PARA_IA_DE_ARTE.md`.
 
@@ -101,6 +101,23 @@ Entregar **12 arquivos**:
 **Extras (opcional, mas ajuda muito):** para cada região, um arquivo `camada_<regiao>.png` (**2560×720, PNG com fundo transparente**) só com os elementos do **primeiro plano/meio** (silhueta de árvores, prédios, sucata, estalactites) para eu mover mais devagar que o chão e criar efeito de profundidade. Em `assets/novos/cenarios/`.
 
 ---
+
+## BLOCO G — REFAZER o que eu já recortei (para trocar pelo desenho bom)
+Estes já estão no jogo, mas foram **recortados de pranchas pequenas**: ficaram borrados e alguns com poucos quadros. Quero **substituir todos** por versões nítidas, no mesmo estilo e nas mesmas regras dos blocos acima (fundo branco, sem texto, olhando para a direita, pés alinhados, quadros todos diferentes). **Mantenha exatamente o mesmo personagem das referências.**
+
+`assets/novos/robos/` (16 quadros, 8192×512, mesma ordem do Bloco B: 1–2 parado · 3–8 andar · 9–11 atacar · 12 dano · 13–16 morrer):
+`sentinela_anim.png` (alarme: sirene acende, "!" no ar) · `soldado_anim.png` (atira: prepara, dispara com clarão, recuo) · `bruto_anim.png` (soco: puxa o braço, braço atrás, soco esticado).
+
+`assets/novos/caes/`:
+- `rottweiler_anim2.png` e `beagle_anim2.png` — 11776×512, 23 quadros, mesma ordem do `pastor_anim2.png` do Bloco A.
+- `rottweiler_anim.png`, `beagle_anim.png`, `pastor_anim.png` — **folha base**, 7680×512, **15 quadros**: 1–2 parado · 3–8 andando · 9 caindo · 10 pulando · 11 agachado · 12–14 mordida · 15 dano. (Hoje têm só 123 px de altura, ficam pixelados.)
+
+`assets/novos/icones/` (512×512, 1 quadro, centralizado, margem ~40 px, fundo branco):
+`item_escudo.png` (escudo/bolha azul) · `item_ima.png` (ímã vermelho e branco) · `item_agua_energia.png` (garrafa azul com raio) · `item_super_racao.png` (poção/ração dourada) · `amuleto_botinhas.png` (botinhas com molinha) · `amuleto_medalha.png` (medalha dourada com fita) · `sacola_moedas.png` (sacola de moedas).
+
+`assets/novos/mundo/` (512×512): `casinha.png` (casinha de cachorro, luz apagada, par da `casinha_acesa.png`) · `loja.png` (barraquinha/balcão do gato mercador).
+
+Os **12 efeitos** (Bloco E) e os **12 cenários** (Bloco F) também substituem os atuais.
 
 ## CONFERIDOR ANTES DE ENTREGAR
 ✔ nome exato e pasta certa · ✔ tamanho certo · ✔ nº de quadros certo e **todos diferentes** · ✔ sem texto/números/linhas · ✔ personagens olhando para a direita · ✔ pés alinhados · ✔ mesmo personagem em todos os quadros · ✔ fundo branco liso (menos cenários e camadas) · ✔ cenários nítidos, centro calmo, sem personagens.
