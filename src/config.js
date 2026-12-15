@@ -26,7 +26,18 @@ export const PRECOS = { racao: 8, vacina: 12, carne: 25 };
 // ---------- PERSONAGENS ----------
 // Os 3 cachorros que as crianças escolhem na tela inicial. As imagens têm 128 de altura.
 export const PERSONAGENS = ["rottweiler", "beagle", "pastor"];
-export const ALTURA_CAO = 42;            // altura do cachorro dentro do jogo
+// Folhas de animação dos cachorros (assets/characters/<nome>_anim.png): 15 quadros lado a lado.
+// Quadros: 0-1 parado, 2-7 andando, 8 caindo, 9 pulando, 10 agachado, 11-13 mordida, 14 dano.
+export const ANIM_CAO = { quadros: 15, escala: 0.34 }; // escala: tamanho do desenho dentro do jogo
+export const ANIMACOES_CAO = {
+  parado: { from: 0, to: 1, loop: true, speed: 2.5 },
+  andar: { from: 2, to: 7, loop: true, speed: 14 },
+  queda: { from: 8, to: 8 },
+  pulo: { from: 9, to: 9 },
+  agachar: { from: 10, to: 10 },
+  mordida: { from: 11, to: 13, speed: 16 },
+  dano: { from: 14, to: 14 },
+};
 export const ARTE_OLHA_ESQUERDA = false; // os desenhos atuais olham para a direita
 
 // ---------- PODERES ----------

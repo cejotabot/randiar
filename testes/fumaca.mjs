@@ -70,7 +70,7 @@ G.anchor = () => ({}); G.z = () => ({}); G.fixed = () => ({}); G.opacity = (v) =
 G.color = (...a) => ({ color: a.length === 1 ? a[0] : { r: a[0], g: a[1], b: a[2] } });
 G.rotate = (a) => ({ angle: a }); G.scale = (s) => ({ scale: s instanceof V ? s : new V(s, s) });
 G.outline = () => ({}); G.rect = (w, h) => ({ width: w, height: h }); G.circle = (r) => ({ radius: r });
-G.sprite = () => ({}); G.text = (t) => ({ text: t });
+G.sprite = () => ({ play() {}, curAnim() { return null; } }); G.text = (t) => ({ text: t });
 G.area = (o) => ({ area: { shape: o?.shape } });
 G.body = () => ({ vel: new V(0, 0), gravityScale: 1, grounded: true,
   isGrounded() { return this.grounded; }, jump() { this.grounded = false; this.vel.y = -1; },

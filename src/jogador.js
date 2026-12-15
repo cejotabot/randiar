@@ -6,14 +6,14 @@
 // Poderes que ainda não foram ganhos simplesmente não funcionam.
 import {
   T, VEL, FORCA_PULO, COYOTE, BUFFER_PULO, DASH_VEL, DASH_DUR, DASH_ESPERA, DESLIZE_VEL, DESLIZE_DUR,
-  CAIXA_W, CAIXA_H, CAIXA_BAIXO, ALTURA_CAO, ARTE_OLHA_ESQUERDA, FOME_POR_GOLPE, FOME_SUPER, SUPER_SEGURAR, DOENCA_DURACAO, DOENCAS,
+  CAIXA_W, CAIXA_H, CAIXA_BAIXO, ANIM_CAO, ARTE_OLHA_ESQUERDA, FOME_POR_GOLPE, FOME_SUPER, SUPER_SEGURAR, DOENCA_DURACAO, DOENCAS,
   LARGURA, ALTURA,
 } from "./config.js";
 import { jogo } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso, dica, vibrar, ui } from "./interface.js";
 import { toque, pegou, soltou } from "./entrada.js";
-import { faiscas, poeira, animar } from "./efeitos.js";
+import { faiscas, poeira } from "./efeitos.js";
 
 export function criarJogador(ctx) {
   const { id, sala, entrada, grupos, marcas, W, H, largura, altura } = ctx;
@@ -26,9 +26,9 @@ export function criarJogador(ctx) {
   ctx.jogador = jogador;
   // O "corpo" (caixa que bate no chão) é separado do "visual" (o desenho, que balança ao andar).
   // A caixa é menor que o desenho: o rabo e as orelhas não contam.
-  const kCao = ALTURA_CAO / 128;
+  const kCao = ANIM_CAO.escala;
   const visualCao = jogador.add([
-    sprite(jogo.personagem), scale(kCao), color(255, 255, 255), anchor("bot"), pos(0, CAIXA_H / 2), opacity(1), rotate(0),
+    sprite(jogo.personagem + "-anim"), scale(kCao), color(255, 255, 255), anchor("bot"), pos(0, CAIXA_H / 2), opacity(1), rotate(0),
   ]);
   if (nasc.impulso) jogador.jump(nasc.impulso);
 
@@ -36,7 +36,7 @@ export function criarJogador(ctx) {
   const p = {
     dashT: 0, dashEspera: 0, dashLivre: true,
     deslizaT: 0, agachado: false,
-    mordidaEspera: 0, mordidaT: 0, segurando: 0,
+    mordidaEspera: 0, mordidaT: 0, animMordidaT: 0, danoT: 0, segurando: 0,
     atordoado: 0, tempoPane: 3,
     coyote: 0, bufferPulo: 0, subindo: false, tempoNoAr: 0,
     empurrao: 0, invencivel: 0, caindo: false,
@@ -169,7 +169,8 @@ export function criarJogador(ctx) {
     else if (toque.baixo && noAr) { if (jogo.habilidades.mordidaBaixo) dirV = 1; }
     if (noAr && dirV === 0 && !jogo.habilidades.mordidaAr) return; // sem o poder, não morde no ar
     p.mordidaEspera = 0.28;
-    p.mordidaT = 0.15;
+    p.mordidaT = 0.15; p.animMordidaT = 0.22;
+    visualCao.play("mordida");
     if (!noAr && dirV === 0) p.empurrao = jogador.dir * 110; // um pulinho para frente na mordida
     tocar("mordida");
     if (dirV === 0) criarMordida(0, danoMordida(), 40, 30, 30, false);
@@ -178,7 +179,8 @@ export function criarJogador(ctx) {
   function superMordida() {
     jogo.fome -= FOME_SUPER;
     p.mordidaEspera = 0.5;
-    p.mordidaT = 0.25;
+    p.mordidaT = 0.25; p.animMordidaT = 0.3;
+    visualCao.play("mordida");
     tocar("superMordida");
     shake(4);
     criarMordida(0, danoMordida() * 3, 90, 60, 54, true);
@@ -212,6 +214,7 @@ export function criarJogador(ctx) {
     if (p.invencivel > 0 || p.dashT > 0 || ctx.saindo) return false;
     if (jogo.facil) dano = Math.min(dano, 1);
     p.invencivel = jogo.facil ? 1.6 : 1;
+    p.danoT = 0.3;
     jogo.vida -= dano;
     flashVermelho();
     tocar("dano");
@@ -266,6 +269,8 @@ export function criarJogador(ctx) {
     p.dashEspera = Math.max(0, p.dashEspera - d);
     p.mordidaEspera = Math.max(0, p.mordidaEspera - d);
     p.mordidaT = Math.max(0, p.mordidaT - d);
+    p.animMordidaT = Math.max(0, p.animMordidaT - d);
+    p.danoT = Math.max(0, p.danoT - d);
     p.atordoado = Math.max(0, p.atordoado - d);
     p.bufferPulo = Math.max(0, p.bufferPulo - d);
     if (jogo.buffCarne > 0) jogo.buffCarne = Math.max(0, jogo.buffCarne - d);
@@ -379,14 +384,18 @@ export function criarJogador(ctx) {
 
     // --- o desenho do cachorro ---
     visualCao.flipX = ARTE_OLHA_ESQUERDA ? jogador.dir > 0 : jogador.dir < 0;
-    if (p.agachado) {
-      visualCao.scale = vec2(kCao * 1.15, kCao * 0.55); visualCao.pos.y = CAIXA_H / 2; visualCao.angle = 0;
-    } else if (p.dashT > 0) {
-      visualCao.scale = vec2(kCao * 1.35, kCao * 0.8); visualCao.pos.y = CAIXA_H / 2; visualCao.angle = 0;
-    } else {
-      animar(visualCao, kCao, CAIXA_H / 2, mov !== 0, noChao);
-    }
-    visualCao.pos.x = p.mordidaT > 0 ? jogador.dir * 5 : 0; // se joga um pouco na mordida
+    // escolhe a animação (os quadros vêm das folhas em assets/characters)
+    let anim = "parado";
+    if (p.danoT > 0) anim = "dano";
+    else if (p.animMordidaT > 0) anim = "mordida";
+    else if (p.agachado) anim = "agachar";
+    else if (p.dashT > 0 || !noChao) anim = jogador.vel.y < 0 || p.dashT > 0 ? "pulo" : "queda";
+    else if (mov !== 0) anim = "andar";
+    if (visualCao.curAnim() !== anim) visualCao.play(anim);
+    visualCao.pos.y = CAIXA_H / 2;
+    // dash estica o desenho, escorregada achata
+    visualCao.scale = vec2(kCao * (p.dashT > 0 ? 1.25 : 1), kCao * (p.agachado ? 0.85 : 1));
+    visualCao.pos.x = p.mordidaT > 0 ? jogador.dir * 4 : 0; // se joga um pouco na mordida
     // cor: doente, forte (carne) ou carregando a super mordida
     let tinta = [255, 255, 255];
     if (jogo.doenca === "ferrugem") tinta = [210, 150, 100];
