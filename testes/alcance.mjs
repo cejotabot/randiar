@@ -118,7 +118,12 @@ function explorarDeVerdade(id, entrada, hab) {
     let p; R.s.mapa.forEach((l, r) => { const c = l.indexOf("@"); if (c >= 0) p = { x: c * T + T / 2, y: (r + 1) * T - 1 }; });
     ini = { x: p.x, y: p.y, vy: 0 };
   } else if (g.r0 === 0) ini = { x: ((g.c0 + g.c1 + 1) / 2) * T, y: (g.r1 + 1) * T + 24 + CAIXA_H / 2, vy: 0 };
-  else if (g.r1 === R.H - 1) ini = { x: ((g.c0 + g.c1 + 1) / 2) * T, y: g.r0 * T - 24 + CAIXA_H / 2, vy: -600 };
+  else if (g.r1 === R.H - 1) { // veio por baixo: nasce em pé ao lado do buraco (como no jogo)
+    const chao = (c) => R.solido(g.r0, c) && !R.solido(g.r0 - 1, c);
+    if (chao(g.c0 - 1)) ini = { x: g.c0 * T - 18, y: g.r0 * T - 1, vy: 0 };
+    else if (chao(g.c1 + 1)) ini = { x: (g.c1 + 1) * T + 18, y: g.r0 * T - 1, vy: 0 };
+    else ini = { x: ((g.c0 + g.c1 + 1) / 2) * T, y: g.r0 * T - 24 + CAIXA_H / 2, vy: -600 };
+  }
   else if (g.c0 === 0) ini = { x: (g.c1 + 1) * T + 20, y: (g.r1 + 1) * T - 1, vy: 0 };
   else ini = { x: g.c0 * T - 20, y: (g.r1 + 1) * T - 1, vy: 0 };
   const r0 = simular(R, ini.x, ini.y, ini.vy, 0, { d1: 0, tc: null, d2: 0, t2: null, td: null, face: 1 }, hab);

@@ -101,8 +101,9 @@ export function criarMapa(ctx) {
   for (const ch in ctx.grupos) {
     const g = ctx.grupos[ch], destino = sala.portas[ch];
     if (!destino) continue;
+    const extra = g.l1 === H - 1 ? T * 3 : 0; // saída de baixo: o sensor continua para fora da sala (não dá para "furar" ele caindo)
     add([
-      pos(g.c0 * T, g.l0 * T), area({ shape: new Rect(vec2(0, 0), (g.c1 - g.c0 + 1) * T, (g.l1 - g.l0 + 1) * T) }),
+      pos(g.c0 * T, g.l0 * T), area({ shape: new Rect(vec2(0, 0), (g.c1 - g.c0 + 1) * T, (g.l1 - g.l0 + 1) * T + extra) }),
       "porta", { destino },
     ]);
   }

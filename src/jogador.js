@@ -55,7 +55,12 @@ export function criarJogador(ctx) {
     const g = grupos[entrada];
     if (g) {
       if (g.l0 === 0) return { x: meio(g), y: (g.l1 + 1) * T + 24, dir: 1, impulso: 0 };                          // veio por cima: cai
-      if (g.l1 === H - 1) return { x: meio(g), y: g.l0 * T - 24, dir: 1, impulso: 600 };                          // veio por baixo: sobe pulando
+      if (g.l1 === H - 1) {                                                                                       // veio por baixo: nasce em pé ao lado do buraco
+        const chao = (c) => ctx.solidoEm(c * T + T / 2, g.l0 * T + T / 2) && !ctx.solidoEm(c * T + T / 2, g.l0 * T - T / 2);
+        if (chao(g.c0 - 1)) return { x: g.c0 * T - 18, y: g.l0 * T - CAIXA_H / 2 - 1, dir: -1, impulso: 0 };
+        if (chao(g.c1 + 1)) return { x: (g.c1 + 1) * T + 18, y: g.l0 * T - CAIXA_H / 2 - 1, dir: 1, impulso: 0 };
+        return { x: meio(g), y: g.l0 * T - 24, dir: 1, impulso: 600 };                                            // sem chão ao lado: sobe pulando
+      }
       if (g.c0 === 0) return { x: (g.c1 + 1) * T + 20, y: (g.l1 + 1) * T - CAIXA_H / 2 - 1, dir: 1, impulso: 0 };     // veio pela esquerda
       if (g.c1 === W - 1) return { x: g.c0 * T - 20, y: (g.l1 + 1) * T - CAIXA_H / 2 - 1, dir: -1, impulso: 0 };      // veio pela direita
     }
@@ -108,23 +113,6 @@ export function criarJogador(ctx) {
       pos(jogador.pos.add(offset())), anchor("center"), area({ shape: new Rect(vec2(0, 0), w, h) }), z(30), "golpe",
       {
         t: ehSuper ? 0.22 : 0.13,
-        draw() {
-          const cor = ehSuper ? rgb(255, 220, 80) : rgb(255, 255, 255);
-          drawRect({ pos: vec2(-w / 2, -h / 2), width: w, height: h, color: cor, opacity: 0.35 });
-          // dentes (triângulos) em duas fileiras
-          const n = Math.max(2, Math.floor((dirV === 0 ? w : h) / 12));
-          for (let i = 0; i < n; i++) {
-            if (dirV === 0) {
-              const x = -w / 2 + (i + 0.5) * (w / n);
-              drawTriangle({ p1: vec2(x - 4, -h / 2), p2: vec2(x + 4, -h / 2), p3: vec2(x, -h / 2 + 8), color: cor });
-              drawTriangle({ p1: vec2(x - 4, h / 2), p2: vec2(x + 4, h / 2), p3: vec2(x, h / 2 - 8), color: cor });
-            } else {
-              const y = -h / 2 + (i + 0.5) * (h / n);
-              drawTriangle({ p1: vec2(-w / 2, y - 4), p2: vec2(-w / 2, y + 4), p3: vec2(-w / 2 + 8, y), color: cor });
-              drawTriangle({ p1: vec2(w / 2, y - 4), p2: vec2(w / 2, y + 4), p3: vec2(w / 2 - 8, y), color: cor });
-            }
-          }
-        },
       },
     ]);
     g.onUpdate(() => {
@@ -183,6 +171,7 @@ export function criarJogador(ctx) {
     p.mordidaT = 0.25; p.animMordidaT = 0.3;
     visualCao.play("mordida");
     tocar("superMordida");
+    efeito("faisca_acerto", jogador.pos.x + jogador.dir * 50, jogador.pos.y, 90, 0.25);
     shake(4);
     criarMordida(0, danoMordida() * 3, 90, 60, 54, true);
   }
@@ -410,7 +399,13 @@ export function criarJogador(ctx) {
     // --- câmera segue o jogador (olhando um pouco para frente), sem sair da sala ---
     cam.frente += ((p.agachado ? 0 : jogador.dir * 50) - cam.frente) * Math.min(1, d * 3);
     cam.x += (alvoX() - cam.x) * Math.min(1, d * 8);
-    cam.y += (alvoY() - cam.y) * Math.min(1, d * 6);
+    // caindo: a câmera olha para baixo e anda mais rápido (senão o cachorro cai para fora da tela)
+    const olharBaixo = jogador.vel.y > 250 ? Math.min(jogador.vel.y * 0.12, 100) : 0;
+    cam.y += (alvoY() + olharBaixo - cam.y) * Math.min(1, d * (jogador.vel.y > 250 ? 12 : 6));
+    if (altura > ALTURA) { // o cachorro nunca sai do meio da tela, por mais rápido que caia ou suba
+      cam.y = clamp(cam.y, jogador.pos.y - 110, jogador.pos.y + 110);
+      cam.y = clamp(cam.y, ALTURA / 2, altura - ALTURA / 2);
+    }
     camPos(Math.round(cam.x), Math.round(cam.y));
     ctx.aoMoverCamera(cam);
 
