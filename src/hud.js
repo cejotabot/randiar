@@ -21,10 +21,15 @@ export function criarHud() {
     });
     barraFome.width = jogo.fome;
     textoMoedas.text = `Moedas: ${jogo.moedas}`;
-    textoItens.text = `Racao ${jogo.itens.racao}  Vacina ${jogo.itens.vacina}  Carne ${jogo.itens.carne}`;
+    const it = jogo.itens;
+    const extras = [["Super", it.superRacao], ["Agua", it.energia], ["Escudo", it.escudo], ["Ima", it.ima]].filter(([, n]) => n > 0);
+    textoItens.text = `Racao ${it.racao}  Vacina ${it.vacina}  Carne ${it.carne}` + extras.map(([nome, n]) => `  ${nome} ${n}`).join("");
     const status = [];
     if (jogo.doenca) status.push({ ferrugem: "FERRUGEM", pane: "PANE", virus: "VIRUS" }[jogo.doenca]);
     if (jogo.buffCarne > 0) status.push(`FORTE ${Math.ceil(jogo.buffCarne)}s`);
+    if (jogo.buffEscudo > 0) status.push(`ESCUDO ${Math.ceil(jogo.buffEscudo)}s`);
+    if (jogo.buffIma > 0) status.push(`IMA ${Math.ceil(jogo.buffIma)}s`);
+    if (jogo.dificuldade === "treino") status.push("TREINO");
     textoStatus.text = status.join("  ");
   });
 }

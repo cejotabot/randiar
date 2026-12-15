@@ -7,6 +7,7 @@
 #       TESTE=1 bash testes/rodar.sh  (com todos os poderes liberados)
 set -e
 AQUI="$(cd "$(dirname "$0")/.." && pwd)"
+for f in "$AQUI"/src/*.js; do node --check "$f"; done  # erro de sintaxe (ex.: comentário sem //) aparece aqui
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/lib"

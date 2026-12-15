@@ -6,7 +6,7 @@
 //   jogador.js  o cachorro                                       inimigos.js  os robôs
 //   objetos.js  moedas, itens, casinha, loja                     hud.js       vidas, fome, moedas
 //   efeitos.js  faíscas e animações                              sons.js      sons feitos por código
-//   mundo.js    as 12 salas desenhadas com letras
+//   opcoes.js   tamanho dos botões, canhoto, vibração           mundo.js    as 12 salas desenhadas com letras
 import "./motor.js";   // (precisa ser o primeiro: liga o Kaplay)
 import "./assets.js";
 import "./cenas.js";
@@ -16,6 +16,7 @@ import { iniciarSom } from "./sons.js";
 import { $ } from "./entrada.js";
 import { ligarInterface, abrirMenu, ui } from "./interface.js";
 import { ligarBotoesTelaCheia, entrarTelaCheia } from "./telacheia.js";
+import { carregarOpcoes } from "./opcoes.js";
 
 // ao sair do jogo (trocar de aba/app): salva e pausa
 // para depurar no navegador (F12): window.moleques.jogo, window.moleques.ui
@@ -27,6 +28,7 @@ document.addEventListener("visibilitychange", () => {
   abrirMenu();
 });
 carregar();
+carregarOpcoes();
 ligarInterface();
 ligarBotoesTelaCheia();
 
@@ -58,7 +60,7 @@ function comecar() {
     desligarSave(); // (no modo teste nada é salvo)
     for (const k in jogo.habilidades) jogo.habilidades[k] = true;
     jogo.moedas = Math.max(jogo.moedas, 200);
-    jogo.itens = { racao: 3, vacina: 2, carne: 2 };
+    jogo.itens = { racao: 3, vacina: 2, carne: 2, superRacao: 1, energia: 1, escudo: 1, ima: 1 };
     jogo.fome = 100;
   }
   const alvo = jogo.casinha ? { id: jogo.casinha.sala, entrada: "H" } : { id: "vila", entrada: "@" };

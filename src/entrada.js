@@ -65,17 +65,21 @@ if (dpad) {
     ligar("cima", dy < -0.45 && maisVertical);
     ligar("baixo", dy > 0.45 && maisVertical);
   };
+  let dedo = null; // o dedo que está no direcional (outros dedos, como o do pulo, não o soltam)
   const parar = (e) => {
     e.preventDefault();
+    if (dedo !== null && e.pointerId !== undefined && e.pointerId !== dedo) return;
+    dedo = null;
     for (const n of ["esq", "dir", "cima", "baixo"]) ligar(n, false);
   };
   dpad.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     try { dpad.setPointerCapture(e.pointerId); } catch (err) { /* tudo bem */ }
     iniciarSom();
+    dedo = e.pointerId;
     decidir(e);
   });
-  dpad.addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType === "touch") decidir(e); });
+  dpad.addEventListener("pointermove", (e) => { if (e.pointerId === dedo && (e.buttons || e.pointerType === "touch")) decidir(e); });
   dpad.addEventListener("pointerup", parar);
   dpad.addEventListener("pointercancel", parar);
   dpad.addEventListener("lostpointercapture", parar);

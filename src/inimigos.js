@@ -18,7 +18,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     "inimigo",
     {
       tipo, dir: 1, x0: x, vida: cfg.vida, vidaMax: cfg.vida, dano: cfg.dano, alerta: 0,
-      tiro: 1.5, pulo: rand(0.5, 2), soco: 0, esperaSoco: 1, punho: null, empurrao: 0,
+      tiro: 1.5, pulo: rand(0.5, 2), soco: 0, esperaSoco: 1, punho: null, empurrao: 0, tonto: 0,
       // só do chefão
       invul: 0, fase2: false, ativo: false, tiroChefe: 3, salto: 4, noAr: false, noArDesde: 0,
       // barrinha de vida (só para quem aguenta mais de 1 golpe e já levou dano)
@@ -34,7 +34,15 @@ export function criarInimigo(ctx, tipo, x, yChao) {
   const visual = e.add([sprite("robo-" + (cfg.imagem || tipo)), scale(k), color(corBase), anchor("bot"), pos(0, ch / 2), rotate(0)]);
 
   // levar um golpe do jogador
-  e.tomarDano = (dano = 1) => {
+  // fica tonto (sem andar nem atacar) por alguns segundos — a super mordida faz isso
+  e.atordoar = (seg) => {
+    if (tipo === "chefe") seg *= 0.4; // o chefão só fica tonto por um instante
+    e.tonto = Math.max(e.tonto, seg);
+    if (e.punho) { destroy(e.punho); e.punho = null; }
+    e.soco = 0;
+  };
+  // empurroK = força do empurrão (a 3ª mordida e a super mordida empurram mais)
+  e.tomarDano = (dano = 1, empurroK = 1) => {
     if (e.invul > 0) return; // o chefão tem um respiro entre os golpes
     if (tipo === "chefe") e.invul = 0.2;
     e.vida -= dano;
@@ -43,7 +51,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     wait(0.12, () => visual.exists() && (visual.color = corBase));
     // empurrãozinho para longe do jogador (o bruto e o chefão quase não saem do lugar)
     const lado = Math.sign(e.pos.x - ctx.jogador.pos.x) || 1;
-    e.empurrao = lado * (tipo === "chefe" ? 30 : tipo === "bruto" ? 90 : 200);
+    e.empurrao = lado * (tipo === "chefe" ? 30 : tipo === "bruto" ? 90 : 200) * empurroK;
     if (tipo === "chefe" && !e.fase2 && e.vida > 0 && e.vida <= e.vidaMax / 2) furia();
     if (e.vida <= 0) {
       soltarMoedas(ctx, e.pos.x, e.pos.y, cfg.moedas);
@@ -64,8 +72,9 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     corBase = rgb(255, 120, 120);
     visual.color = corBase;
     tocar("chefe");
-    criarInimigo(ctx, "sentinela", e.pos.x - 120, e.pos.y + ch / 2).alerta = 8;
-    criarInimigo(ctx, "sentinela", e.pos.x + 120, e.pos.y + ch / 2).alerta = 8;
+    const lado = (dx) => clamp(e.pos.x + dx, 64, ctx.largura - 64); // não nasce dentro da parede
+    criarInimigo(ctx, "sentinela", lado(-120), e.pos.y + ch / 2).alerta = 8;
+    criarInimigo(ctx, "sentinela", lado(120), e.pos.y + ch / 2).alerta = 8;
     shake(10);
     aviso("O chefão ficou furioso!", "", 2500);
   }
@@ -134,13 +143,23 @@ export function criarInimigo(ctx, tipo, x, yChao) {
   e.onUpdate(() => {
     const j = ctx.jogador;
     e.alerta = Math.max(0, e.alerta - dt());
+    e.invul = Math.max(0, e.invul - dt());
     const dx = j.pos.x - e.pos.x;
     const dy = Math.abs(j.pos.y - e.pos.y);
     let vel = cfg.vel;
 
+    e.tonto = Math.max(0, e.tonto - dt());
+    if (e.tonto <= 0 && e.estavaTonto) { visual.color = corBase; visual.angle = 0; } // acordou
+    e.estavaTonto = e.tonto > 0;
     // empurrão do golpe: some rápido
     if (Math.abs(e.empurrao) > 5) { e.move(e.empurrao, 0); e.empurrao *= Math.max(0, 1 - dt() * 8); } else e.empurrao = 0;
 
+    if (e.tonto > 0) {
+      // tonto: fica parado, balançando e amarelo (dá tempo de morder de novo)
+      visual.color = Math.floor(time() * 10) % 2 ? rgb(255, 240, 120) : corBase;
+      visual.angle = Math.sin(time() * 14) * 6;
+      return;
+    }
     if (e.alerta > 0) {
       // alarme ligado: corre atrás do jogador (sem se afastar demais do seu cantinho)
       e.dir = Math.sign(dx) || e.dir;
@@ -186,7 +205,6 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     }
 
     if (tipo === "chefe") {
-      e.invul = Math.max(0, e.invul - dt());
       if (!e.ativo && Math.abs(dx) < 520) { e.ativo = true; tocar("chefe"); aviso("CHEFÃO!", "Pule as ondas de choque e morda com cuidado", 3000); } // acorda quando o jogador chega perto
       if (!e.ativo) vel = 0;
       else {
@@ -231,6 +249,10 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     }
 
     if (tipo === "chefe" && e.noAr) vel = Math.max(vel, 90); // no pulo ele se joga para cima do jogador
+    // não anda para fora da beirada (plataformas): vira ou, se estiver perseguindo, para
+    if (tipo !== "chefe" && vel > 0 && e.isGrounded() && !ctx.solidoEm(e.pos.x + e.dir * (cw / 2 + 6), e.pos.y + ch / 2 + 6)) {
+      if (e.alerta > 0) vel = 0; else e.dir = -e.dir;
+    }
     e.move(e.dir * vel, 0);
     visual.flipX = e.dir < 0; // os desenhos olham para a direita
     animar(visual, k, ch / 2, vel > 0, e.isGrounded());

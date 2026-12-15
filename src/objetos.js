@@ -37,7 +37,9 @@ function criarColetavel(ctx, x, y, tag, valor) {
     const j = ctx.jogador;
     if (j && m.idade > 0.5) { // ímã: perto do cachorro, o objeto vai até ele
       const dx = j.pos.x - m.pos.x, dy = j.pos.y - m.pos.y, dist = Math.hypot(dx, dy);
-      if (dist < 70 && dist > 1) { m.pos.x += (dx / dist) * 240 * d; m.pos.y += (dy / dist) * 240 * d; return; }
+      const raio = jogo.buffIma > 0 ? 900 : 70;            // com o item "ímã": as moedas da sala toda vêm
+      const vel = jogo.buffIma > 0 ? 420 : 240;
+      if (dist < raio && dist > 1 && (jogo.buffIma > 0 ? tag === "moeda" : true)) { m.pos.x += (dx / dist) * vel * d; m.pos.y += (dy / dist) * vel * d; return; }
     }
     m.vy += 900 * d;
     m.pos.x += m.vx * d; m.pos.y += m.vy * d;
@@ -76,7 +78,7 @@ export function pegarItem(ctx, it) {
     jogo.forca++;
     tocar("item"); aviso("Carne rara!", "Sua mordida ficou mais forte para sempre");
   } else if (info.itens) {
-    const nomes = { racao: "ração", vacina: "vacina", carne: "carne" };
+    const nomes = { racao: "ração", vacina: "vacina", carne: "carne", superRacao: "super ração", energia: "água de energia", escudo: "escudo", ima: "ímã" };
     for (const k in info.itens) jogo.itens[k] += info.itens[k];
     tocar("item"); aviso("Você achou itens!", Object.entries(info.itens).map(([k, n]) => `${n}x ${nomes[k] || k}`).join(", "));
   }

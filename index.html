@@ -46,6 +46,12 @@
     #dash   { right: 0; top: calc(50% - var(--b) / 2);   border-color: #ff6a5a; color: #ff9a8c; }
     /* o botão do poder ainda não conquistado fica apagado (e não faz nada) */
     body:not(.tem-dash) #dash { opacity: .25; filter: grayscale(1); }
+    /* opções do aparelho (menu > Opções): tamanho dos botões, canhoto, transparentes */
+    body.btn-p { --g: clamp(100px, 30vh, 160px); }
+    body.btn-g { --g: clamp(150px, 46vh, 240px); }
+    body.canhoto #dpad { left: auto; right: calc(var(--m) + env(safe-area-inset-right)); }
+    body.canhoto #acoes { right: auto; left: calc(var(--m) + env(safe-area-inset-left)); }
+    body.btn-claro #dpad, body.btn-claro #acoes { opacity: .5; }
     #dica { width: max-content; max-width: 80vw; position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5;
       background: rgba(16,24,32,.85); color: #ffd23c; border: 2px solid #ffd23c; border-radius: 10px; padding: 6px 14px;
       font: bold 14px sans-serif; display: none; pointer-events: none; }
@@ -178,7 +184,9 @@
       <div class="aba" id="aba-itens"></div>
       <div class="aba" id="aba-opcoes">
         <p><button class="botao" id="btnSom">Som: ligado</button></p>
-        <p><button class="botao" id="btnFacil">Modo fácil: desligado</button></p>
+        <p><button class="botao" id="btnDificuldade">Dificuldade: normal</button></p>
+        <p><button class="botao cinza" data-opcao="tamanho"></button> <button class="botao cinza" data-opcao="canhoto"></button></p>
+        <p><button class="botao cinza" data-opcao="claro"></button> <button class="botao cinza" data-opcao="vibracao"></button></p>
         <p><button class="botaoTelaCheia botao" id="telaCheia2">⛶ Tela cheia</button></p>
         <p><button class="botao perigo" id="btnReiniciar">Recomeçar do zero</button></p>
       </div>

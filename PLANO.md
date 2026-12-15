@@ -15,6 +15,14 @@
 - Controles: cruz à esquerda; ✕ pula, □ morde, ○ dash, △ item. CIMA perto da casinha/loja entra nela.
 - Sons por código, abertura de 3 s, modo fácil, salvar sozinho, pausa automática ao sair do app.
 
+## Primeira leva de melhorias (já feita, falta jogar no celular)
+- Opções no menu: tamanho dos botões (P/M/G), modo canhoto, botões transparentes, vibração, dificuldade (Fácil / Normal / Cão de aço / Treino sem dano).
+- Cada cachorro com seu jeito (`JEITOS` em config.js): Rottweiler morde +1 mas devagar; Beagle corre/pula mais com mordida curta; Pastor carrega a super mordida rápido.
+- Combate: combo de 3 mordidas (a 3ª mais forte e empurra), pausinha no impacto, super mordida deixa o robô tonto.
+- Poderes: dash no ar para cima/baixo/diagonal (segure CIMA/BAIXO), nuvenzinha no pulo duplo.
+- Itens novos na loja (usados pelo menu > Itens): super ração, água de energia, escudo (10 s), ímã de moedas (25 s). Ainda com emoji no lugar de desenho.
+- Revisão automática (ruflo): robôs não caem de plataformas, chefão não cria sentinelas na parede, queda/lava respeitam Treino e escudo, respiro ao entrar na sala, save mais robusto, direcional não solta com 2 dedos.
+
 ## Como evoluir (receitas)
 | Quero... | Mexer em... |
 |---|---|

@@ -7,7 +7,7 @@
 import {
   T, VEL, FORCA_PULO, COYOTE, BUFFER_PULO, DASH_VEL, DASH_DUR, DASH_ESPERA, DESLIZE_VEL, DESLIZE_DUR,
   CAIXA_W, CAIXA_H, CAIXA_BAIXO, ANIM_CAO, ARTE_OLHA_ESQUERDA, FOME_POR_GOLPE, FOME_SUPER, SUPER_SEGURAR, DOENCA_DURACAO, DOENCAS,
-  LARGURA, ALTURA,
+  LARGURA, ALTURA, JEITOS, DIFICULDADES,
 } from "./config.js";
 import { jogo } from "./estado.js";
 import { tocar } from "./sons.js";
@@ -18,6 +18,7 @@ import { faiscas, poeira, efeito } from "./efeitos.js";
 export function criarJogador(ctx) {
   const { id, sala, entrada, grupos, marcas, W, H, largura, altura } = ctx;
   const nasc = acharEntrada();
+  const jeito = JEITOS[jogo.personagem] || JEITOS.rottweiler; // o "jeito" de cada cachorro (veja config.js)
 
   const jogador = add([
     pos(nasc.x, nasc.y), anchor("center"), area({ shape: new Rect(vec2(0, 0), CAIXA_W, CAIXA_H) }), body(),
@@ -40,8 +41,10 @@ export function criarJogador(ctx) {
     atordoado: 0, tempoPane: 3,
     coyote: 0, bufferPulo: 0, subindo: false, tempoNoAr: 0,
     empurrao: 0, invencivel: 0, caindo: false,
+    combo: 0, comboT: 0, dashV: 0,   // combo de mordidas; direção vertical do dash no ar (-1 cima, 1 baixo)
   };
   ctx.saindo = ctx.saindo || false;
+  p.invencivel = 1.2; // ao entrar na sala: um respiro (ninguém nasce já levando soco)
 
   // Descobre onde ele nasce: perto de "@", da casinha, ou da saída por onde chegou.
   function acharEntrada() {
@@ -88,26 +91,40 @@ export function criarJogador(ctx) {
     if (p.agachado && !tetoLivre()) return false;
     if (p.dashT > 0) return false; // durante o dash o pulo fica guardado (buffer)
     if (jogador.isGrounded() || p.coyote > 0) {
-      jogador.jump(FORCA_PULO);
+      jogador.jump(FORCA_PULO * jeito.puloK);
       jogador.pulos = 1; p.coyote = 0; p.subindo = true;
       tocar("pulo");
       return true;
     }
     if (jogo.habilidades.puloDuplo && jogador.pulos < 2) {
-      jogador.jump(FORCA_PULO);
+      jogador.jump(FORCA_PULO * jeito.puloK);
       jogador.pulos = 2; p.subindo = true;
       tocar("puloDuplo");
       faiscas(jogador.pos.x, jogador.pos.y + 14, [220, 240, 255], 5);
+      poeira(jogador.pos.x, jogador.pos.y + CAIXA_H / 2, 8); // nuvenzinha sob as patas
       return true;
     }
     return false;
   }
 
   // ---------- A MORDIDA ----------
-  const danoMordida = () => jogo.forca + (jogo.buffCarne > 0 ? 1 : 0);
+  const danoMordida = () => jogo.forca + jeito.dano + (jogo.buffCarne > 0 ? 1 : 0);
+
+  // Pausinha no impacto: o jogo "segura" por um instante quando a mordida acerta (sensação de força).
+  let pausando = false;
+  function pausinha(ms) {
+    if (pausando || ui.menuAberto || ui.lojaAberta) return;
+    pausando = true;
+    get("*").forEach((o) => (o.paused = true));
+    setTimeout(() => {
+      pausando = false;
+      if (ui.menuAberto || ui.lojaAberta) return; // o menu abriu no meio: ele cuida de descongelar
+      try { get("*").forEach((o) => (o.paused = false)); } catch (e) { /* a sala já mudou */ }
+    }, ms);
+  }
 
   // dirV: -1 = para cima, 1 = para baixo, 0 = para frente
-  function criarMordida(dirV, dano, w, h, alcance, ehSuper) {
+  function criarMordida(dirV, dano, w, h, alcance, ehSuper, ehCombo = false) {
     const offset = () => (dirV === -1 ? vec2(0, -alcance) : dirV === 1 ? vec2(0, alcance) : vec2(jogador.dir * alcance, 2));
     const g = add([
       pos(jogador.pos.add(offset())), anchor("center"), area({ shape: new Rect(vec2(0, 0), w, h) }), z(30), "golpe",
@@ -124,11 +141,13 @@ export function criarJogador(ctx) {
     g.onCollide("inimigo", (e) => {
       if (acertados.has(e)) return;
       acertados.add(e);
-      e.tomarDano(dano);
-      jogo.fome = Math.min(100, jogo.fome + FOME_POR_GOLPE);
+      e.tomarDano(dano, ehSuper || ehCombo ? 2.5 : 1);
+      if (ehSuper && e.exists() && e.atordoar) e.atordoar(2); // a super mordida deixa o robô tonto: dá tempo de morder mais
+      jogo.fome = Math.min(100, jogo.fome + FOME_POR_GOLPE * jeito.fomeK);
       faiscas(e.pos.x, e.pos.y, [255, 255, 255], 5);
-      efeito("faisca_acerto", e.pos.x, e.pos.y, ehSuper ? 70 : 40, 0.2);
-      shake(ehSuper ? 5 : 2);
+      efeito("faisca_acerto", e.pos.x, e.pos.y, ehSuper ? 70 : ehCombo ? 56 : 40, 0.2);
+      shake(ehSuper ? 5 : ehCombo ? 4 : 2);
+      pausinha(ehSuper ? 90 : ehCombo ? 70 : 40);
       if (dirV === 1) quicar();   // mordida para baixo: quica no inimigo
     });
     g.onCollide("espinho", () => { if (dirV === 1) quicar(); });
@@ -157,13 +176,21 @@ export function criarJogador(ctx) {
     if (toque.cima) { if (jogo.habilidades.mordidaCima) dirV = -1; }
     else if (toque.baixo && noAr) { if (jogo.habilidades.mordidaBaixo) dirV = 1; }
     if (noAr && dirV === 0 && !jogo.habilidades.mordidaAr) return; // sem o poder, não morde no ar
-    p.mordidaEspera = 0.28;
+    // combo: 3 mordidas seguidas; a 3ª é mais forte e empurra o robô longe
+    p.combo = p.comboT > 0 ? p.combo + 1 : 1;
+    const ehCombo = p.combo >= 3;
+    if (ehCombo) p.combo = 0;
+    p.comboT = 0.7;
+    p.mordidaEspera = 0.28 * jeito.espera;
     p.mordidaT = 0.15; p.animMordidaT = 0.22;
     visualCao.play("mordida");
     if (!noAr && dirV === 0) p.empurrao = jogador.dir * 110; // um pulinho para frente na mordida
     tocar("mordida");
-    if (dirV === 0) criarMordida(0, danoMordida(), 40, 30, 30, false);
-    else criarMordida(dirV, danoMordida(), 30, 40, 30, false);
+    const mais = ehCombo ? 1 : 0; // 3ª mordida: +1 de dano
+    const al = jeito.alcance;
+    if (ehCombo) { tocar("acerto"); p.empurrao = jogador.dir * 160; }
+    if (dirV === 0) criarMordida(0, danoMordida() + mais, 40 * al, 30, 30 * al, false, ehCombo);
+    else criarMordida(dirV, danoMordida() + mais, 30, 40 * al, 30 * al, false, ehCombo);
   }
   function superMordida() {
     jogo.fome -= FOME_SUPER;
@@ -201,9 +228,11 @@ export function criarJogador(ctx) {
   // ---------- DANO E MORTE ----------
   // deX = de que lado veio o golpe (o cachorro é empurrado para o lado contrário)
   function machucar(dano = 1, deX = jogador.pos.x) {
-    if (p.invencivel > 0 || p.dashT > 0 || ctx.saindo) return false;
-    if (jogo.facil) dano = Math.min(dano, 1);
-    p.invencivel = jogo.facil ? 1.6 : 1;
+    if (p.invencivel > 0 || p.dashT > 0 || ctx.saindo || jogo.buffEscudo > 0) return false;
+    const dif = DIFICULDADES[jogo.dificuldade] || DIFICULDADES.normal;
+    if (dif.danoMax <= 0) return false; // modo treino: ninguém machuca
+    dano = Math.min(dano + dif.danoExtra, dif.danoMax);
+    p.invencivel = dif.invencivel;
     p.danoT = 0.3;
     jogo.vida -= dano;
     flashVermelho();
@@ -235,7 +264,8 @@ export function criarJogador(ctx) {
   function cair() {
     if (p.caindo || ctx.saindo) return;
     p.caindo = true;
-    jogo.vida -= 1;
+    const dif = DIFICULDADES[jogo.dificuldade] || DIFICULDADES.normal;
+    if (dif.danoMax > 0 && jogo.buffEscudo <= 0) jogo.vida -= 1; // treino e escudo protegem da queda também
     jogo.doenca = null; jogo.doencaT = 0; // (cair não pode virar ciclo de doença + lava)
     tocar("dano");
     vibrar(80);
@@ -263,7 +293,10 @@ export function criarJogador(ctx) {
     p.danoT = Math.max(0, p.danoT - d);
     p.atordoado = Math.max(0, p.atordoado - d);
     p.bufferPulo = Math.max(0, p.bufferPulo - d);
+    p.comboT = Math.max(0, p.comboT - d);
     if (jogo.buffCarne > 0) jogo.buffCarne = Math.max(0, jogo.buffCarne - d);
+    if (jogo.buffEscudo > 0) jogo.buffEscudo = Math.max(0, jogo.buffEscudo - d);
+    if (jogo.buffIma > 0) jogo.buffIma = Math.max(0, jogo.buffIma - d);
     if (jogo.doenca) {
       jogo.doencaT -= d;
       if (jogo.doencaT <= 0) { jogo.doenca = null; aviso("A doença passou."); }
@@ -303,6 +336,8 @@ export function criarJogador(ctx) {
       p.dashT = DASH_DUR; p.dashEspera = DASH_ESPERA;
       if (!noChao) p.dashLivre = false;
       if (mov !== 0) jogador.dir = mov;
+      // no ar dá para fazer o dash para cima, para baixo ou na diagonal (segure CIMA/BAIXO)
+      p.dashV = noChao ? 0 : toque.cima ? -1 : toque.baixo ? 1 : 0;
       jogador.gravityScale = 0;
       p.empurrao = 0;
       tocar("dash");
@@ -310,7 +345,11 @@ export function criarJogador(ctx) {
     if (p.dashT > 0) {
       p.dashT -= d;
       jogador.vel.y = 0;
-      jogador.move(jogador.dir * DASH_VEL, 0);
+      if (p.dashV !== 0) {
+        const so = mov === 0 && !toque.esq && !toque.dir; // só vertical
+        const k = so ? 1 : 0.707;                         // diagonal: mesma velocidade total
+        jogador.move(so ? 0 : jogador.dir * DASH_VEL * k, p.dashV * DASH_VEL * k);
+      } else jogador.move(jogador.dir * DASH_VEL, 0);
       if (p.dashT <= 0) jogador.gravityScale = 1;
       if (Math.floor(time() * 40) % 2 === 0) faiscas(jogador.pos.x - jogador.dir * 10, jogador.pos.y, [150, 200, 255], 1);
     } else if (jogador.gravityScale !== 1) {
@@ -332,7 +371,7 @@ export function criarJogador(ctx) {
       else if (!querBaixo || !noChao) { p.agachado = false; hitbox(CAIXA_H); }
       else jogador.move(mov * 90, 0);
     } else if (p.dashT <= 0) {
-      jogador.move(mov * VEL * fator, 0);
+      jogador.move(mov * VEL * jeito.velK * fator, 0);
     }
     if (mov !== 0 && !p.agachado && p.dashT <= 0) jogador.dir = mov;
 
@@ -358,7 +397,7 @@ export function criarJogador(ctx) {
       if (!toque.morder && !soltouMorder) p.segurando = 0; // pausou/perdeu o foco segurando
       if (toque.morder) p.segurando += d;
       if (soltouMorder) {
-        if (p.segurando >= SUPER_SEGURAR && jogo.habilidades.superMordida && jogo.fome >= FOME_SUPER && !p.agachado && p.mordidaEspera <= 0.3) superMordida();
+        if (p.segurando >= SUPER_SEGURAR * jeito.superK && jogo.habilidades.superMordida && jogo.fome >= FOME_SUPER && !p.agachado && p.mordidaEspera <= 0.3) superMordida();
         p.segurando = 0;
       }
     }
@@ -391,7 +430,8 @@ export function criarJogador(ctx) {
     if (jogo.doenca === "ferrugem") tinta = [210, 150, 100];
     else if (jogo.doenca === "pane") tinta = Math.floor(time() * 8) % 2 ? [255, 255, 120] : [255, 255, 255];
     else if (jogo.doenca === "virus") tinta = [140, 230, 140];
-    else if (p.segurando > SUPER_SEGURAR && jogo.habilidades.superMordida && jogo.fome >= FOME_SUPER) tinta = Math.floor(time() * 12) % 2 ? [255, 230, 100] : [255, 255, 255];
+    else if (p.segurando > SUPER_SEGURAR * jeito.superK && jogo.habilidades.superMordida && jogo.fome >= FOME_SUPER) tinta = Math.floor(time() * 12) % 2 ? [255, 230, 100] : [255, 255, 255];
+    else if (jogo.buffEscudo > 0) tinta = Math.floor(time() * 10) % 2 ? [150, 200, 255] : [255, 255, 255];
     else if (jogo.buffCarne > 0) tinta = [255, 200, 200];
     visualCao.color = rgb(...tinta);
     visualCao.opacity = p.invencivel > 0 && Math.floor(time() * 20) % 2 ? 0.3 : 1; // pisca quando levou dano

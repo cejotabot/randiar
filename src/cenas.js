@@ -77,6 +77,7 @@ scene("fim", () => {
   add([text("Toque para jogar de novo", { size: 16 }), pos(LARGURA / 2, 290), anchor("center"), color(180, 180, 180)]);
   const recomecar = (e) => {
     if (e && e.repeat) return; // tecla segurada não conta
+    if (e && e.target && e.target.closest && e.target.closest("#menu, #loja, .topo")) return; // botões de menu não reiniciam
     document.removeEventListener("pointerdown", recomecar); // (para um toque depois não reiniciar o jogo de novo)
     document.removeEventListener("keydown", recomecar);
     reiniciarJogo();

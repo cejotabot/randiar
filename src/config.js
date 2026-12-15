@@ -21,7 +21,20 @@ export const VIDA_INICIAL = 5;
 export const FOME_POR_GOLPE = 20, FOME_SUPER = 40; // a super mordida gasta 40 da barra
 export const SUPER_SEGURAR = 0.5; // quanto tempo (s) segurar MORDE para carregar a super mordida
 export const DOENCA_DURACAO = 20;     // segundos que uma doença dura
-export const PRECOS = { racao: 8, vacina: 12, carne: 25 };
+export const PRECOS = { racao: 8, vacina: 12, carne: 25, superRacao: 20, energia: 10, escudo: 15, ima: 12 };
+export const ESCUDO_DUR = 10;   // segundos sem levar dano (item "escudo")
+export const IMA_DUR = 25;      // segundos em que as moedas vêm de longe (item "ímã")
+
+// ---------- DIFICULDADE ----------
+// danoMax = o máximo de vidas que um golpe tira (0 = não machuca), danoExtra = vidas a mais por golpe,
+// invencivel = segundos sem levar dano depois de um golpe.
+export const DIFICULDADES = {
+  treino: { nome: "Treino (sem dano)", danoMax: 0, danoExtra: 0, invencivel: 1 },
+  facil: { nome: "Fácil", danoMax: 1, danoExtra: 0, invencivel: 1.6 },
+  normal: { nome: "Normal", danoMax: 99, danoExtra: 0, invencivel: 1 },
+  dificil: { nome: "Cão de aço (difícil)", danoMax: 99, danoExtra: 1, invencivel: 0.8 },
+};
+export const ORDEM_DIFICULDADE = ["facil", "normal", "dificil", "treino"];
 
 // ---------- PERSONAGENS ----------
 // Os 3 cachorros que as crianças escolhem na tela inicial. As imagens têm 128 de altura.
@@ -37,6 +50,16 @@ export const ANIMACOES_CAO = {
   agachar: { from: 10, to: 10 },
   mordida: { from: 11, to: 13, speed: 16 },
   dano: { from: 14, to: 14 },
+};
+// O jeito de cada cachorro (multiplicadores; 1 = igual aos outros).
+//   dano = dano extra da mordida, espera = tempo entre mordidas, alcance = tamanho da mordida,
+//   puloK = força do pulo, velK = velocidade de andar, superK = tempo para carregar a super mordida,
+//   fomeK = quanta fome cada mordida enche.
+// Obs.: velocidade e pulo nunca ficam abaixo de 1, para todas as salas continuarem possíveis com qualquer um.
+export const JEITOS = {
+  rottweiler: { frase: "Forte: mordida +1, mas morde mais devagar", dano: 1, espera: 1.3, alcance: 1.1, puloK: 1, velK: 1, superK: 1, fomeK: 1 },
+  beagle: { frase: "Rápido: corre e pula mais, mordida curta", dano: 0, espera: 0.85, alcance: 0.8, puloK: 1.06, velK: 1.12, superK: 1, fomeK: 1 },
+  pastor: { frase: "Equilibrado: super mordida carrega rápido", dano: 0, espera: 1, alcance: 1, puloK: 1, velK: 1, superK: 0.6, fomeK: 1.3 },
 };
 export const ARTE_OLHA_ESQUERDA = false; // os desenhos atuais olham para a direita
 

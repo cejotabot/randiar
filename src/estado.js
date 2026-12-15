@@ -1,5 +1,5 @@
 // ESTADO: tudo que o jogo "lembra" (vida, moedas, poderes...) e o salvar/carregar.
-import { PERSONAGENS, VIDA_INICIAL } from "./config.js";
+import { PERSONAGENS, VIDA_INICIAL, DIFICULDADES } from "./config.js";
 import { SALAS } from "./mundo.js";
 
 export const CHAVE_SAVE = "moleques-save-2";
@@ -14,7 +14,7 @@ export function novoJogo(personagem = "rottweiler") {
     forca: 1,               // dano da mordida (a carne rara aumenta)
     ossos: 0,               // ossos dourados: cada um dá +1 de vida máxima
     habilidades: { mordidaAr: false, puloDuplo: false, mordidaCima: false, mordidaBaixo: false, dash: false, escorregada: false, superMordida: false },
-    itens: { racao: 0, vacina: 0, carne: 0 },
+    itens: { racao: 0, vacina: 0, carne: 0, superRacao: 0, energia: 0, escudo: 0, ima: 0 },
     coletados: [],          // itens únicos já pegos (poderes, ossos...)
     quebradas: [],          // paredes rachadas já quebradas
     visitadas: [],          // salas já visitadas (para o mapa)
@@ -23,7 +23,9 @@ export function novoJogo(personagem = "rottweiler") {
     doenca: null,           // "ferrugem", "pane" ou "virus"
     doencaT: 0,
     buffCarne: 0,           // segundos de força extra
-    facil: false,           // modo fácil: golpes tiram no máximo 1 vida e o cachorro fica invencível por mais tempo
+    buffEscudo: 0,          // segundos de escudo (sem dano)
+    buffIma: 0,             // segundos de ímã de moedas
+    dificuldade: "normal",  // "facil", "normal", "dificil" ou "treino" (veja DIFICULDADES em config.js)
   };
 }
 
@@ -66,10 +68,17 @@ export function carregar() {
     jogo.habilidades = { ...base.habilidades };
     for (const k in base.habilidades) jogo.habilidades[k] = !!(s.habilidades && s.habilidades[k] && pegos[k]);
     jogo.itens = { ...base.itens, ...s.itens };
+    if (s.facil && !s.dificuldade) jogo.dificuldade = "facil";   // saves antigos tinham só "modo fácil"
+    if (!DIFICULDADES[jogo.dificuldade]) jogo.dificuldade = "normal";
+    jogo.buffEscudo = 0; jogo.buffIma = 0;
     if (!PERSONAGENS.includes(jogo.personagem)) jogo.personagem = "rottweiler";
     if (!SALAS[jogo.sala]) jogo.sala = "vila";
     if (jogo.casinha && !SALAS[jogo.casinha.sala]) jogo.casinha = null;
+    for (const k of ["coletados", "quebradas", "visitadas", "derrotados"]) if (!Array.isArray(jogo[k])) jogo[k] = [];
+    if (!Number.isFinite(jogo.ossos)) jogo.ossos = 0;
+    if (!Number.isFinite(jogo.moedas)) jogo.moedas = 0;
     jogo.vidaMax = VIDA_INICIAL + jogo.ossos;
+    if (!Number.isFinite(jogo.vida) || jogo.vida < 1) jogo.vida = jogo.vidaMax;
     jogo.vida = Math.min(jogo.vida, jogo.vidaMax);
   } catch (e) { /* sem save, tudo bem */ }
 }
