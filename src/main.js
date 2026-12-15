@@ -10,7 +10,7 @@
 import "./motor.js";   // (precisa ser o primeiro: liga o Kaplay)
 import "./assets.js";
 import "./cenas.js";
-import { jogo, salvar, carregar } from "./estado.js";
+import { jogo, salvar, carregar, desligarSave } from "./estado.js";
 import { SALAS } from "./mundo.js";
 import { iniciarSom } from "./sons.js";
 import { $ } from "./entrada.js";
@@ -55,6 +55,7 @@ onLoad(() => {
 function comecar() {
   // para testar tudo rápido: abra o jogo com ?teste no endereço (todos os poderes e moedas)
   if (location.search.includes("teste")) {
+    desligarSave(); // (no modo teste nada é salvo)
     for (const k in jogo.habilidades) jogo.habilidades[k] = true;
     jogo.moedas = Math.max(jogo.moedas, 200);
     jogo.itens = { racao: 3, vacina: 2, carne: 2 };
