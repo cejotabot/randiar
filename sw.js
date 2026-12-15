@@ -1,6 +1,6 @@
 // Service worker: deixa o jogo funcionar sem internet.
 // IMPORTANTE: troque o número da versão a cada publicação, senão o celular fica com a versão antiga.
-const CACHE = "moleques-v36";
+const CACHE = "moleques-v37";
 const ARQUIVOS = [
   "./", "index.html", "src/main.js", "src/motor.js", "src/assets.js", "src/config.js", "src/estado.js", "src/entrada.js", "src/interface.js", "src/telacheia.js", "src/opcoes.js", "src/arte.js",
   "src/efeitos.js", "src/objetos.js", "src/inimigos.js", "src/jogador.js", "src/mapa.js", "src/hud.js", "src/cenas.js", "src/sons.js", "src/mundo.js", "manifest.json", "lib/kaplay.mjs",
@@ -14,7 +14,7 @@ const ARQUIVOS = [
   "assets/efeitos/explosao_robo.png", "assets/efeitos/faisca_acerto.png", "assets/efeitos/brilho_cura.png",
   "assets/fundos/floresta.jpg", "assets/fundos/montanha.jpg", "assets/fundos/caverna.jpg",
   // ARTE-INICIO
-  "assets/arte/amuleto_botinhas.png", "assets/arte/amuleto_medalha.png", "assets/arte/beagle_anim2.png", "assets/arte/bruto_anim.png", "assets/arte/casinha.png", "assets/arte/drone_anim.png", "assets/arte/escudo_anim.png", "assets/arte/fundo_base.jpg", "assets/arte/fundo_cidade.jpg", "assets/arte/fundo_cripta.jpg", "assets/arte/fundo_deserto.jpg", "assets/arte/fundo_fabrica.jpg", "assets/arte/fundo_ferrovelho.jpg", "assets/arte/fundo_torre.jpg", "assets/arte/fundo_vulcao.jpg", "assets/arte/fx_combo.png", "assets/arte/fx_cura.png", "assets/arte/fx_dash.png", "assets/arte/fx_escudo.png", "assets/arte/fx_explosao.png", "assets/arte/fx_faisca_acerto.png", "assets/arte/fx_mordida.png", "assets/arte/fx_nuvem_pulo.png", "assets/arte/fx_poeira.png", "assets/arte/fx_super_mordida.png", "assets/arte/fx_tonto.png", "assets/arte/item_agua_energia.png", "assets/arte/item_escudo.png", "assets/arte/item_ima.png", "assets/arte/item_super_racao.png", "assets/arte/loja.png", "assets/arte/rottweiler_anim2.png", "assets/arte/sacola_moedas.png", "assets/arte/sentinela_anim.png", "assets/arte/soldado_anim.png", "assets/arte/torreta_anim.png",
+  "assets/arte/amuleto_botinhas.png", "assets/arte/amuleto_medalha.png", "assets/arte/beagle_anim2.png", "assets/arte/bruto_anim.png", "assets/arte/casinha.png", "assets/arte/drone_anim.png", "assets/arte/escudo_anim.png", "assets/arte/fundo_base.jpg", "assets/arte/fundo_cidade.jpg", "assets/arte/fundo_cripta.jpg", "assets/arte/fundo_deserto.jpg", "assets/arte/fundo_fabrica.jpg", "assets/arte/fundo_ferrovelho.jpg", "assets/arte/fundo_torre.jpg", "assets/arte/fundo_vulcao.jpg", "assets/arte/fx_combo.png", "assets/arte/fx_cura.png", "assets/arte/fx_dash.png", "assets/arte/fx_escudo.png", "assets/arte/fx_explosao.png", "assets/arte/fx_faisca_acerto.png", "assets/arte/fx_mordida.png", "assets/arte/fx_nuvem_pulo.png", "assets/arte/fx_poeira.png", "assets/arte/fx_super_mordida.png", "assets/arte/fx_tonto.png", "assets/arte/item_agua_energia.png", "assets/arte/item_escudo.png", "assets/arte/item_ima.png", "assets/arte/item_super_racao.png", "assets/arte/loja.png", "assets/arte/pastor_anim2.png", "assets/arte/rottweiler_anim2.png", "assets/arte/sacola_moedas.png", "assets/arte/sentinela_anim.png", "assets/arte/soldado_anim.png", "assets/arte/torreta_anim.png",
   // ARTE-FIM
 ];
 

@@ -168,6 +168,12 @@ export const ARTE = {
   "n": 1,
   "w": 96
  },
+ "pastor_anim2": {
+  "alt": 128,
+  "h": 150,
+  "n": 23,
+  "w": 150
+ },
  "rottweiler_anim2": {
   "alt": 128,
   "h": 150,
