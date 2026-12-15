@@ -13,7 +13,7 @@ import "./cenas.js";
 import { jogo, salvar, carregar } from "./estado.js";
 import { iniciarSom } from "./sons.js";
 import { $ } from "./entrada.js";
-import { ligarInterface, abrirMenu } from "./interface.js";
+import { ligarInterface, abrirMenu, ui } from "./interface.js";
 import { ligarBotoesTelaCheia, entrarTelaCheia } from "./telacheia.js";
 
 // ao sair do jogo (trocar de aba/app): salva e pausa
@@ -84,7 +84,11 @@ if ("serviceWorker" in navigator) {
   // Se já tinha uma versão instalada e chegou uma nova, recarrega sozinho para usar a nova.
   const jaTinhaVersao = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (jaTinhaVersao) location.reload();
+    if (!jaTinhaVersao) return;
+    salvar();
+    // se estiver no meio do jogo, espera abrir o menu/pausa ou sair da sala; recarrega já só se não estiver jogando
+    if (!ui.emJogo || ui.menuAberto) location.reload();
+    else setTimeout(() => location.reload(), 15000);
   });
   navigator.serviceWorker.register("sw.js").then((r) => r.update()).catch(() => {});
 }

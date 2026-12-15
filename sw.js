@@ -25,5 +25,9 @@ self.addEventListener("activate", (e) => {
 
 // Primeiro olha no cache, se não tiver busca na rede
 self.addEventListener("fetch", (e) => {
-  e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true })
+      .then((r) => r || fetch(e.request))
+      .catch(() => caches.match("index.html")) // sem internet e fora do cache: mostra o jogo
+  );
 });

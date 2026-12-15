@@ -15,7 +15,7 @@
 
     /* ---------- Botões de toque (ficam por cima do jogo) ---------- */
     /* Esquerda: direcional em cruz. Direita: 4 botões (✕ ○ □ △), cada um faz UMA coisa. */
-    :root { --m: 12px; --g: clamp(104px, 36vh, 156px); --b: calc(var(--g) * .37); }
+    :root { --m: 12px; --g: clamp(124px, 38vh, 200px); --b: calc(var(--g) * .34); }
     #dpad, #acoes { position: fixed; z-index: 4; width: var(--g); height: var(--g); display: none;
       bottom: calc(var(--m) + env(safe-area-inset-bottom)); touch-action: none; }
     #dpad { left: calc(var(--m) + env(safe-area-inset-left)); border-radius: 50%; background: rgba(255,255,255,.07); }
@@ -26,7 +26,7 @@
       border: 2px solid rgba(255,255,255,.55); background: rgba(255,255,255,.2); box-sizing: border-box; }
     .seta { pointer-events: none; border-radius: 12px; font-size: 22px; }
     .btn { border-radius: 50%; }
-    .btn small { font: bold clamp(7px, 2.2vh, 9px) sans-serif; margin-top: 1px; letter-spacing: .5px; }
+    .btn small { font: bold clamp(10px, 2.8vh, 12px) sans-serif; margin-top: 1px; letter-spacing: .5px; }
     .seta.ativo, .btn.ativo, .btn:active { background: rgba(255,255,255,.5); transform: scale(.94); }
     /* a cruz: cada seta num lado */
     #cima  { left: calc(50% - var(--b) / 2); top: 0; }
@@ -40,7 +40,7 @@
     #dash   { right: 0; top: calc(50% - var(--b) / 2);   border-color: #ff6a5a; color: #ff9a8c; }
     /* o botão do poder ainda não conquistado fica apagado (e não faz nada) */
     body:not(.tem-dash) #dash { opacity: .25; filter: grayscale(1); }
-    #dica { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5;
+    #dica { width: max-content; max-width: 80vw; position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5;
       background: rgba(16,24,32,.85); color: #ffd23c; border: 2px solid #ffd23c; border-radius: 10px; padding: 6px 14px;
       font: bold 14px sans-serif; display: none; pointer-events: none; }
     /* botão de pausa e tela cheia (em cima, à direita) */
@@ -64,12 +64,14 @@
     .carta.ultimo { border-color: #f0c040; }
     .botaoTelaCheia, .botao { background: #f08c28; color: #101820; border: 0; border-radius: 12px; padding: 8px 20px;
       font: bold 16px sans-serif; cursor: pointer; }
+    .botao { min-height: 44px; min-width: 44px; }
+    .botao.perigo { margin-top: 14px; }
     .botao.cinza { background: #3a5068; color: #fff; }
     .botao.perigo { background: #b23a3a; color: #fff; }
     #miniTela.botaoTelaCheia { padding: 0; }
 
     /* ---------- Avisos, menu de pausa e loja ---------- */
-    #aviso { position: fixed; top: calc(52px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 7;
+    #aviso { width: max-content; position: fixed; top: calc(52px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 7;
       background: rgba(16,24,32,.88); color: #ffd23c; border: 2px solid #ffd23c; border-radius: 12px; padding: 8px 16px;
       font: bold 16px sans-serif; text-align: center; display: none; max-width: 80vw; pointer-events: none; }
     #aviso small { display: block; color: #fff; font-weight: normal; font-size: 13px; margin-top: 2px; }
@@ -84,7 +86,8 @@
     .abas .botao.sel { background: #ffd23c; }
     .aba { display: none; }
     .aba.sel { display: block; }
-    #mapaCanvas { width: 100%; background: #0e151c; border-radius: 8px; }
+    .painel { touch-action: pan-y; }
+    #mapaCanvas { width: 100%; max-height: 50vh; object-fit: contain; background: #0e151c; border-radius: 8px; }
     .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; font-size: 14px; }
     .grade div { background: #243444; border-radius: 8px; padding: 6px 8px; }
     .grade .off { opacity: .4; }

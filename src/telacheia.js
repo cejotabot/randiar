@@ -11,7 +11,7 @@ export async function entrarTelaCheia(botao) {
     // se não deu, mostra o motivo no botão (ajuda a descobrir o problema)
     if (botao) {
       const antes = botao.textContent;
-      botao.textContent = "Nao deu: " + (erro?.name || erro);
+      botao.textContent = "Não deu: " + (erro?.name || erro);
       setTimeout(() => (botao.textContent = antes), 4000);
     }
     return;
@@ -30,7 +30,8 @@ export function ligarBotoesTelaCheia() {
   document.addEventListener("webkitfullscreenchange", marcarTelaCheia);
   for (const botao of document.querySelectorAll(".botaoTelaCheia")) {
     botao.addEventListener("click", () => alternarTelaCheia(botao));
-    // iPhone não tem tela cheia no navegador: o jeito é instalar o app
-    if (!pedirTelaCheia) botao.textContent = "Para tela cheia: instale o app (menu do navegador)";
+    // iPhone não tem tela cheia no navegador (o jeito é instalar o app), e no app instalado já é tela cheia: some o botão
+    const instalado = window.matchMedia?.("(display-mode: fullscreen), (display-mode: standalone)").matches;
+    if (!pedirTelaCheia || instalado) botao.style.setProperty("display", "none", "important");
   }
 }

@@ -60,8 +60,10 @@ if (dpad) {
     const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
     ligar("esq", dx < -ZONA);
     ligar("dir", dx > ZONA);
-    ligar("cima", dy < -ZONA);
-    ligar("baixo", dy > ZONA);
+    // cima/baixo pedem o dedo mais longe do centro (evita escorregar/entrar na casinha sem querer ao andar)
+    const maisVertical = Math.abs(dy) > Math.abs(dx) * 0.7;
+    ligar("cima", dy < -0.45 && maisVertical);
+    ligar("baixo", dy > 0.45 && maisVertical);
   };
   const parar = (e) => {
     e.preventDefault();
@@ -94,6 +96,7 @@ document.addEventListener("keydown", (e) => {
   if (tecla === "m" || tecla === "p" || tecla === "Escape") { aoApertarMenu(); return; }
   const nome = TECLAS[tecla];
   if (!nome) return;
+  if (document.activeElement?.tagName === "BUTTON") return; // deixa o teclado funcionar nos botões do menu
   e.preventDefault();
   ligar(nome, true);
 });
