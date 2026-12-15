@@ -3,6 +3,8 @@
 // Quer deixar o jogo mais fácil ou mais difícil? Mexa neste arquivo.
 // ============================================================
 
+import { ARTE } from "./arte.js"; // lista dos desenhos novos que já existem (gerada por tools/processar_arte.py)
+
 export const ALTURA = 360; // altura da "tela" do jogo
 // A largura se adapta ao formato da tela do aparelho, para o jogo ocupar tudo sem faixas pretas.
 // Usa o tamanho da TELA (não da janela), assim já fica certo quando entrar em tela cheia.
@@ -68,6 +70,60 @@ export const ANIMACOES_CAO = {
   mordida: { from: 11, to: 13, speed: 16 },
   dano: { from: 14, to: 14 },
 };
+// ---------- ANIMAÇÕES DAS FOLHAS NOVAS (veja ARTE_PARA_CRIAR.md: a ORDEM dos quadros é esta) ----------
+// Robôs: 16 quadros. 0-1 parado, 2-7 andar, 8-10 atacar, 11 dano, 12-15 morrer.
+export const ANIM_ROBO = {
+  parado: { from: 0, to: 1, loop: true, speed: 3 },
+  andar: { from: 2, to: 7, loop: true, speed: 10 },
+  atacar: { from: 8, to: 10, speed: 9 },
+  dano: { from: 11, to: 11 },
+  morrer: { from: 12, to: 15, speed: 9 },
+};
+// quadros extras de alguns robôs (depois dos 16)
+export const ANIM_ROBO_EXTRA = {
+  rolo_anim: { bola: { from: 16, to: 16 } },
+  escudo_anim: { bloqueio: { from: 16, to: 16 }, costas: { from: 17, to: 17 } },
+  escavador_anim: { surgir: { from: 16, to: 19, speed: 8 } },
+};
+// Chefões: 25 quadros. 0-1 parado, 2-7 mover, 8-11 ataque 1, 12-15 ataque 2, 16 dano, 17-18 furioso, 19-24 derrota.
+export const ANIM_CHEFE = {
+  parado: { from: 0, to: 1, loop: true, speed: 3 },
+  andar: { from: 2, to: 7, loop: true, speed: 8 },
+  atacar: { from: 8, to: 11, speed: 9 },
+  atacar2: { from: 12, to: 15, speed: 9 },
+  dano: { from: 16, to: 16 },
+  furioso: { from: 17, to: 18, loop: true, speed: 8 },
+  morrer: { from: 19, to: 24, speed: 8 },
+};
+// Cachorros, folha 2 (assets/arte/<nome>_anim2.png): 23 quadros.
+export const ANIM_CAO2 = {
+  dash: { from: 0, to: 1, loop: true, speed: 12 },
+  escorregada: { from: 2, to: 3, loop: true, speed: 10 },
+  carregando: { from: 4, to: 5, loop: true, speed: 12 },
+  super: { from: 6, to: 8, speed: 14 },
+  cima: { from: 9, to: 11, speed: 14 },
+  baixo: { from: 12, to: 14, speed: 14 },
+  comemorar: { from: 15, to: 18, loop: true, speed: 10 },
+  puloDuplo: { from: 19, to: 20, speed: 12 },
+  desmaiado: { from: 21, to: 22, speed: 4 },
+};
+export const ANIM_GATO = { parado: { from: 0, to: 1, loop: true, speed: 2 }, falando: { from: 2, to: 4, loop: true, speed: 8 } };
+// Devolve as animações de uma folha pelo nome do arquivo (sem extensão). Folhas "comuns": todos os quadros em ciclo.
+export function animacoesDe(nome, quadros) {
+  if (nome.endsWith("_anim2")) return ANIM_CAO2;
+  if (nome.startsWith("chefe_")) return ANIM_CHEFE;
+  if (nome === "gato_anim") return ANIM_GATO;
+  if (["sentinela", "soldado", "bruto", "drone", "torreta", "rolo", "escudo", "escavador", "sujao"].some((r) => nome === r + "_anim")) {
+    return { ...ANIM_ROBO, ...(ANIM_ROBO_EXTRA[nome] || {}) };
+  }
+  return { todos: { from: 0, to: Math.max(0, quadros - 1), loop: true, speed: 8 } };
+}
+// tamanho do desenho novo na tela (px do jogo) para ícones soltos de itens
+export const ARTE_ITEM = {
+  superRacao: "item_super_racao", energia: "item_agua_energia", escudo: "item_escudo", ima: "item_ima",
+  coleira: "amuleto_coleira", bandana: "amuleto_bandana", botinhas: "amuleto_botinhas", medalha: "amuleto_medalha",
+};
+
 // O jeito de cada cachorro (multiplicadores; 1 = igual aos outros).
 //   dano = dano extra da mordida, espera = tempo entre mordidas, alcance = tamanho da mordida,
 //   puloK = força do pulo, velK = velocidade de andar, superK = tempo para carregar a super mordida,
@@ -103,7 +159,16 @@ export const ROBOS = {
   soldado: { alt: 44, caixa: [22, 40], vel: 45, vida: 2, dano: 1, moedas: 4, coracao: 0.12 },    // atira de longe
   bruto: { alt: 60, caixa: [46, 56], vel: 25, vida: 5, dano: 1, moedas: 12, coracao: 0.3 },      // lento, resistente, dá soco
   // O chefão usa o desenho do bruto, bem maior e roxo. É só trocar `imagem` quando as crianças desenharem o dele!
-  chefe: { alt: 120, caixa: [70, 104], vel: 40, vida: 15, dano: 1, moedas: 60, coracao: 0, imagem: "bruto", cor: [200, 140, 255] },
+  chefe: { alt: 120, caixa: [70, 104], vel: 40, vida: 15, dano: 1, moedas: 60, coracao: 0, imagem: "bruto", cor: [200, 140, 255], folha: "chefe_bruto_anim" },
+
+  // ----- robôs novos (usam o desenho de outro robô, pintado, até chegarem os desenhos deles) -----
+  // letra no mapa: D drone, T torreta, R rolo, P escudo, G escavador, U sujão
+  drone: { alt: 40, caixa: [36, 28], vel: 60, vida: 2, dano: 1, moedas: 5, coracao: 0.1, imagem: "sentinela", cor: [120, 180, 255] },      // voa e solta bombinhas
+  torreta: { alt: 40, caixa: [34, 32], vel: 0, vida: 3, dano: 1, moedas: 6, coracao: 0.1, imagem: "soldado", cor: [170, 170, 190] },      // parada, atira em leque
+  rolo: { alt: 34, caixa: [34, 30], vel: 40, vida: 2, dano: 1, moedas: 5, coracao: 0.1, imagem: "sentinela", cor: [255, 170, 60] },       // vira bola e rola
+  escudo: { alt: 48, caixa: [26, 44], vel: 40, vida: 3, dano: 1, moedas: 8, coracao: 0.15, imagem: "soldado", cor: [120, 200, 120] },     // escudo na frente: ataque por trás ou super mordida
+  escavador: { alt: 40, caixa: [34, 30], vel: 50, vida: 3, dano: 1, moedas: 7, coracao: 0.1, imagem: "bruto", cor: [190, 140, 90] },       // sai do chão de surpresa
+  sujao: { alt: 46, caixa: [28, 42], vel: 35, vida: 3, dano: 1, moedas: 7, coracao: 0.1, imagem: "soldado", cor: [150, 220, 80] },        // deixa poças de gosma (ferrugem)
 };
 
 // ---------- REGIÕES (cores e fundos) ----------
@@ -112,6 +177,18 @@ export const ESTILOS = {
   montanha: { fundo: "fundo-montanha", pedra: [112, 102, 108], grama: [96, 160, 64], escuro: 0.1 },
   caverna: { fundo: "fundo-caverna", pedra: [72, 56, 92], grama: [150, 110, 200], escuro: 0.3 },
 };
+
+// Regiões novas: só existem quando o fundo delas já foi entregue (assets/novos/fundo_<região>.jpg)
+const REGIOES_NOVAS = {
+  cidade: { pedra: [96, 92, 100], grama: [150, 140, 110], escuro: 0.15 },
+  fabrica: { pedra: [80, 84, 92], grama: [200, 90, 70], escuro: 0.2 },
+  ferrovelho: { pedra: [88, 78, 60], grama: [120, 190, 70], escuro: 0.2 },
+  torre: { pedra: [70, 56, 92], grama: [190, 120, 220], escuro: 0.3 },
+  ceu: { pedra: [150, 160, 190], grama: [255, 255, 255], escuro: 0 },
+};
+for (const [nome, estilo] of Object.entries(REGIOES_NOVAS)) {
+  if (ARTE["fundo_" + nome]) ESTILOS[nome] = { fundo: "fundo-" + nome, arteFundo: true, ...estilo };
+}
 
 // Doenças causadas por alguns robôs
 export const DOENCAS = {

@@ -18,6 +18,7 @@ import { ligarInterface, abrirMenu, ui } from "./interface.js";
 import { ligarBotoesTelaCheia, entrarTelaCheia } from "./telacheia.js";
 import { carregarOpcoes } from "./opcoes.js";
 import { JEITOS } from "./config.js";
+import { ARTE } from "./arte.js";
 
 // ao sair do jogo (trocar de aba/app): salva e pausa
 // para depurar no navegador (F12): window.moleques.jogo, window.moleques.ui
@@ -30,6 +31,11 @@ document.addEventListener("visibilitychange", () => {
 });
 carregar();
 carregarOpcoes();
+// logo novo (se já foi entregue): troca o título de texto da abertura
+if (ARTE.logo_randiar) {
+  const t = document.querySelector?.("#abertura h1");
+  if (t) t.innerHTML = `<img src="assets/arte/logo_randiar.png" alt="RANDIAR" style="max-width:70vw;max-height:32vh">`;
+}
 ligarInterface();
 ligarBotoesTelaCheia();
 

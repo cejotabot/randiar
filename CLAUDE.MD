@@ -10,3 +10,4 @@ Eles descrevem, você implementa.
 - Testes: `npm run teste` (fumaça, sem navegador), `npm run mundo` (mapa), `npm run alcance` (dá para chegar em tudo?)
 - Planos e ideias: PLANO.md
 - Responder em português, linguagem simples
+- Arte nova: desenhos brutos em assets/novos/, `npm run arte` (tools/processar_arte.py) gera assets/arte/ e src/arte.js; o jogo só usa o que está em src/arte.js. Lista do que desenhar: ARTE_PARA_CRIAR.md

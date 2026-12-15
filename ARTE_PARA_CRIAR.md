@@ -235,16 +235,39 @@ Dica: calmo no centro e **sem detalhes brilhantes demais** (o jogo escurece um p
 
 ---
 
-## 11. COMO EU INTEGRO (para você saber o que me avisar)
+## 11. COMO INTEGRA (o jogo já está preparado!)
 
-Quando você colocar os arquivos em `assets/novos/`, me diga **o nome** deles. Eu faço:
+**Já está tudo pronto no jogo para receber estes desenhos.** Quando um arquivo chega, o jogo passa a usá-lo sozinho; enquanto não chega, continua com o desenho antigo (nada quebra).
 
-1. **Reduzo** os arquivos grandes (512×512 → ~128 px de altura, como os atuais) e tiro o fundo branco.
-2. **Recorto** a folha em quadros iguais e **registro as animações** em `src/config.js` (tabela `ANIMACOES_…`), usando **a ordem dos quadros** das tabelas acima — por isso a ordem importa mais do que qualquer outra coisa.
-3. **Ligo** no jogo (`src/assets.js`, `inimigos.js`, `jogador.js`…), troco o desenho antigo, ajusto tamanho/pés.
-4. Rodo os testes (`npm run teste`, `mundo`, `alcance`), faço **commit e push** e subo a versão do cache (`sw.js`).
+**Passo a passo:**
+1. Coloque os arquivos **com o nome exato** da tabela na pasta `assets/novos/`.
+2. Rode, na pasta do projeto: **`npm run arte`** (ou `python3 tools/processar_arte.py`). Ele:
+   - tira o fundo branco (quadro por quadro, sem apagar o branco de dentro dos olhos),
+   - recorta a folha nos quadros e reduz para o tamanho do jogo,
+   - grava em `assets/arte/` e escreve a lista `src/arte.js`,
+   - atualiza o modo offline (`sw.js`) e sobe a versão do cache,
+   - se existir `icone_app.png`, gera os ícones do app.
+   `python3 tools/processar_arte.py --so sentinela_anim` processa só um arquivo; `--teste` só confere.
+3. Rode `npm run teste`, abra o jogo e confira. Se estiver bom: commit e push.
+   (Ou apenas me diga *"coloquei X em assets/novos"* que eu faço os passos 2 e 3.)
 
-**Se algo vier fora do combinado** (quadros de tamanhos diferentes, personagem virado para a esquerda, fundo cenário, quantidade de quadros diferente), eu aviso e ajusto na medida do possível, mas **dá menos trabalho e fica melhor** se vier certo da IA. Em caso de dúvida, **mande 1 folha de teste primeiro** (ex.: o `sentinela_anim.png`) para eu conferir antes de fazer as outras.
+**O que o jogo já usa sozinho quando o arquivo existir** (nome do arquivo → onde aparece):
+
+| Arquivo | Onde aparece |
+|---|---|
+| `sentinela_anim`, `soldado_anim`, `bruto_anim` | os 3 robôs atuais, animados (parado, andar, atacar, dano, morrer) |
+| `drone_anim`, `torreta_anim`, `rolo_anim`, `escudo_anim`, `escavador_anim`, `sujao_anim` | os **6 robôs novos**, que **já existem no jogo** com desenho provisório (outro robô pintado): Ponte do Céu (drone), Túneis (escavador, sujão), Mina (escudo, rolo), Picos (torreta) |
+| `chefe_bruto_anim` | o chefão da arena (no lugar do bruto roxo) |
+| `rottweiler_anim2`, `beagle_anim2`, `pastor_anim2` | dash, escorregada, super mordida (carregando e golpe), mordida para cima/baixo, comemorar ao pegar item, pulo duplo, desmaiado |
+| `item_super_racao`, `item_agua_energia`, `item_escudo`, `item_ima`, `amuleto_coleira`, `amuleto_bandana`, `amuleto_botinhas`, `amuleto_medalha` | menu Itens e loja (no lugar dos emojis) |
+| `casinha`, `casinha_acesa`, `loja`, `gato_anim`, `sacola_moedas`, `fragmento_coracao` | casinha (apagada/acesa), barraquinha com o gato, sacola do modo difícil, fragmento de coração |
+| `logo_randiar` | título da abertura |
+| `icone_app` | ícone do app (192, 512 e o da tela de início do iPhone) |
+| `fundo_cidade`, `fundo_fabrica`, `fundo_ferrovelho`, `fundo_torre`, `fundo_ceu` | já liberam as **regiões** com esses nomes (`regiao: "cidade"` etc. em `src/mundo.js`); só faltam as **salas** novas |
+
+**O que ainda precisa de código meu depois que o desenho chegar** (me avise): os outros chefões (Aranha-Mãe, Zepelim, Cérebro Central, Bruto-Rei — o comportamento de cada um), efeitos `fx_*`, peças do mundo (porta, alavanca, caixa, plataformas), ícones de poderes novos, quadros da história e telas de título/fim.
+
+**Se algo vier fora do combinado** (quadros de tamanhos diferentes, personagem virado para a esquerda, número de quadros diferente), o script avisa o erro (`ERRO: ...`) e segue com os outros arquivos. Em caso de dúvida, **mande 1 folha de teste primeiro** (ex.: `sentinela_anim.png`).
 
 ### Ordem sugerida de pedidos (mais ganho primeiro)
 1. `sentinela_anim`, `soldado_anim`, `bruto_anim` (robôs andando/atacando/morrendo)

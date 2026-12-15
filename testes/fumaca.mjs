@@ -189,6 +189,24 @@ passo("zoom, opções e amuletos", () => {
   for (const k of ["morder", "morder", "morder"]) { clique("morder"); E.tick(30); clique("morder", "pointerup"); }
   jogo.dificuldade = "normal";
 });
+passo("robôs novos (drone, torreta, rolo, escudo, escavador, sujão)", () => {
+  const jogo = G.moleques.jogo; jogo.dificuldade = "treino"; // (ninguém machuca: só queremos ver o código dos robôs rodar)
+  const vistos = new Set();
+  for (const id of ["ponte", "tuneis", "mina", "picos"]) {
+    G.go("sala", { id, entrada: "1" }); E.tick(5);
+    const inim = G.get("inimigo").filter((o) => o.tipo !== "sentinela");
+    for (const e of inim) vistos.add(e.tipo);
+    const jj = G.get("jogador")[0];
+    for (const e of inim) {
+      jj.pos.x = e.pos.x - 90; jj.pos.y = e.pos.y; // chega perto: acorda escavador, rolo rola, torreta atira, drone solta bomba
+      E.tick(120);
+      if (e.exists()) { e.tomarDano(1, 1, false); e.tomarDano(1, 2.5, true); E.tick(30); }
+    }
+    E.tick(40);
+  }
+  for (const t of ["drone", "torreta", "rolo", "escudo", "escavador", "sujao"]) if (!vistos.has(t)) throw new Error("robô não apareceu nas salas: " + t);
+  jogo.dificuldade = "normal";
+});
 passo("cofre e clima", () => {
   const jogo = G.moleques.jogo; jogo.cofre = 7;
   for (const id of ["trilha", "picos", "ponte"]) { G.go("sala", { id, entrada: "@" }); E.tick(10); }

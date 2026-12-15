@@ -5,6 +5,7 @@
 //   y  bloco fraco (quebra com qualquer mordida; esconde segredos)
 //   ^  espinhos         L  lava                  @  onde o jogo começa
 //   E  soldado   S  sentinela   B  bruto   C  chefão
+//   D  drone (voa)   T  torreta   R  rolo   P  escudo   G  escavador   U  sujão
 //   I  item (poder, osso, carne...; segue a lista `itens` da sala, na ordem de leitura)
 //   H  casinha de cachorro (descansar e salvar)   V  loja
 //   1 a 9  saídas: levam para outra sala (veja `portas`). Ficam nas bordas do mapa:
@@ -242,7 +243,7 @@ export const SALAS = {
       "=                                      =",
       "=           =====       =====          =",
       "1                                      2",
-      "1   H     S   ^^    E        B         2",
+      "1   H     G   ^^    U        B         2",
       "========================   =============",
     ],
     portas: { 1: { para: "poco", entrada: "4" }, 2: { para: "mina", entrada: "1" } },
@@ -260,7 +261,7 @@ export const SALAS = {
       "=                              =",
       "=      I                    I  =",
       "1     ====                ==== =",
-      "1   V         E   ^^  S        =",
+      "1   V         P   ^^  R        =",
       "================================",
     ],
     portas: { 1: { para: "tuneis", entrada: "2" } },
@@ -275,7 +276,7 @@ export const SALAS = {
       "=                  =",
       "=                  =",
       "=                  =",
-      "=                  =",
+      "=         D        =",
       "=         I        =",
       "=        ===       =",
       "1                  2",
@@ -298,7 +299,7 @@ export const SALAS = {
       "=                  I  ====",
       "=                 ========",
       "1                     =  2",
-      "1   H   V    ^^   S   y  2",
+      "1   H   V    ^^   T   y  2",
       "==========================",
     ],
     portas: { 1: { para: "mirante", entrada: "5" }, 2: { para: "toca", entrada: "1" } },

@@ -5,6 +5,13 @@ import { jogo, salvar, usando } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso, abrirLoja } from "./interface.js";
 import { faiscas, efeito } from "./efeitos.js";
+import { ARTE } from "./arte.js";
+
+// desenha um desenho novo (de assets/arte) com a largura pedida, com o pé/base em (x, y) do objeto
+function desenharArte(nome, x, y, largura, quadro = 0) {
+  const a = ARTE[nome];
+  drawSprite({ sprite: "arte-" + nome, frame: quadro, pos: vec2(x, y), anchor: "bot", width: largura, height: (largura * a.h) / a.w });
+}
 
 // ---------- COISAS QUE CAEM DOS INIMIGOS ----------
 // Moedas (e às vezes um coraçãozinho) pulam para fora do inimigo, caem no chão e
@@ -59,6 +66,7 @@ export function criarSacola(ctx, x, y, moedas) {
   const s = add([pos(x, y), anchor("center"), area({ shape: new Rect(vec2(0, 0), 30, 30) }), z(20), "sacola", {
     moedas,
     draw() {
+      if (ARTE.sacola_moedas) { desenharArte("sacola_moedas", 0, 14, 30); return; }
       drawCircle({ pos: vec2(0, 4), radius: 12, color: rgb(170, 120, 55), outline: { width: 2, color: rgb(80, 50, 20) } });
       drawRect({ pos: vec2(-6, -12), width: 12, height: 5, color: rgb(200, 60, 50) });
       drawCircle({ pos: vec2(0, 4), radius: 5, color: rgb(255, 215, 80) });
@@ -71,8 +79,8 @@ export function criarSacola(ctx, x, y, moedas) {
 // ---------- ITENS ESPECIAIS (poderes, ossos...) ----------
 export function criarItem(ctx, info, idItem, x, y) {
   const it = add([
-    sprite(info.poder ? "poder-" + info.poder : info.osso ? "ui-osso_dourado" : info.fragmento ? "ui-coracao_vida" : info.carneRara ? "ui-carne" : "ui-coracao_vida"),
-    scale(info.poder ? 30 / 72 : 28 / 96), pos(x, y), anchor("center"), area(), z(15), "item", { info, idItem, y0: y },
+    sprite(info.poder ? "poder-" + info.poder : info.osso ? "ui-osso_dourado" : info.fragmento ? (ARTE.fragmento_coracao ? "arte-fragmento_coracao" : "ui-coracao_vida") : info.carneRara ? "ui-carne" : "ui-coracao_vida"),
+    scale(info.poder ? 30 / 72 : info.fragmento && ARTE.fragmento_coracao ? 28 / ARTE.fragmento_coracao.w : 28 / 96), pos(x, y), anchor("center"), area(), z(15), "item", { info, idItem, y0: y },
   ]);
   it.onUpdate(() => (it.pos.y = it.y0 + Math.sin(time() * 3) * 3)); // flutua
 }
@@ -116,10 +124,11 @@ export function criarCasinha(ctx, x, yBase) {
       nome: "casinha", cx: x + T / 2, cy: yBase - 20, dica: "CIMA: descansar",
       acao: () => descansar(ctx),
       draw() {
+        const acesa = jogo.casinha && jogo.casinha.sala === ctx.id;
+        if (ARTE.casinha) { desenharArte(acesa && ARTE.casinha_acesa ? "casinha_acesa" : "casinha", 22, 0, 54); return; }
         drawRect({ pos: vec2(2, -28), width: 40, height: 28, color: rgb(150, 100, 55), outline: { width: 2, color: rgb(70, 40, 20) } });
         drawTriangle({ p1: vec2(-2, -28), p2: vec2(22, -46), p3: vec2(46, -28), color: rgb(180, 60, 50) });
         drawRect({ pos: vec2(14, -18), width: 16, height: 18, color: rgb(40, 25, 20) });
-        const acesa = jogo.casinha && jogo.casinha.sala === ctx.id;
         drawCircle({ pos: vec2(38, -36), radius: 4, color: acesa ? rgb(255, 230, 100) : rgb(120, 120, 120) });
       },
     },
@@ -133,6 +142,11 @@ export function criarLoja(ctx, x, yBase) {
       nome: "loja", cx: x + T / 2, cy: yBase - 20, dica: "CIMA: abrir a loja",
       acao: () => abrirLoja(),
       draw() {
+        if (ARTE.loja) {
+          if (ARTE.gato_anim) desenharArte("gato_anim", 28, -8, 40, Math.floor(time() * 2) % 2); // o gato atrás do balcão (parado, piscando)
+          desenharArte("loja", 28, 0, 76);
+          return;
+        }
         drawRect({ pos: vec2(0, -22), width: 56, height: 22, color: rgb(130, 85, 45), outline: { width: 2, color: rgb(70, 40, 20) } });
         for (let i = 0; i < 4; i++) drawRect({ pos: vec2(-4 + i * 16, -56), width: 16, height: 12, color: i % 2 ? rgb(240, 240, 240) : rgb(210, 60, 60) });
         drawRect({ pos: vec2(-2, -44), width: 3, height: 22, color: rgb(90, 60, 30) });

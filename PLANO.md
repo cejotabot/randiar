@@ -52,6 +52,11 @@
 - **Contra-ataque:** morder o bruto ou o chefão na hora em que ele puxa o braço para socar o deixa tonto por 2,2 s ("CONTRA!").
 - **Fragmentos de coração** (4 = +1 vida máxima): um na Clareira, um na Ponte do Céu, um nos Túneis e um na Mina. Contador no menu > Itens.
 
+## Oitava leva: jogo pronto para as imagens novas (feita)
+- **`npm run arte`** (tools/processar_arte.py): processa o que estiver em `assets/novos/` (tira o fundo branco, recorta, reduz) e escreve `src/arte.js`. O jogo usa o desenho novo quando existe e o antigo quando não.
+- Código já ligado: robôs animados (andar/atacar/dano/morrer), chefão com folha própria, folha 2 dos cachorros (dash, escorregada, super mordida, mordida cima/baixo, comemorar, pulo duplo, desmaiado), ícones de itens/amuletos, casinha/loja/gato, sacola, fragmento, logo, ícone do app e fundos de regiões novas.
+- **6 robôs novos funcionando** com desenho provisório: drone (voa e solta bomba), torreta (leque), rolo (vira bola), escudo (de frente não leva dano; por trás ou super mordida), escavador (sai do chão), sujão (poça de gosma = ferrugem). Letras no mapa: D T R P G U.
+
 ## Como evoluir (receitas)
 | Quero... | Mexer em... |
 |---|---|

@@ -1,7 +1,8 @@
 // INTERFACE (em HTML, por cima do jogo): avisos, menu de pausa (mapa, itens, opções) e loja.
 import { jogo, salvar, apagarSave, reiniciarJogo } from "./estado.js";
-import { PODERES, PRECOS, DIFICULDADES, ORDEM_DIFICULDADE, ESCUDO_DUR, IMA_DUR, AMULETOS, MAX_AMULETOS, MELHORIAS, OSSO_LOJA_PRECO, VIDA_INICIAL } from "./config.js";
+import { PODERES, PRECOS, DIFICULDADES, ORDEM_DIFICULDADE, ESCUDO_DUR, IMA_DUR, ARTE_ITEM, AMULETOS, MAX_AMULETOS, MELHORIAS, OSSO_LOJA_PRECO, VIDA_INICIAL } from "./config.js";
 import { opcoes, mudarOpcao, textoOpcao } from "./opcoes.js";
+import { ARTE } from "./arte.js";
 import { SALAS } from "./mundo.js";
 import { somLigado, tocar } from "./sons.js";
 import { $, limparEntrada, soltarTudo, quandoMenu } from "./entrada.js";
@@ -14,6 +15,13 @@ export const ui = {
   pertoCasinha: false, // o cachorro está ao lado de uma casinha (libera o cofre no menu)
   posMundo: { x: 0, y: 0 }, // onde o cachorro está no mundo (em quadradinhos), para o mapa
 };
+
+// Ícone de um item: o desenho novo (se já foi entregue) ou o emoji de reserva
+function iconeItem(id, emoji, altura = 36) {
+  const arte = ARTE_ITEM[id];
+  if (arte && ARTE[arte]) return `<img src="assets/arte/${arte}.png" alt="" style="height:${altura}px;width:auto;vertical-align:middle">`;
+  return `<span style="font-size:${Math.round(altura * 0.85)}px;width:${altura + 8}px;text-align:center;display:inline-block">${emoji}</span>`;
+}
 
 // ---------- avisos ----------
 let temporizadorAviso = null;
@@ -91,7 +99,7 @@ function atualizarAbaItens() {
     `<div class="${jogo.habilidades[k] ? "" : "off"}"><img class="icone" src="assets/ui/poder_${p.icone}.png" alt=""><b>${jogo.habilidades[k] ? "✔" : "🔒"} ${p.nome}</b><br><small>${jogo.habilidades[k] ? p.dica : "???"}</small></div>`).join("");
   const extras = EXTRAS.some((x) => jogo.itens[x.id] > 0)
     ? `<h3 style="margin:10px 0 4px">Usar agora</h3>` + EXTRAS.filter((x) => jogo.itens[x.id] > 0).map((x) =>
-      `<div class="produto"><span style="font-size:30px">${x.emoji}</span><div style="flex:1"><b>${x.nome} (${jogo.itens[x.id]})</b><span>${x.desc}</span></div>
+      `<div class="produto">${iconeItem(x.id, x.emoji, 34)}<div style="flex:1"><b>${x.nome} (${jogo.itens[x.id]})</b><span>${x.desc}</span></div>
        <button class="botao" data-usar="${x.id}">Usar</button></div>`).join("")
     : "";
   const cofre = ui.pertoCasinha || jogo.cofre > 0
@@ -101,7 +109,7 @@ function atualizarAbaItens() {
   const amuletos = jogo.amuletos.tem.length
     ? `<h3 style="margin:10px 0 4px">Amuletos (${jogo.amuletos.usa.length}/${MAX_AMULETOS} equipados)</h3>` + jogo.amuletos.tem.map((k) => {
       const a = AMULETOS[k], on = jogo.amuletos.usa.includes(k);
-      return `<div class="produto"><span style="font-size:30px">${a.emoji}</span><div style="flex:1"><b>${a.nome}</b><span>${a.desc}</span></div>
+      return `<div class="produto">${iconeItem(k, a.emoji, 34)}<div style="flex:1"><b>${a.nome}</b><span>${a.desc}</span></div>
        <button class="botao ${on ? "" : "cinza"}" data-amuleto="${k}">${on ? "Tirar" : "Equipar"}</button></div>`;
     }).join("")
     : "";
@@ -143,7 +151,7 @@ function atualizarAbaItens() {
 
 // Aba "Mapa": desenha as salas já visitadas.
 // Dá para dar zoom (botões + e −, roda do mouse ou pinça com 2 dedos) e arrastar o mapa com o dedo.
-const CORES_REGIAO = { floresta: "#4f8f3a", montanha: "#8a8590", caverna: "#6a4a8c" };
+const CORES_REGIAO = { floresta: "#4f8f3a", montanha: "#8a8590", caverna: "#6a4a8c", cidade: "#8a8a96", fabrica: "#7a8088", ferrovelho: "#8a7a50", torre: "#7a5aa0", ceu: "#9ab0d8" };
 const mz = { zoom: 1, cx: 0, cy: 0 };          // zoom e o ponto do mundo (em quadradinhos) no centro do mapa
 const ZOOM_MAX = 6;
 function limitesVistas() {
@@ -272,7 +280,7 @@ function desenharLoja() {
   $("lojaMoedas").innerHTML = `<p>🪙 Suas moedas: <b>${jogo.moedas}</b></p>`;
   const amuletosLoja = Object.entries(AMULETOS).map(([k, a]) => {
     const tem = jogo.amuletos.tem.includes(k);
-    return `<div class="produto"><span style="font-size:36px;width:44px;text-align:center">${a.emoji}</span><div style="flex:1"><b>${a.nome}</b><span>${a.desc}</span></div>
+    return `<div class="produto">${iconeItem(k, a.emoji, 40)}<div style="flex:1"><b>${a.nome}</b><span>${a.desc}</span></div>
      ${tem ? `<button class="botao cinza" disabled>Já tem</button>` : `<button class="botao" data-amuleto-comprar="${k}">🪙 ${a.preco}</button>`}</div>`;
   }).join("");
   const venda = (id) => Math.floor(PRECOS[id] / 2);
@@ -285,7 +293,7 @@ function desenharLoja() {
     `<div class="produto"><span style="font-size:36px;width:44px;text-align:center">${m.emoji}</span><div style="flex:1"><b>${m.nome}</b><span>${m.desc}</span></div>
      ${jogo.melhorias.includes(k) ? `<button class="botao cinza" disabled>Já tem</button>` : `<button class="botao" data-melhoria-comprar="${k}">🪙 ${m.preco}</button>`}</div>`).join("");
   $("lojaProdutos").innerHTML = PRODUTOS.map((p) =>
-    `<div class="produto">${p.img ? `<img class="icone grande" src="assets/ui/${p.img}.png" alt="">` : `<span style="font-size:36px;width:44px;text-align:center">${p.emoji}</span>`}<div style="flex:1"><b>${p.nome}</b><span>${p.desc} Você tem: ${jogo.itens[p.id]}</span></div>
+    `<div class="produto">${p.img ? `<img class="icone grande" src="assets/ui/${p.img}.png" alt="">` : `${iconeItem(p.id, p.emoji, 40)}`}<div style="flex:1"><b>${p.nome}</b><span>${p.desc} Você tem: ${jogo.itens[p.id]}</span></div>
      <button class="botao" data-comprar="${p.id}">🪙 ${PRECOS[p.id]}</button></div>`).join("")
     + (vendas ? `<h3 style="margin:12px 0 2px">Vender (metade do preço)</h3>` + vendas : "")
     + `<h3 style="margin:12px 0 2px">Melhorias</h3>` + ossoLoja + melhoriasLoja

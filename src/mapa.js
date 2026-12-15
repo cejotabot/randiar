@@ -4,6 +4,8 @@ import { jogo } from "./estado.js";
 import { criarInimigo } from "./inimigos.js";
 import { criarItem, criarCasinha, criarLoja } from "./objetos.js";
 
+// letra do mapa -> robô
+const LETRA_ROBO = { E: "soldado", S: "sentinela", B: "bruto", D: "drone", T: "torreta", R: "rolo", P: "escudo", G: "escavador", U: "sujao" };
 const SOLIDOS = "=bxy"; // pedra, ponte, parede rachada e bloco fraco
 
 export function criarMapa(ctx) {
@@ -76,8 +78,8 @@ export function criarMapa(ctx) {
       }]);
     } else if (ch === "L") {
       add([rect(T, T - 6), pos(x, y + 6), color(255, 110, 20), area(), "lava"]);
-    } else if (ch === "E" || ch === "S" || ch === "B") {
-      criarInimigo(ctx, { E: "soldado", S: "sentinela", B: "bruto" }[ch], x + T / 2, y + T);
+    } else if (LETRA_ROBO[ch]) {
+      criarInimigo(ctx, LETRA_ROBO[ch], x + T / 2, y + T);
     } else if (ch === "C") {
       if (!jogo.derrotados.includes(id)) criarInimigo(ctx, "chefe", x + T / 2, y + T);
     } else if (ch === "I") {

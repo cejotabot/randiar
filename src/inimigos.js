@@ -1,8 +1,9 @@
-// ROBÔS INIMIGOS: sentinela, soldado, bruto e o chefão.
+// ROBÔS INIMIGOS: sentinela, soldado, bruto, o chefão e os novos (drone, torreta, rolo, escudo, escavador, sujão).
 // Todos andam de um lado pro outro. Quando um sentinela vê o jogador, ele dá o alarme e
 // todos os robôs da sala correm atrás do jogador por uns segundos.
 // O "corpo" (que bate nas coisas) é separado do "visual" (o desenho, que balança).
 import { ROBOS, LARGURA } from "./config.js";
+import { ARTE } from "./arte.js";
 import { jogo, salvar } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso } from "./interface.js";
@@ -12,13 +13,20 @@ import { soltarMoedas, soltarCoracao } from "./objetos.js";
 export function criarInimigo(ctx, tipo, x, yChao) {
   const cfg = ROBOS[tipo];
   const [cw, ch] = cfg.caixa;
-  const k = cfg.alt / 128;
+  // Se já existe a folha de animação nova deste robô (assets/arte/<nome>_anim.png), usa ela; senão, o desenho parado de sempre.
+  const nomeFolha = cfg.folha || tipo + "_anim";
+  const arte = ARTE[nomeFolha];
+  const k = arte ? cfg.alt / arte.alt : cfg.alt / 128;
   const e = add([
     pos(x, yChao - ch / 2 - 1), anchor("center"), area({ shape: new Rect(vec2(0, 0), cw, ch) }), body(),
     "inimigo",
     {
       tipo, dir: 1, x0: x, vida: cfg.vida, vidaMax: cfg.vida, dano: cfg.dano, alerta: 0,
       tiro: 1.5, pulo: rand(0.5, 2), soco: 0, esperaSoco: 1, punho: null, empurrao: 0, tonto: 0, seguidos: 0, ultimoGolpe: -9,
+      golpeT: 0, atqT: 0, blocT: 0,   // tempos só para escolher a animação (levou golpe / está atacando / bloqueou)
+      // robôs novos
+      y0: 0, olhar: 1, viraT: 0, gosmaT: 2, rolando: 0, preparo: 0, descanso: 0, dirRolo: 1,
+      escondido: tipo === "escavador", surgirT: 0,
       // só do chefão
       invul: 0, fase2: false, ativo: false, tiroChefe: 3, salto: 4, noAr: false, noArDesde: 0,
       // barrinha de vida (só para quem aguenta mais de 1 golpe e já levou dano)
@@ -30,8 +38,11 @@ export function criarInimigo(ctx, tipo, x, yChao) {
       },
     },
   ]);
-  let corBase = rgb(...(cfg.cor || [255, 255, 255])); // cor normal do desenho (muda quando o chefão fica furioso)
-  const visual = e.add([sprite("robo-" + (cfg.imagem || tipo)), scale(k), color(corBase), anchor("bot"), pos(0, ch / 2), rotate(0)]);
+  let corBase = rgb(...(arte ? [255, 255, 255] : cfg.cor || [255, 255, 255])); // cor normal do desenho (muda quando o chefão fica furioso)
+  const visual = e.add([sprite(arte ? "arte-" + nomeFolha : "robo-" + (cfg.imagem || tipo)), scale(k), color(corBase), anchor("bot"), pos(0, ch / 2), rotate(0), opacity(1)]);
+  if (arte) visual.play("parado");
+  if (tipo === "drone") { e.gravityScale = 0; e.y0 = e.pos.y; }   // o drone voa
+  if (tipo === "escavador") visual.opacity = 0;                     // começa enterrado
 
   // levar um golpe do jogador
   // fica tonto (sem andar nem atacar) por alguns segundos — a super mordida faz isso
@@ -42,8 +53,19 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     e.soco = 0;
   };
   // empurroK = força do empurrão (a 3ª mordida e a super mordida empurram mais)
-  e.tomarDano = (dano = 1, empurroK = 1) => {
-    if (e.invul > 0) return; // o chefão tem um respiro entre os golpes
+  // ehSuper = foi a super mordida (o escudo não aguenta)
+  e.tomarDano = (dano = 1, empurroK = 1, ehSuper = false) => {
+    if (e.invul > 0 || e.escondido) return; // o chefão tem um respiro entre os golpes; o escavador enterrado não leva golpe
+    // robô-escudo: de frente a mordida não pega (ataque por trás, com o dash, ou use a super mordida)
+    if (tipo === "escudo" && !ehSuper && Math.sign(ctx.jogador.pos.x - e.pos.x) === e.olhar) {
+      tocar("negado");
+      faiscas(e.pos.x + e.olhar * 16, e.pos.y, [200, 220, 255], 6);
+      numeroFlutuante(e.pos.x, e.pos.y - ch / 2 - 10, "BLOQ", [180, 200, 255]);
+      e.empurrao = -e.olhar * 60;
+      e.blocT = 0.3;
+      return;
+    }
+    e.golpeT = 0.25;
     // 3 golpes seguidos (em menos de 1,5 s) deixam o robô tonto por um instante
     e.seguidos = time() - e.ultimoGolpe < 1.5 ? e.seguidos + 1 : 1;
     e.ultimoGolpe = time();
@@ -70,6 +92,11 @@ export function criarInimigo(ctx, tipo, x, yChao) {
       efeito("explosao_robo", e.pos.x, e.pos.y, tipo === "chefe" ? 160 : tipo === "bruto" ? 90 : 60, 0.45);
       tocar("inimigoMorre");
       if (e.punho) destroy(e.punho);
+      if (arte) { // animação de morrer: um "fantasma" do robô toca a animação e some
+        const f = add([sprite("arte-" + nomeFolha), scale(vec2(k * (visual.flipX ? -1 : 1), k)), pos(e.pos.x, e.pos.y + ch / 2), anchor("bot"), opacity(1), z(10)]);
+        f.play("morrer");
+        wait(tipo === "chefe" ? 1.4 : 0.9, () => f.exists() && destroy(f));
+      }
       destroy(e);
       if (tipo === "chefe") venceu();
     }
@@ -90,7 +117,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
   }
   // 3 tiros em leque
   function tiros() {
-    tocar("tiro");
+    tocar("tiro"); e.atqT = 0.5;
     for (const vy of [-45, 0, 45]) {
       const bala = add([
         rect(14, 7), pos(e.pos.x + e.dir * 50, e.pos.y - 10), anchor("center"),
@@ -113,6 +140,33 @@ export function criarInimigo(ctx, tipo, x, yChao) {
       o.onUpdate(() => o.move(lado * 170, 0));
       wait(1.8, () => o.exists() && destroy(o));
     }
+  }
+  // drone: bombinha que cai reto
+  function soltarBomba(bx, by) {
+    tocar("tiro");
+    const b = add([circle(6), pos(bx, by), anchor("center"), color(40, 40, 50), area(), "bala", { dano: 1, doenca: "pane", chance: 0.1, vy: 0 }]);
+    b.onUpdate(() => {
+      b.vy += 700 * dt(); b.pos.y += b.vy * dt();
+      if (ctx.solidoEm(b.pos.x, b.pos.y + 6)) { faiscas(b.pos.x, b.pos.y, [255, 170, 60], 6); tocar("acerto"); destroy(b); }
+    });
+    wait(3, () => b.exists() && destroy(b));
+  }
+  // torreta: 3 tiros em leque
+  function tiroEmLeque() {
+    tocar("tiro");
+    const d = e.dir;
+    for (const vy of [-50, 0, 50]) {
+      const bala = add([rect(10, 5), pos(e.pos.x + d * 26, e.pos.y - 6), anchor("center"), color(255, 120, 60), area(), "bala", { dano: 1, doenca: "ferrugem", chance: 0.2 }]);
+      bala.onUpdate(() => bala.move(d * 170, vy));
+      bala.onCollide("chao", () => destroy(bala));
+      wait(2, () => bala.exists() && destroy(bala));
+    }
+  }
+  // sujão: poça de gosma que dá ferrugem a quem pisa (some sozinha)
+  function criarGosma(gx, gy) {
+    if (get("gosma").length >= 8) return;
+    const g = add([rect(34, 8, { radius: 4 }), pos(gx - 17, gy - 8), color(110, 220, 60), opacity(0.85), area(), z(6), "gosma", { t: 9 }]);
+    g.onUpdate(() => { g.t -= dt(); g.opacity = Math.min(0.85, g.t / 2); if (g.t <= 0) destroy(g); });
   }
   function venceu() {
     ctx.saindo = true; // nada mais pode acontecer na sala (portas, dano, queda) até a tela final
@@ -154,9 +208,25 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     const j = ctx.jogador;
     e.alerta = Math.max(0, e.alerta - dt());
     e.invul = Math.max(0, e.invul - dt());
+    e.golpeT = Math.max(0, e.golpeT - dt());
+    e.atqT = Math.max(0, e.atqT - dt());
+    e.blocT = Math.max(0, e.blocT - dt());
     const dx = j.pos.x - e.pos.x;
     const dy = Math.abs(j.pos.y - e.pos.y);
     let vel = cfg.vel;
+
+    // escavador: fica enterrado até o cachorro chegar perto, aí sai do chão de surpresa
+    if (tipo === "escavador" && e.escondido) {
+      if (e.surgirT <= 0 && Math.abs(dx) < 130 && dy < 80) { e.surgirT = 0.5; if (arte) visual.play("surgir"); }
+      if (e.surgirT > 0) {
+        e.surgirT -= dt();
+        visual.opacity = 1;
+        visual.pos.y = ch / 2 + (Math.max(0, e.surgirT) / 0.5) * ch; // sobe do chão
+        if (Math.floor(time() * 30) % 3 === 0) faiscas(e.pos.x, e.pos.y + ch / 2, [150, 120, 90], 1);
+        if (e.surgirT <= 0) { e.escondido = false; visual.pos.y = ch / 2; shake(3); tocar("onda"); e.alerta = 6; }
+      }
+      return;
+    }
 
     e.tonto = Math.max(0, e.tonto - dt());
     if (e.tonto <= 0 && e.estavaTonto) { visual.color = corBase; visual.angle = 0; } // acordou
@@ -168,6 +238,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
       // tonto: fica parado, balançando e amarelo (dá tempo de morder de novo)
       visual.color = Math.floor(time() * 10) % 2 ? rgb(255, 240, 120) : corBase;
       visual.angle = Math.sin(time() * 14) * 6;
+      if (arte && visual.curAnim() !== "dano") visual.play("dano");
       return;
     }
     if (e.alerta > 0) {
@@ -183,7 +254,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
       if (e.alerta <= 0 && Math.abs(dx) < 190 && dy < 70) {
         // viu o jogador: dá o alarme!
         get("inimigo").forEach((o) => (o.alerta = 5));
-        tocar("alarme");
+        tocar("alarme"); e.atqT = 0.5;
         const al = add([text("!", { size: 24 }), pos(e.pos.x, e.pos.y - 26), anchor("center"), color(255, 60, 60), z(50)]);
         wait(0.8, () => destroy(al));
       }
@@ -201,7 +272,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
       vel = 0;
       e.tiro -= dt();
       if (e.tiro <= 0) {
-        e.tiro = 1.8;
+        e.tiro = 1.8; e.atqT = 0.4;
         tocar("tiro");
         const dirTiro = e.dir;
         const bala = add([
@@ -212,6 +283,42 @@ export function criarInimigo(ctx, tipo, x, yChao) {
         bala.onCollide("chao", () => destroy(bala));
         wait(1.6, () => bala.exists() && destroy(bala));
       }
+    }
+
+    // ---- robôs novos ----
+    if (tipo === "drone") {
+      e.pos.y = e.y0 + Math.sin(time() * 2 + e.x0) * 14;          // paira no ar
+      e.tiro -= dt();
+      if (Math.abs(dx) < 230 && e.tiro <= 0) { e.tiro = 2.2; e.atqT = 0.4; soltarBomba(e.pos.x, e.pos.y + 16); }
+    }
+    if (tipo === "torreta") {
+      vel = 0; e.dir = Math.sign(dx) || e.dir;
+      e.tiro -= dt();
+      if (e.tiro <= 0 && Math.abs(dx) < 340 && dy < 160) { e.tiro = 2.4; e.atqT = 0.45; tiroEmLeque(); }
+    }
+    if (tipo === "rolo") {
+      e.descanso = Math.max(0, e.descanso - dt());
+      if (e.rolando > 0) {            // rolando como bola (bate nas paredes e volta)
+        e.rolando -= dt();
+        vel = 230; e.dir = e.dirRolo;
+        if (ctx.solidoEm(e.pos.x + e.dir * (cw / 2 + 4), e.pos.y)) { e.dirRolo = -e.dirRolo; e.dir = e.dirRolo; }
+        if (!arte) visual.angle += e.dir * 900 * dt();
+        if (e.rolando <= 0) { e.descanso = 1.6; visual.angle = 0; }
+      } else if (e.preparo > 0) {     // treme antes de rolar (hora de pular!)
+        e.preparo -= dt(); vel = 0;
+        visual.angle = Math.sin(time() * 60) * 6;
+        if (e.preparo <= 0) { e.rolando = 1.5; e.dirRolo = Math.sign(dx) || e.dir; visual.angle = 0; }
+      } else if (e.descanso <= 0 && Math.abs(dx) < 260 && dy < 60) {
+        e.preparo = 0.5; e.atqT = 0.5; e.dir = Math.sign(dx) || e.dir;
+      }
+    }
+    if (tipo === "escudo") {          // vira para o cachorro devagar: dá para passar por trás
+      e.viraT -= dt();
+      if (e.viraT <= 0) { e.olhar = Math.sign(dx) || e.olhar; e.viraT = 1.3; }
+    }
+    if (tipo === "sujao") {
+      e.gosmaT -= dt();
+      if (e.gosmaT <= 0 && e.isGrounded()) { e.gosmaT = 2.8; e.atqT = 0.3; criarGosma(e.pos.x, e.pos.y + ch / 2); }
     }
 
     if (tipo === "chefe") {
@@ -238,6 +345,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
       if (e.soco > 0) {
         // soco em andamento: primeiro puxa o braço (laranja), depois bate
         e.soco -= dt();
+        e.atqT = 0.2;
         vel = 0;
         if (e.soco > 0.25) {
           visual.color = rgb(255, 190, 90);
@@ -260,12 +368,24 @@ export function criarInimigo(ctx, tipo, x, yChao) {
 
     if (tipo === "chefe" && e.noAr) vel = Math.max(vel, 90); // no pulo ele se joga para cima do jogador
     // não anda para fora da beirada (plataformas): vira ou, se estiver perseguindo, para
-    if (tipo !== "chefe" && vel > 0 && e.isGrounded() && !ctx.solidoEm(e.pos.x + e.dir * (cw / 2 + 6), e.pos.y + ch / 2 + 6)) {
+    if (tipo !== "chefe" && !(tipo === "rolo" && e.rolando > 0) && vel > 0 && e.isGrounded() && !ctx.solidoEm(e.pos.x + e.dir * (cw / 2 + 6), e.pos.y + ch / 2 + 6)) {
       if (e.alerta > 0) vel = 0; else e.dir = -e.dir;
     }
     e.move(e.dir * vel, 0);
-    visual.flipX = e.dir < 0; // os desenhos olham para a direita
-    animar(visual, k, ch / 2, vel > 0, e.isGrounded());
+    visual.flipX = (tipo === "escudo" ? e.olhar : e.dir) < 0; // os desenhos olham para a direita
+    if (arte) {
+      // folha de animação nova: escolhe a animação pelo que o robô está fazendo
+      let a = "parado";
+      if (tipo === "chefe" && e.noAr) a = "atacar2";
+      else if (e.golpeT > 0) a = "dano";
+      else if (tipo === "escudo" && e.blocT > 0) a = "bloqueio";
+      else if (e.atqT > 0 || e.soco > 0) a = "atacar";
+      else if (vel > 0) a = "andar";
+      else if (tipo === "chefe" && e.fase2) a = "furioso";
+      if (visual.curAnim() !== a) visual.play(a);
+    } else if (!(tipo === "rolo" && (e.rolando > 0 || e.preparo > 0))) {
+      animar(visual, k, ch / 2, vel > 0, e.isGrounded()); // desenho parado: balança e amassa por código
+    }
     visual.pos.x = avanco * e.dir;
     if (e.pos.y > ctx.altura + 200) destroy(e); // caiu num buraco
   });
