@@ -18,8 +18,10 @@ export const DASH_VEL = 520, DASH_DUR = 0.2, DASH_ESPERA = 0.5;
 export const DESLIZE_VEL = 230, DESLIZE_DUR = 0.45;
 export const CAIXA_W = 28, CAIXA_H = 36, CAIXA_BAIXO = 20; // corpo do cachorro (em pé e escorregando)
 export const VIDA_INICIAL = 5;
-export const FOME_POR_GOLPE = 20, FOME_SUPER = 50; // a super mordida gasta metade da barra
-export const PRECOS = { racao: 8, vacina: 12, carne: 15 };
+export const FOME_POR_GOLPE = 20, FOME_SUPER = 40; // a super mordida gasta 40 da barra
+export const SUPER_SEGURAR = 0.5; // quanto tempo (s) segurar MORDE para carregar a super mordida
+export const DOENCA_DURACAO = 20;     // segundos que uma doença dura
+export const PRECOS = { racao: 8, vacina: 12, carne: 25 };
 
 // ---------- PERSONAGENS ----------
 // Os 3 cachorros que as crianças escolhem na tela inicial. As imagens têm 128 de altura.

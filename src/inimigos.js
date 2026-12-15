@@ -74,7 +74,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     for (const vy of [-45, 0, 45]) {
       const bala = add([
         rect(14, 7), pos(e.pos.x + e.dir * 50, e.pos.y - 10), anchor("center"),
-        color(255, 80, 60), area(), "bala", { dano: 1, doenca: "virus", chance: 0.25 },
+        color(255, 80, 60), area(), "bala", { dano: 1, doenca: "virus", chance: 0.15 },
       ]);
       const dirTiro = e.dir;
       bala.onUpdate(() => bala.move(dirTiro * 200, vy));

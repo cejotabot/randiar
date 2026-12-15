@@ -6,7 +6,7 @@
 // Poderes que ainda não foram ganhos simplesmente não funcionam.
 import {
   T, VEL, FORCA_PULO, COYOTE, BUFFER_PULO, DASH_VEL, DASH_DUR, DASH_ESPERA, DESLIZE_VEL, DESLIZE_DUR,
-  CAIXA_W, CAIXA_H, CAIXA_BAIXO, ALTURA_CAO, ARTE_OLHA_ESQUERDA, FOME_POR_GOLPE, FOME_SUPER, DOENCAS,
+  CAIXA_W, CAIXA_H, CAIXA_BAIXO, ALTURA_CAO, ARTE_OLHA_ESQUERDA, FOME_POR_GOLPE, FOME_SUPER, SUPER_SEGURAR, DOENCA_DURACAO, DOENCAS,
   LARGURA, ALTURA,
 } from "./config.js";
 import { jogo } from "./estado.js";
@@ -187,7 +187,7 @@ export function criarJogador(ctx) {
   // ---------- DOENÇAS E ITENS ----------
   function adoecer(tipo) {
     if (jogo.doenca) return;
-    jogo.doenca = tipo; jogo.doencaT = 40;
+    jogo.doenca = tipo; jogo.doencaT = DOENCA_DURACAO;
     aviso("Você ficou doente!", DOENCAS[tipo] + ". Use uma vacina (ITEM) ou descanse na casinha.", 4000);
   }
   function usarItem() {
@@ -243,6 +243,7 @@ export function criarJogador(ctx) {
     if (p.caindo || ctx.saindo) return;
     p.caindo = true;
     jogo.vida -= 1;
+    jogo.doenca = null; jogo.doencaT = 0; // (cair não pode virar ciclo de doença + lava)
     tocar("dano");
     vibrar(80);
     if (jogo.vida <= 0) { p.caindo = false; desmaiar(); return; }
@@ -273,7 +274,7 @@ export function criarJogador(ctx) {
       if (jogo.doencaT <= 0) { jogo.doenca = null; aviso("A doença passou."); }
       else if (jogo.doenca === "pane") {
         p.tempoPane -= d;
-        if (p.tempoPane <= 0) { p.tempoPane = rand(2.5, 4); p.atordoado = 0.5; }
+        if (p.tempoPane <= 0) { p.tempoPane = rand(2.5, 4); p.atordoado = 0.3; }
       }
     }
 
@@ -362,7 +363,7 @@ export function criarJogador(ctx) {
       if (!toque.morder && !soltouMorder) p.segurando = 0; // pausou/perdeu o foco segurando
       if (toque.morder) p.segurando += d;
       if (soltouMorder) {
-        if (p.segurando >= 0.7 && jogo.habilidades.superMordida && jogo.fome >= FOME_SUPER && !p.agachado && p.mordidaEspera <= 0.3) superMordida();
+        if (p.segurando >= SUPER_SEGURAR && jogo.habilidades.superMordida && jogo.fome >= FOME_SUPER && !p.agachado && p.mordidaEspera <= 0.3) superMordida();
         p.segurando = 0;
       }
     }
@@ -391,7 +392,7 @@ export function criarJogador(ctx) {
     if (jogo.doenca === "ferrugem") tinta = [210, 150, 100];
     else if (jogo.doenca === "pane") tinta = Math.floor(time() * 8) % 2 ? [255, 255, 120] : [255, 255, 255];
     else if (jogo.doenca === "virus") tinta = [140, 230, 140];
-    else if (p.segurando > 0.7 && jogo.habilidades.superMordida && jogo.fome >= FOME_SUPER) tinta = Math.floor(time() * 12) % 2 ? [255, 230, 100] : [255, 255, 255];
+    else if (p.segurando > SUPER_SEGURAR && jogo.habilidades.superMordida && jogo.fome >= FOME_SUPER) tinta = Math.floor(time() * 12) % 2 ? [255, 230, 100] : [255, 255, 255];
     else if (jogo.buffCarne > 0) tinta = [255, 200, 200];
     visualCao.color = rgb(...tinta);
     visualCao.opacity = p.invencivel > 0 && Math.floor(time() * 20) % 2 ? 0.3 : 1; // pisca quando levou dano

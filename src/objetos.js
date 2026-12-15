@@ -1,6 +1,6 @@
 // OBJETOS DA SALA: moedas, corações, itens especiais, casinha e loja.
 // Todas as funções recebem `ctx`, o "pacote" da sala atual (veja sala.js).
-import { T, PODERES, VIDA_INICIAL } from "./config.js";
+import { T, PODERES, VIDA_INICIAL, FOME_SUPER } from "./config.js";
 import { jogo, salvar } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso, abrirLoja } from "./interface.js";
@@ -131,7 +131,7 @@ function descansar(ctx) {
   if (ctx.saindo) return;      // já está descansando
   ctx.saindo = true;
   jogo.vida = jogo.vidaMax;
-  jogo.fome = Math.max(jogo.fome, 50);
+  jogo.fome = Math.max(jogo.fome, FOME_SUPER);
   jogo.doenca = null; jogo.doencaT = 0;
   jogo.casinha = { sala: ctx.id };
   salvar();

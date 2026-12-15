@@ -40,6 +40,12 @@
 - [ ] Ícones dos poderes e itens; efeitos (mordida, dash, super mordida); logo.
 
 ### 3. Conteúdo e jogabilidade
+Achados da avaliação independente (ainda por fazer):
+- [ ] Exigir cada poder em pelo menos um obstáculo (hoje mordida no ar/cima/baixo e escorregada não são obrigatórias).
+- [ ] Dica visível para quem pula o poço do pulo duplo e chega na montanha1 sem ele ("algo mais alto pede pulo duplo").
+- [ ] Caverna1: plataforma da coluna 13-17 colada nos espinhos (apertado); espinhos da montanha1 e bruto da caverna1 logo após um poço.
+- [ ] Chefão: tiros em leque raramente acertam quem está perto; criar um padrão baixo na fase 2.
+- [ ] Super mordida ainda é pouco útil em combate (hoje serve para paredes rachadas).
 - [ ] Mais salas e 2º/3º chefão (cada um dá um poder ou osso dourado).
 - [ ] Inimigos que usam os poderes novos (voadores pedem mordida para cima; escudo pede mordida de costas/super).
 - [ ] Mordida para baixo e para cima exigidas em algum caminho (hoje nenhum caminho obriga).
