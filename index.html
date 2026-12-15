@@ -104,7 +104,10 @@
     .aba { display: none; }
     .aba.sel { display: block; }
     .painel { touch-action: pan-y; }
-    #mapaCanvas { width: 100%; max-height: 50vh; object-fit: contain; background: #0e151c; border-radius: 8px; }
+    .zoom { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+    .zoom .botao { padding: 4px 12px; min-height: 36px; }
+    .zoom small { color: #c8d4e0; font-size: 12px; }
+    #mapaCanvas { touch-action: none; cursor: grab; width: 100%; max-height: 50vh; object-fit: contain; background: #0e151c; border-radius: 8px; }
     .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; font-size: 14px; }
     .grade div { background: #243444; border-radius: 8px; padding: 6px 8px; }
     .grade .off { opacity: .4; }
@@ -180,7 +183,10 @@
         <button class="botao" data-aba="opcoes">⚙ Opções</button>
         <button class="botao cinza" id="fecharMenu">▶ Continuar</button>
       </div>
-      <div class="aba sel" id="aba-mapa"><canvas id="mapaCanvas" width="600" height="260"></canvas></div>
+      <div class="aba sel" id="aba-mapa">
+        <div class="zoom"><button class="botao cinza" id="zoomMenos" aria-label="Menos zoom">−</button><button class="botao cinza" id="zoomMais" aria-label="Mais zoom">+</button>
+          <button class="botao cinza" id="zoomVoce">🎯 Eu</button><button class="botao cinza" id="zoomTudo">🗺 Tudo</button><small>arraste o mapa; use 2 dedos para zoom</small></div>
+        <canvas id="mapaCanvas" width="600" height="260"></canvas></div>
       <div class="aba" id="aba-itens"></div>
       <div class="aba" id="aba-opcoes">
         <p><button class="botao" id="btnSom">Som: ligado</button></p>

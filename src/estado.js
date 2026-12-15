@@ -1,5 +1,5 @@
 // ESTADO: tudo que o jogo "lembra" (vida, moedas, poderes...) e o salvar/carregar.
-import { PERSONAGENS, VIDA_INICIAL, DIFICULDADES } from "./config.js";
+import { PERSONAGENS, VIDA_INICIAL, DIFICULDADES, AMULETOS, MAX_AMULETOS } from "./config.js";
 import { SALAS } from "./mundo.js";
 
 export const CHAVE_SAVE = "moleques-save-2";
@@ -25,9 +25,13 @@ export function novoJogo(personagem = "rottweiler") {
     buffCarne: 0,           // segundos de força extra
     buffEscudo: 0,          // segundos de escudo (sem dano)
     buffIma: 0,             // segundos de ímã de moedas
+    amuletos: { tem: [], usa: [] },   // amuletos comprados e os equipados (máximo MAX_AMULETOS)
     dificuldade: "normal",  // "facil", "normal", "dificil" ou "treino" (veja DIFICULDADES em config.js)
   };
 }
+
+// o amuleto está equipado?
+export const usando = (id) => jogo.amuletos.usa.includes(id);
 
 // O objeto `jogo` é único: quem importa sempre vê os mesmos dados.
 export const jogo = novoJogo();
@@ -71,6 +75,9 @@ export function carregar() {
     if (s.facil && !s.dificuldade) jogo.dificuldade = "facil";   // saves antigos tinham só "modo fácil"
     if (!DIFICULDADES[jogo.dificuldade]) jogo.dificuldade = "normal";
     jogo.buffEscudo = 0; jogo.buffIma = 0;
+    const am = s.amuletos || {};
+    const tem = (Array.isArray(am.tem) ? am.tem : []).filter((k) => AMULETOS[k]);
+    jogo.amuletos = { tem, usa: (Array.isArray(am.usa) ? am.usa : []).filter((k) => tem.includes(k)).slice(0, MAX_AMULETOS) };
     if (!PERSONAGENS.includes(jogo.personagem)) jogo.personagem = "rottweiler";
     if (!SALAS[jogo.sala]) jogo.sala = "vila";
     if (jogo.casinha && !SALAS[jogo.casinha.sala]) jogo.casinha = null;

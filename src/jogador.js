@@ -9,7 +9,7 @@ import {
   CAIXA_W, CAIXA_H, CAIXA_BAIXO, ANIM_CAO, ARTE_OLHA_ESQUERDA, FOME_POR_GOLPE, FOME_SUPER, SUPER_SEGURAR, DOENCA_DURACAO, DOENCAS,
   LARGURA, ALTURA, JEITOS, DIFICULDADES,
 } from "./config.js";
-import { jogo } from "./estado.js";
+import { jogo, usando } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso, dica, vibrar, ui } from "./interface.js";
 import { toque, pegou, soltou } from "./entrada.js";
@@ -70,6 +70,8 @@ export function criarJogador(ctx) {
     return { x: T * 2, y: (H - 2) * T, dir: 1, impulso: 0 }; // não achou: perto do começo
   }
 
+  const puloK = () => jeito.puloK * (usando("botinhas") ? 1.06 : 1);
+  let medalhaGasta = false; // Medalha Valente: a 1ª pancada de cada sala não machuca
   function hitbox(alt) {
     jogador.area.shape = new Rect(vec2(0, (CAIXA_H - alt) / 2), CAIXA_W, alt);
   }
@@ -91,13 +93,13 @@ export function criarJogador(ctx) {
     if (p.agachado && !tetoLivre()) return false;
     if (p.dashT > 0) return false; // durante o dash o pulo fica guardado (buffer)
     if (jogador.isGrounded() || p.coyote > 0) {
-      jogador.jump(FORCA_PULO * jeito.puloK);
+      jogador.jump(FORCA_PULO * puloK());
       jogador.pulos = 1; p.coyote = 0; p.subindo = true;
       tocar("pulo");
       return true;
     }
     if (jogo.habilidades.puloDuplo && jogador.pulos < 2) {
-      jogador.jump(FORCA_PULO * jeito.puloK);
+      jogador.jump(FORCA_PULO * puloK());
       jogador.pulos = 2; p.subindo = true;
       tocar("puloDuplo");
       faiscas(jogador.pos.x, jogador.pos.y + 14, [220, 240, 255], 5);
@@ -231,6 +233,11 @@ export function criarJogador(ctx) {
     if (p.invencivel > 0 || p.dashT > 0 || ctx.saindo || jogo.buffEscudo > 0) return false;
     const dif = DIFICULDADES[jogo.dificuldade] || DIFICULDADES.normal;
     if (dif.danoMax <= 0) return false; // modo treino: ninguém machuca
+    if (usando("medalha") && !medalhaGasta) {
+      medalhaGasta = true; p.invencivel = 1;
+      tocar("negado"); faiscas(jogador.pos.x, jogador.pos.y, [255, 220, 90], 8); aviso("Medalha Valente!", "Essa pancada não doeu");
+      return false;
+    }
     dano = Math.min(dano + dif.danoExtra, dif.danoMax);
     p.invencivel = dif.invencivel;
     p.danoT = 0.3;
@@ -371,7 +378,7 @@ export function criarJogador(ctx) {
       else if (!querBaixo || !noChao) { p.agachado = false; hitbox(CAIXA_H); }
       else jogador.move(mov * 90, 0);
     } else if (p.dashT <= 0) {
-      jogador.move(mov * VEL * jeito.velK * fator, 0);
+      jogador.move(mov * VEL * jeito.velK * (usando("bandana") ? 1.08 : 1) * fator, 0);
     }
     if (mov !== 0 && !p.agachado && p.dashT <= 0) jogador.dir = mov;
 

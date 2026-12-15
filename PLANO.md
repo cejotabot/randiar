@@ -23,6 +23,12 @@
 - Itens novos na loja (usados pelo menu > Itens): super ração, água de energia, escudo (10 s), ímã de moedas (25 s). Ainda com emoji no lugar de desenho.
 - Revisão automática (ruflo): robôs não caem de plataformas, chefão não cria sentinelas na parede, queda/lava respeitam Treino e escudo, respiro ao entrar na sala, save mais robusto, direcional não solta com 2 dedos.
 
+## Segunda leva (feita, falta jogar no celular)
+- Mapa do menu com zoom: botões + e −, "Eu" (centraliza em você), "Tudo", arrastar com o dedo, pinça com 2 dedos, roda do mouse; com zoom aparece o nome das salas.
+- 4 salas novas que fazem as salas de cima/baixo continuarem para os lados: Poço → Túneis das Raízes → Mina Esquecida (osso dourado + loja); Copas → Ponte do Céu → Mirante → Picos Ventosos (casinha, loja, super ração e água).
+- Amuletos (compra única na loja, 2 equipados no menu > Itens): Coleira da Sorte, Bandana Veloz, Botinhas de Mola, Medalha Valente.
+- Mais 2 lojas (Mina e Picos).
+
 ## Como evoluir (receitas)
 | Quero... | Mexer em... |
 |---|---|

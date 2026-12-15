@@ -175,6 +175,20 @@ passo("comprar na loja", () => {
   const el = E.els; 
 });
 passo("menu", () => { (E.els.pausa._h.click || [])[0](); E.tick(2); (E.els.fecharMenu._h.click || [])[0](); E.tick(2); });
+passo("zoom, opções e amuletos", () => {
+  const jogo = G.moleques.jogo;
+  jogo.moedas = 500; jogo.amuletos.tem = ["coleira", "medalha", "botinhas"]; jogo.amuletos.usa = ["medalha", "botinhas"];
+  jogo.itens.superRacao = 1; jogo.itens.escudo = 1;
+  (E.els.pausa._h.click || [])[0](); E.tick(2);
+  for (const id of ["zoomMais", "zoomMais", "zoomVoce", "zoomMenos", "zoomTudo", "btnDificuldade", "btnDificuldade", "btnDificuldade"]) (E.els[id]._h.click || [])[0]();
+  (E.els.mapaCanvas._h.pointerdown || [])[0]({ pointerId: 1, clientX: 10, clientY: 10 });
+  (E.els.mapaCanvas._h.pointermove || [])[0]({ pointerId: 1, clientX: 40, clientY: 30, buttons: 1 });
+  (E.els.mapaCanvas._h.pointerup || [])[0]({ pointerId: 1 });
+  (E.els.fecharMenu._h.click || [])[0](); E.tick(2);
+  // em modo "treino" e com escudo/medalha, nada machuca; combo de mordidas roda sem erro
+  for (const k of ["morder", "morder", "morder"]) { clique("morder"); E.tick(30); clique("morder", "pointerup"); }
+  jogo.dificuldade = "normal";
+});
 passo("chefão", () => {
   G.go("sala", { id: "arena", entrada: "1" }); E.tick(10);
   const j = G.get("jogador")[0]; const c = G.get("inimigo").find((o) => o.tipo === "chefe");

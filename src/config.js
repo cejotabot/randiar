@@ -22,6 +22,15 @@ export const FOME_POR_GOLPE = 20, FOME_SUPER = 40; // a super mordida gasta 40 d
 export const SUPER_SEGURAR = 0.5; // quanto tempo (s) segurar MORDE para carregar a super mordida
 export const DOENCA_DURACAO = 20;     // segundos que uma doença dura
 export const PRECOS = { racao: 8, vacina: 12, carne: 25, superRacao: 20, energia: 10, escudo: 15, ima: 12 };
+// ---------- AMULETOS ----------
+// Comprados uma vez na loja; dá para equipar só MAX_AMULETOS ao mesmo tempo (menu > Itens).
+export const MAX_AMULETOS = 2;
+export const AMULETOS = {
+  coleira: { emoji: "📿", nome: "Coleira da Sorte", desc: "Os robôs soltam 50% mais moedas.", preco: 40 },
+  bandana: { emoji: "🎀", nome: "Bandana Veloz", desc: "Você corre um pouco mais.", preco: 45 },
+  botinhas: { emoji: "👟", nome: "Botinhas de Mola", desc: "Você pula um pouco mais alto.", preco: 50 },
+  medalha: { emoji: "🏅", nome: "Medalha Valente", desc: "A primeira pancada de cada sala não machuca.", preco: 60 },
+};
 export const ESCUDO_DUR = 10;   // segundos sem levar dano (item "escudo")
 export const IMA_DUR = 25;      // segundos em que as moedas vêm de longe (item "ímã")
 

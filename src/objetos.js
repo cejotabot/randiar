@@ -1,7 +1,7 @@
 // OBJETOS DA SALA: moedas, corações, itens especiais, casinha e loja.
 // Todas as funções recebem `ctx`, o "pacote" da sala atual (veja sala.js).
 import { T, PODERES, VIDA_INICIAL, FOME_SUPER } from "./config.js";
-import { jogo, salvar } from "./estado.js";
+import { jogo, salvar, usando } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso, abrirLoja } from "./interface.js";
 import { faiscas, efeito } from "./efeitos.js";
@@ -11,6 +11,7 @@ import { faiscas, efeito } from "./efeitos.js";
 // vão sozinhas até o cachorro se ele chegar perto (ímã).
 export function soltarMoedas(ctx, x, y, total) {
   const valores = [];
+  if (usando("coleira")) total = Math.round(total * 1.5);  // Coleira da Sorte
   let resto = total;
   while (resto >= 5 && valores.length < 8) { valores.push(5); resto -= 5; } // moeda grande vale 5
   while (resto > 0 && valores.length < 14) { valores.push(1); resto--; }

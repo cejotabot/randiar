@@ -1,6 +1,6 @@
 // INTERFACE (em HTML, por cima do jogo): avisos, menu de pausa (mapa, itens, opções) e loja.
 import { jogo, salvar, apagarSave, reiniciarJogo } from "./estado.js";
-import { PODERES, PRECOS, DIFICULDADES, ORDEM_DIFICULDADE, ESCUDO_DUR, IMA_DUR } from "./config.js";
+import { PODERES, PRECOS, DIFICULDADES, ORDEM_DIFICULDADE, ESCUDO_DUR, IMA_DUR, AMULETOS, MAX_AMULETOS } from "./config.js";
 import { opcoes, mudarOpcao, textoOpcao } from "./opcoes.js";
 import { SALAS } from "./mundo.js";
 import { somLigado, tocar } from "./sons.js";
@@ -47,6 +47,7 @@ export function abrirMenu() {
   ui.menuAberto = true;
   pausarJogo(true);
   atualizarAbaItens();
+  centrarMapa(false);
   desenharMapa();
   $("btnSom").textContent = "Som: " + (somLigado() ? "ligado" : "desligado");
   textosOpcoes();
@@ -92,6 +93,13 @@ function atualizarAbaItens() {
       `<div class="produto"><span style="font-size:30px">${x.emoji}</span><div style="flex:1"><b>${x.nome} (${jogo.itens[x.id]})</b><span>${x.desc}</span></div>
        <button class="botao" data-usar="${x.id}">Usar</button></div>`).join("")
     : "";
+  const amuletos = jogo.amuletos.tem.length
+    ? `<h3 style="margin:10px 0 4px">Amuletos (${jogo.amuletos.usa.length}/${MAX_AMULETOS} equipados)</h3>` + jogo.amuletos.tem.map((k) => {
+      const a = AMULETOS[k], on = jogo.amuletos.usa.includes(k);
+      return `<div class="produto"><span style="font-size:30px">${a.emoji}</span><div style="flex:1"><b>${a.nome}</b><span>${a.desc}</span></div>
+       <button class="botao ${on ? "" : "cinza"}" data-amuleto="${k}">${on ? "Tirar" : "Equipar"}</button></div>`;
+    }).join("")
+    : "";
   $("aba-itens").innerHTML =
     `<div class="grade">
       <div>❤ Vida: ${jogo.vida}/${jogo.vidaMax}</div><div>🪙 Moedas: ${jogo.moedas}</div>
@@ -99,8 +107,17 @@ function atualizarAbaItens() {
       <div>🥫 Ração: ${jogo.itens.racao}</div><div>💉 Vacina: ${jogo.itens.vacina}</div>
       <div>🥩 Carne: ${jogo.itens.carne}</div><div>🍖 Fome: ${Math.round(jogo.fome)}%</div>
       <div>🗺 Salas vistas: ${jogo.visitadas.length}/${Object.keys(SALAS).length}</div>
-    </div>${extras}<h3 style="margin:10px 0 4px">Poderes</h3><div class="grade">${poderes}</div>
+    </div>${extras}${amuletos}<h3 style="margin:10px 0 4px">Poderes</h3><div class="grade">${poderes}</div>
     <p style="font-size:13px;color:#c8d4e0">Super ração, água, escudo e ímã: use pelos botões "Usar" acima. Botão ITEM (triângulo): usa a vacina se estiver doente, senão a ração (se faltar vida), senão a carne.</p>`;
+  for (const b of document.querySelectorAll("[data-amuleto]")) {
+    b.addEventListener("click", () => {
+      const k = b.dataset.amuleto, usa = jogo.amuletos.usa;
+      if (usa.includes(k)) usa.splice(usa.indexOf(k), 1);
+      else if (usa.length < MAX_AMULETOS) usa.push(k);
+      else { tocar("negado"); aviso("Só " + MAX_AMULETOS + " amuletos", "Tire um para pôr outro"); return; }
+      tocar("clique"); salvar(); atualizarAbaItens();
+    });
+  }
   for (const b of document.querySelectorAll("[data-usar]")) {
     b.addEventListener("click", () => {
       const x = EXTRAS.find((e) => e.id === b.dataset.usar);
@@ -111,24 +128,45 @@ function atualizarAbaItens() {
   }
 }
 
-// Aba "Mapa": desenha as salas já visitadas
+// Aba "Mapa": desenha as salas já visitadas.
+// Dá para dar zoom (botões + e −, roda do mouse ou pinça com 2 dedos) e arrastar o mapa com o dedo.
 const CORES_REGIAO = { floresta: "#4f8f3a", montanha: "#8a8590", caverna: "#6a4a8c" };
-function desenharMapa() {
-  const cv = $("mapaCanvas"), g = cv.getContext("2d");
-  g.clearRect(0, 0, cv.width, cv.height);
+const mz = { zoom: 1, cx: 0, cy: 0 };          // zoom e o ponto do mundo (em quadradinhos) no centro do mapa
+const ZOOM_MAX = 6;
+function limitesVistas() {
   const vistas = Object.keys(SALAS).filter((id) => jogo.visitadas.includes(id));
-  if (!vistas.length) return;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const id of vistas) {
     const s = SALAS[id], w = s.mapa[0].length, h = s.mapa.length;
     x0 = Math.min(x0, s.origem[0]); y0 = Math.min(y0, s.origem[1]);
     x1 = Math.max(x1, s.origem[0] + w); y1 = Math.max(y1, s.origem[1] + h);
   }
-  const esc = Math.min(10, (cv.width - 20) / (x1 - x0), (cv.height - 20) / (y1 - y0));
-  const ox = (cv.width - (x1 - x0) * esc) / 2 - x0 * esc, oy = (cv.height - (y1 - y0) * esc) / 2 - y0 * esc;
+  return { vistas, x0, y0, x1, y1 };
+}
+function escalaBase(cv, b) { return Math.min(10, (cv.width - 20) / (b.x1 - b.x0), (cv.height - 20) / (b.y1 - b.y0)); }
+// volta o mapa para "tudo na tela" (zoom 1) ou centraliza em você
+function centrarMapa(emVoce) {
+  const b = limitesVistas();
+  if (emVoce) { mz.cx = ui.posMundo.x; mz.cy = ui.posMundo.y; }
+  else { mz.zoom = 1; mz.cx = (b.x0 + b.x1) / 2; mz.cy = (b.y0 + b.y1) / 2; }
+}
+function mudarZoom(fator) {
+  mz.zoom = Math.max(1, Math.min(ZOOM_MAX, mz.zoom * fator));
+  desenharMapa();
+}
+function desenharMapa() {
+  const cv = $("mapaCanvas"), g = cv.getContext("2d");
+  g.clearRect(0, 0, cv.width, cv.height);
+  const b = limitesVistas();
+  const { vistas } = b;
+  if (!vistas.length) return;
+  const esc = escalaBase(cv, b) * mz.zoom;
+  const ox = cv.width / 2 - mz.cx * esc, oy = cv.height / 2 - mz.cy * esc;
+  g.font = Math.max(9, Math.min(13, esc * 0.9)) + "px sans-serif";
   for (const id of vistas) {
     const s = SALAS[id], w = s.mapa[0].length, h = s.mapa.length;
     const rx = ox + s.origem[0] * esc, ry = oy + s.origem[1] * esc;
+    if (rx > cv.width || ry > cv.height || rx + w * esc < 0 || ry + h * esc < 0) continue; // fora da vista
     g.fillStyle = "#1c2a36"; g.fillRect(rx, ry, w * esc, h * esc);
     g.fillStyle = CORES_REGIAO[s.regiao] || "#777";
     s.mapa.forEach((linha, l) => [...linha].forEach((ch, c) => {
@@ -142,13 +180,53 @@ function desenharMapa() {
     }));
     g.strokeStyle = id === jogo.sala ? "#ffffff" : "#000000"; g.lineWidth = id === jogo.sala ? 2 : 1;
     g.strokeRect(rx, ry, w * esc, h * esc);
+    if (mz.zoom >= 2) { g.fillStyle = "#ffffff"; g.fillText(s.nome, rx + 4, ry + 14); } // com zoom, mostra o nome da sala
   }
   // você está aqui
   g.fillStyle = "#ff5050"; g.beginPath();
-  g.arc(ox + ui.posMundo.x * esc, oy + ui.posMundo.y * esc, Math.max(3, esc * 0.9), 0, 7); g.fill();
+  g.arc(ox + ui.posMundo.x * esc, oy + ui.posMundo.y * esc, Math.max(3, Math.min(8, esc * 0.9)), 0, 7); g.fill();
   g.font = "12px sans-serif";
   g.fillStyle = "#ffd23c"; g.fillText("■ casinha", 8, 14); g.fillStyle = "#40d0ff"; g.fillText("■ loja", 78, 14);
   g.fillStyle = "#ff4040"; g.fillText("■ chefão", 128, 14); g.fillStyle = "#ff5050"; g.fillText("● você", 196, 14);
+  g.fillStyle = "#c8d4e0"; g.fillText(`zoom ${mz.zoom.toFixed(1)}x`, cv.width - 60, 14);
+}
+// arrastar, pinça e roda do mouse no mapa
+function ligarZoomDoMapa() {
+  const cv = $("mapaCanvas");
+  const dedos = new Map();       // ponteiros apertados: id -> {x, y}
+  let distAntes = 0;
+  const ponto = (e) => ({ x: e.clientX, y: e.clientY });
+  const distancia = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  cv.addEventListener("pointerdown", (e) => {
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* tudo bem */ }
+    dedos.set(e.pointerId, ponto(e));
+    if (dedos.size === 2) distAntes = distancia();
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (!dedos.has(e.pointerId)) return;
+    const antes = dedos.get(e.pointerId);
+    dedos.set(e.pointerId, ponto(e));
+    if (dedos.size === 2) { // pinça: aproxima ou afasta os dedos
+      const d = distancia();
+      if (distAntes > 0 && d > 0) mudarZoom(d / distAntes);
+      distAntes = d;
+    } else {                // um dedo: arrasta
+      const b = limitesVistas();
+      const k = cv.width / (cv.getBoundingClientRect().width || cv.width); // pixels da tela -> pixels do desenho
+      const esc = escalaBase(cv, b) * mz.zoom;
+      mz.cx -= ((e.clientX - antes.x) * k) / esc;
+      mz.cy -= ((e.clientY - antes.y) * k) / esc;
+      desenharMapa();
+    }
+  });
+  const soltar = (e) => { dedos.delete(e.pointerId); distAntes = 0; };
+  cv.addEventListener("pointerup", soltar);
+  cv.addEventListener("pointercancel", soltar);
+  cv.addEventListener("wheel", (e) => { e.preventDefault(); mudarZoom(e.deltaY < 0 ? 1.25 : 0.8); }, { passive: false });
+  $("zoomMais").addEventListener("click", () => { mudarZoom(1.5); tocar("clique"); });
+  $("zoomMenos").addEventListener("click", () => { mudarZoom(1 / 1.5); tocar("clique"); });
+  $("zoomVoce").addEventListener("click", () => { if (mz.zoom < 2) mz.zoom = 2.5; centrarMapa(true); desenharMapa(); tocar("clique"); });
+  $("zoomTudo").addEventListener("click", () => { centrarMapa(false); desenharMapa(); tocar("clique"); });
 }
 
 // ---------- loja ----------
@@ -179,9 +257,26 @@ const PRODUTOS = [
 ];
 function desenharLoja() {
   $("lojaMoedas").innerHTML = `<p>🪙 Suas moedas: <b>${jogo.moedas}</b></p>`;
+  const amuletosLoja = Object.entries(AMULETOS).map(([k, a]) => {
+    const tem = jogo.amuletos.tem.includes(k);
+    return `<div class="produto"><span style="font-size:36px;width:44px;text-align:center">${a.emoji}</span><div style="flex:1"><b>${a.nome}</b><span>${a.desc}</span></div>
+     ${tem ? `<button class="botao cinza" disabled>Já tem</button>` : `<button class="botao" data-amuleto-comprar="${k}">🪙 ${a.preco}</button>`}</div>`;
+  }).join("");
   $("lojaProdutos").innerHTML = PRODUTOS.map((p) =>
     `<div class="produto">${p.img ? `<img class="icone grande" src="assets/ui/${p.img}.png" alt="">` : `<span style="font-size:36px;width:44px;text-align:center">${p.emoji}</span>`}<div style="flex:1"><b>${p.nome}</b><span>${p.desc} Você tem: ${jogo.itens[p.id]}</span></div>
-     <button class="botao" data-comprar="${p.id}">🪙 ${PRECOS[p.id]}</button></div>`).join("");
+     <button class="botao" data-comprar="${p.id}">🪙 ${PRECOS[p.id]}</button></div>`).join("")
+    + `<h3 style="margin:12px 0 2px">Amuletos (equipe no menu)</h3>` + amuletosLoja;
+  for (const b of document.querySelectorAll("[data-amuleto-comprar]")) {
+    b.addEventListener("click", () => {
+      const k = b.dataset.amuletoComprar, a = AMULETOS[k];
+      if (jogo.amuletos.tem.includes(k)) return;
+      if (jogo.moedas < a.preco) { tocar("negado"); return; }
+      jogo.moedas -= a.preco;
+      jogo.amuletos.tem.push(k);
+      if (jogo.amuletos.usa.length < MAX_AMULETOS) jogo.amuletos.usa.push(k); // já equipa se tiver lugar
+      tocar("comprar"); salvar(); desenharLoja();
+    });
+  }
   for (const b of document.querySelectorAll("[data-comprar]")) {
     b.addEventListener("click", () => {
       const id = b.dataset.comprar;
@@ -198,6 +293,7 @@ function desenharLoja() {
 // ---------- liga os botões do HTML ----------
 export function ligarInterface() {
   $("pausa").addEventListener("click", alternarMenu);
+  ligarZoomDoMapa();
   $("fecharMenu").addEventListener("click", fecharMenu);
   $("fecharLoja").addEventListener("click", fecharLoja);
   quandoMenu(alternarMenu);
