@@ -438,6 +438,7 @@ export function criarJogador(ctx) {
       if (Math.abs(o.cx - jogador.pos.x) < 46 && Math.abs(o.cy - jogador.pos.y) < 50) { perto = o; break; }
     }
     dica(perto ? perto.dica : "");
+    ui.pertoCasinha = !!(perto && perto.nome === "casinha");
     if (apertouCima && perto && !ctx.saindo) perto.acao();
 
     // --- o desenho do cachorro ---

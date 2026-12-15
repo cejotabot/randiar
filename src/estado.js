@@ -26,6 +26,7 @@ export function novoJogo(personagem = "rottweiler") {
     buffEscudo: 0,          // segundos de escudo (sem dano)
     buffIma: 0,             // segundos de ímã de moedas
     melhorias: [],          // melhorias de poder compradas na loja (veja MELHORIAS em config.js)
+    cofre: 0,               // moedas guardadas no cofre da casinha (não se perdem ao desmaiar)
     sacola: null,           // moedas perdidas ao desmaiar no modo difícil: { sala, x, y, moedas }
     amuletos: { tem: [], usa: [] },   // amuletos comprados e os equipados (máximo MAX_AMULETOS)
     dificuldade: "normal",  // "facil", "normal", "dificil" ou "treino" (veja DIFICULDADES em config.js)
@@ -83,6 +84,7 @@ export function carregar() {
     if (s.facil && !s.dificuldade) jogo.dificuldade = "facil";   // saves antigos tinham só "modo fácil"
     if (!DIFICULDADES[jogo.dificuldade]) jogo.dificuldade = "normal";
     jogo.buffEscudo = 0; jogo.buffIma = 0;
+    if (!Number.isFinite(jogo.cofre) || jogo.cofre < 0) jogo.cofre = 0;
     jogo.melhorias = (Array.isArray(s.melhorias) ? s.melhorias : []).filter((k) => MELHORIAS[k]);
     const sc = s.sacola;
     if (!(sc && SALAS[sc.sala] && Number.isFinite(sc.x) && Number.isFinite(sc.y) && sc.moedas > 0)) jogo.sacola = null;

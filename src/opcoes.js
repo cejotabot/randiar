@@ -4,7 +4,7 @@ const CHAVE = "randiar-opcoes";
 export const TAMANHOS = ["p", "m", "g"];
 const NOME_TAMANHO = { p: "pequenos", m: "médios", g: "grandes" };
 
-export const opcoes = { tamanho: "m", canhoto: false, claro: false, vibracao: true, numeros: true };
+export const opcoes = { tamanho: "m", canhoto: false, claro: false, vibracao: true, numeros: true, clima: true };
 
 export function carregarOpcoes() {
   try {
@@ -35,6 +35,7 @@ export function textoOpcao(nome) {
   if (nome === "tamanho") return "Botões: " + NOME_TAMANHO[opcoes.tamanho];
   if (nome === "canhoto") return "Controles: " + (opcoes.canhoto ? "modo canhoto" : "modo destro");
   if (nome === "claro") return "Botões transparentes: " + (opcoes.claro ? "sim" : "não");
+  if (nome === "clima") return "Chuva e neblina: " + (opcoes.clima ? "ligadas" : "desligadas");
   if (nome === "numeros") return "Números de dano: " + (opcoes.numeros ? "ligados" : "desligados");
   return "Vibração: " + (opcoes.vibracao ? "ligada" : "desligada");
 }

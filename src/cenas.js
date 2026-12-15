@@ -4,7 +4,7 @@ import { jogo, salvar, reiniciarJogo, sessao } from "./estado.js";
 import { SALAS } from "./mundo.js";
 import { aviso, dica, ui, pausarJogo } from "./interface.js";
 import { limparEntrada } from "./entrada.js";
-import { aparecerDevagar } from "./efeitos.js";
+import { aparecerDevagar, criarClima } from "./efeitos.js";
 import { criarMapa } from "./mapa.js";
 import { criarJogador } from "./jogador.js";
 import { criarHud } from "./hud.js";
@@ -16,6 +16,7 @@ scene("sala", ({ id, entrada }) => {
   const sala = SALAS[id];
   const estilo = ESTILOS[sala.regiao];
   ui.emJogo = true;
+  ui.pertoCasinha = false;
   jogo.sala = id;
   if (!jogo.visitadas.includes(id)) jogo.visitadas.push(id);
   salvar();
@@ -58,6 +59,7 @@ scene("sala", ({ id, entrada }) => {
 
   criarMapa(ctx);
   criarJogador(ctx);
+  criarClima(sala.clima);
   criarHud();
   aparecerDevagar();
   if (jogo.sacola && jogo.sacola.sala === id) criarSacola(ctx, jogo.sacola.x, jogo.sacola.y, jogo.sacola.moedas);

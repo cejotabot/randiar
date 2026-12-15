@@ -9,6 +9,7 @@
 //   H  casinha de cachorro (descansar e salvar)   V  loja
 //   1 a 9  saídas: levam para outra sala (veja `portas`). Ficam nas bordas do mapa:
 //          na parede da esquerda/direita, no teto (sai pra cima) ou no chão (sai pra baixo).
+//   (opcional) `clima: "chuva"` ou `"neblina"` na sala: efeito só visual.
 //   `origem` é onde a sala fica no mapa do mundo (em quadradinhos); serve para o mapa da pausa.
 // ============================================================
 
@@ -32,7 +33,7 @@ export const SALAS = {
     itens: [{ itens: {"racao": 1} }],
   },
   trilha: {
-    nome: "Trilha das Ruinas", regiao: "floresta", origem: [40, 0],
+    nome: "Trilha das Ruinas", regiao: "floresta", clima: "chuva", origem: [40, 0],
     mapa: [
       "================================================",
       "=                                              =",
@@ -50,7 +51,7 @@ export const SALAS = {
     itens: [{ poder: "mordidaAr" }],
   },
   poco: {
-    nome: "Poco das Raizes", regiao: "floresta", origem: [52, 11],
+    nome: "Poco das Raizes", regiao: "floresta", clima: "chuva", origem: [52, 11],
     mapa: [
       "========333=========",
       "=                  =",
@@ -134,7 +135,7 @@ export const SALAS = {
     portas: { 1: { para: "ruinas", entrada: "2" }, 2: { para: "montanha2", entrada: "1" }, 3: { para: "mirante", entrada: "3" } },
   },
   mirante: {
-    nome: "Mirante", regiao: "montanha", origem: [158, -18],
+    nome: "Mirante", regiao: "montanha", clima: "neblina", origem: [158, -18],
     mapa: [
       "======================",
       "=                    =",
@@ -265,7 +266,7 @@ export const SALAS = {
     itens: [{ osso: true }],
   },
   ponte: {
-    nome: "Ponte do Ceu", regiao: "floresta", origem: [138, -12],
+    nome: "Ponte do Ceu", regiao: "floresta", clima: "neblina", origem: [138, -12],
     mapa: [
       "====================",
       "=                  =",
@@ -283,7 +284,7 @@ export const SALAS = {
     portas: { 1: { para: "copas", entrada: "4" }, 2: { para: "mirante", entrada: "4" } },
   },
   picos: {
-    nome: "Picos Ventosos", regiao: "montanha", origem: [180, -12],
+    nome: "Picos Ventosos", regiao: "montanha", clima: "neblina", origem: [180, -12],
     mapa: [
       "==========================",
       "=                     ====",

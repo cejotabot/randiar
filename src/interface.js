@@ -11,6 +11,7 @@ export const ui = {
   emJogo: false,     // true enquanto estamos numa sala (e não na tela inicial ou no fim)
   menuAberto: false,
   lojaAberta: false,
+  pertoCasinha: false, // o cachorro está ao lado de uma casinha (libera o cofre no menu)
   posMundo: { x: 0, y: 0 }, // onde o cachorro está no mundo (em quadradinhos), para o mapa
 };
 
@@ -93,6 +94,10 @@ function atualizarAbaItens() {
       `<div class="produto"><span style="font-size:30px">${x.emoji}</span><div style="flex:1"><b>${x.nome} (${jogo.itens[x.id]})</b><span>${x.desc}</span></div>
        <button class="botao" data-usar="${x.id}">Usar</button></div>`).join("")
     : "";
+  const cofre = ui.pertoCasinha || jogo.cofre > 0
+    ? `<h3 style="margin:10px 0 4px">Cofre da casinha</h3><div class="produto"><span style="font-size:30px">🏦</span><div style="flex:1"><b>Guardado: ${jogo.cofre} moedas</b><span>${ui.pertoCasinha ? "Moedas no cofre não se perdem se você desmaiar." : "Chegue perto de uma casinha para guardar ou retirar."}</span></div>
+       ${ui.pertoCasinha ? `<button class="botao" data-cofre="guardar">Guardar tudo</button> <button class="botao cinza" data-cofre="retirar">Retirar</button>` : ""}</div>`
+    : "";
   const amuletos = jogo.amuletos.tem.length
     ? `<h3 style="margin:10px 0 4px">Amuletos (${jogo.amuletos.usa.length}/${MAX_AMULETOS} equipados)</h3>` + jogo.amuletos.tem.map((k) => {
       const a = AMULETOS[k], on = jogo.amuletos.usa.includes(k);
@@ -107,8 +112,16 @@ function atualizarAbaItens() {
       <div>🥫 Ração: ${jogo.itens.racao}</div><div>💉 Vacina: ${jogo.itens.vacina}</div>
       <div>🥩 Carne: ${jogo.itens.carne}</div><div>🍖 Fome: ${Math.round(jogo.fome)}%</div>
       <div>🗺 Salas vistas: ${jogo.visitadas.length}/${Object.keys(SALAS).length}</div>
-    </div>${extras}${amuletos}<h3 style="margin:10px 0 4px">Poderes</h3><div class="grade">${poderes}</div>
+    </div>${extras}${cofre}${amuletos}<h3 style="margin:10px 0 4px">Poderes</h3><div class="grade">${poderes}</div>
     <p style="font-size:13px;color:#c8d4e0">Super ração, água, escudo e ímã: use pelos botões "Usar" acima. Botão ITEM (triângulo): usa a vacina se estiver doente, senão a ração (se faltar vida), senão a carne.</p>`;
+  for (const b of document.querySelectorAll("[data-cofre]")) {
+    b.addEventListener("click", () => {
+      if (!ui.pertoCasinha) return;
+      if (b.dataset.cofre === "guardar") { jogo.cofre += jogo.moedas; jogo.moedas = 0; }
+      else { jogo.moedas += jogo.cofre; jogo.cofre = 0; }
+      tocar("moeda"); salvar(); atualizarAbaItens();
+    });
+  }
   for (const b of document.querySelectorAll("[data-amuleto]")) {
     b.addEventListener("click", () => {
       const k = b.dataset.amuleto, usa = jogo.amuletos.usa;
@@ -262,6 +275,9 @@ function desenharLoja() {
     return `<div class="produto"><span style="font-size:36px;width:44px;text-align:center">${a.emoji}</span><div style="flex:1"><b>${a.nome}</b><span>${a.desc}</span></div>
      ${tem ? `<button class="botao cinza" disabled>Já tem</button>` : `<button class="botao" data-amuleto-comprar="${k}">🪙 ${a.preco}</button>`}</div>`;
   }).join("");
+  const venda = (id) => Math.floor(PRECOS[id] / 2);
+  const vendas = [...PRODUTOS.map((p) => ({ id: p.id, nome: p.nome })), ...[]].filter((p) => jogo.itens[p.id] > 0).map((p) =>
+    `<div class="produto"><div style="flex:1"><b>${p.nome}</b><span>Você tem: ${jogo.itens[p.id]}</span></div><button class="botao cinza" data-vender="${p.id}">Vender 🪙 ${venda(p.id)}</button></div>`).join("");
   const osso = jogo.coletados.includes("loja:osso");
   const ossoLoja = `<div class="produto"><img class="icone grande" src="assets/ui/osso_dourado.png" alt=""><div style="flex:1"><b>Osso dourado</b><span>+1 de vida máxima (só 1 vez).</span></div>
      ${osso ? `<button class="botao cinza" disabled>Já tem</button>` : `<button class="botao" data-osso-comprar="1">🪙 ${OSSO_LOJA_PRECO}</button>`}</div>`;
@@ -271,8 +287,17 @@ function desenharLoja() {
   $("lojaProdutos").innerHTML = PRODUTOS.map((p) =>
     `<div class="produto">${p.img ? `<img class="icone grande" src="assets/ui/${p.img}.png" alt="">` : `<span style="font-size:36px;width:44px;text-align:center">${p.emoji}</span>`}<div style="flex:1"><b>${p.nome}</b><span>${p.desc} Você tem: ${jogo.itens[p.id]}</span></div>
      <button class="botao" data-comprar="${p.id}">🪙 ${PRECOS[p.id]}</button></div>`).join("")
+    + (vendas ? `<h3 style="margin:12px 0 2px">Vender (metade do preço)</h3>` + vendas : "")
     + `<h3 style="margin:12px 0 2px">Melhorias</h3>` + ossoLoja + melhoriasLoja
     + `<h3 style="margin:12px 0 2px">Amuletos (equipe no menu)</h3>` + amuletosLoja;
+  for (const b of document.querySelectorAll("[data-vender]")) {
+    b.addEventListener("click", () => {
+      const id = b.dataset.vender;
+      if (!(jogo.itens[id] > 0)) return;
+      jogo.itens[id]--; jogo.moedas += venda(id);
+      tocar("moeda"); salvar(); desenharLoja();
+    });
+  }
   for (const b of document.querySelectorAll("[data-osso-comprar]")) {
     b.addEventListener("click", () => {
       if (jogo.coletados.includes("loja:osso")) return;

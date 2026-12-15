@@ -189,6 +189,17 @@ passo("zoom, opções e amuletos", () => {
   for (const k of ["morder", "morder", "morder"]) { clique("morder"); E.tick(30); clique("morder", "pointerup"); }
   jogo.dificuldade = "normal";
 });
+passo("cofre e clima", () => {
+  const jogo = G.moleques.jogo; jogo.cofre = 7;
+  for (const id of ["trilha", "picos", "ponte"]) { G.go("sala", { id, entrada: "@" }); E.tick(10); }
+  G.go("sala", { id: "vila", entrada: "@" }); E.tick(5);
+  const ch = G.get("interagivel").find((o) => o.nome === "casinha"); const jj = G.get("jogador")[0];
+  jj.pos.x = ch.cx; jj.pos.y = ch.cy; E.tick(3);
+  if (!G.moleques.ui.pertoCasinha) throw new Error("não detectou a casinha perto");
+  (E.els.pausa._h.click || [])[0](); E.tick(2);
+  if (!E.els["aba-itens"].innerHTML.includes("Cofre")) throw new Error("menu sem cofre");
+  (E.els.fecharMenu._h.click || [])[0](); E.tick(2); jogo.cofre = 0;
+});
 passo("loja: melhorias e osso", () => {
   const jogo = G.moleques.jogo;
   jogo.melhorias = ["dashLongo", "superForte", "mordidaRapida"];

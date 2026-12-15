@@ -79,3 +79,23 @@ export function aparecerDevagar() {
     if (cortina.opacity <= 0) destroy(cortina);
   });
 }
+
+// Clima da sala (só visual): "chuva" ou "neblina". Pode ser desligado nas opções (celular fraco).
+export function criarClima(tipo) {
+  if (!tipo || !opcoes.clima) return;
+  if (tipo === "chuva") {
+    for (let i = 0; i < 45; i++) {
+      const g = add([rect(2, rand(10, 18)), pos(rand(0, LARGURA), rand(0, ALTURA)), color(170, 200, 255), opacity(0.45), fixed(), z(60), { v: rand(380, 520) }]);
+      g.onUpdate(() => {
+        g.pos.y += g.v * dt(); g.pos.x -= 60 * dt();
+        if (g.pos.y > ALTURA) { g.pos.y = -20; g.pos.x = rand(0, LARGURA + 60); }
+      });
+    }
+    add([rect(LARGURA, ALTURA), pos(0, 0), color(20, 30, 60), opacity(0.12), fixed(), z(59)]); // céu fechado
+  } else if (tipo === "neblina") {
+    for (let i = 0; i < 7; i++) {
+      const n = add([rect(rand(220, 380), rand(50, 90), { radius: 40 }), pos(rand(-100, LARGURA), rand(0, ALTURA - 60)), color(235, 240, 250), opacity(0.13), fixed(), z(60), { v: rand(8, 22) }]);
+      n.onUpdate(() => { n.pos.x += n.v * dt(); if (n.pos.x > LARGURA + 20) n.pos.x = -n.width - 20; });
+    }
+  }
+}

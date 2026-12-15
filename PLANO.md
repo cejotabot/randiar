@@ -43,6 +43,11 @@
 - Bloco novo **`y`** (bloco fraco): quebra com qualquer mordida (o `x` continua só com a super mordida).
 - **Toca Secreta** (osso dourado + casinha) nos Picos Ventosos: plugue de bloco fraco e túnel baixo, só passa quebrando o bloco e **escorregando**. Primeira sala que exige a escorregada.
 
+## Sexta leva (feita, falta jogar no celular)
+- **Cofre** na casinha: com o cachorro perto dela, abra o menu > Itens e guarde ou retire as moedas (moedas no cofre não vão para a sacola ao desmaiar).
+- **Vender** itens na loja por metade do preço.
+- **Clima** visual (chuva na Trilha e no Poço; neblina nos Picos, Ponte do Céu e Mirante), com opção para desligar em Opções (`clima:` em `src/mundo.js`).
+
 ## Como evoluir (receitas)
 | Quero... | Mexer em... |
 |---|---|
