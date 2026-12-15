@@ -22,7 +22,7 @@
     #acoes { right: calc(var(--m) + env(safe-area-inset-right)); }
     body.jogando #dpad, body.jogando #acoes { display: block; }
     .seta, .btn { position: absolute; width: var(--b); height: var(--b); display: flex; flex-direction: column;
-      align-items: center; justify-content: center; color: #fff; font: bold clamp(16px, 6vh, 24px)/1 sans-serif;
+      align-items: center; justify-content: center; color: #fff; font: bold clamp(24px, 10vh, 38px)/1 sans-serif;
       border: 2px solid rgba(255,255,255,.55); background: rgba(255,255,255,.2); box-sizing: border-box; }
     .seta { pointer-events: none; border-radius: 12px; font-size: 22px; }
     .btn { border-radius: 50%; }
@@ -144,10 +144,10 @@
     <div class="seta" id="baixo">▼</div>
   </div>
   <div id="acoes">
-    <div class="btn" id="item">△<small>ITEM</small></div>
-    <div class="btn" id="morder">□<small>MORDE</small></div>
-    <div class="btn" id="dash">○<small>DASH</small></div>
-    <div class="btn" id="pulo">✕<small>PULA</small></div>
+    <div class="btn" id="item" role="button" aria-label="Usar item">△</div>
+    <div class="btn" id="morder" role="button" aria-label="Morder">□</div>
+    <div class="btn" id="dash" role="button" aria-label="Dash">○</div>
+    <div class="btn" id="pulo" role="button" aria-label="Pular">✕</div>
   </div>
   <div id="dica"></div>
 

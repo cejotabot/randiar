@@ -59,7 +59,7 @@ G.wait = (t, f) => esperas.push([relogio + t, f]);
 G.onKeyPress = () => {}; G.onKeyRelease = () => {};
 G.isKeyDown = () => false;
 G.onLoad = (f) => setTimeout(f, 0);
-G.loadSprite = () => {}; G.setGravity = () => {}; G.camPos = () => {}; G.shake = () => {};
+G.loadSprite = () => {}; G.setGravity = () => {}; G.camPos = () => {}; G.setCamPos = () => {}; G.shake = () => {};
 G.dt = () => 0.016; G.time = () => relogio;
 G.rand = (a, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
 G.clamp = (v, a, b) => Math.max(a, Math.min(b, v));

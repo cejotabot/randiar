@@ -11,12 +11,16 @@ import "./motor.js";   // (precisa ser o primeiro: liga o Kaplay)
 import "./assets.js";
 import "./cenas.js";
 import { jogo, salvar, carregar } from "./estado.js";
+import { SALAS } from "./mundo.js";
 import { iniciarSom } from "./sons.js";
 import { $ } from "./entrada.js";
 import { ligarInterface, abrirMenu, ui } from "./interface.js";
 import { ligarBotoesTelaCheia, entrarTelaCheia } from "./telacheia.js";
 
 // ao sair do jogo (trocar de aba/app): salva e pausa
+// para depurar no navegador (F12): window.moleques.jogo, window.moleques.ui
+window.moleques = { jogo, ui, SALAS };
+
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) return;
   salvar();

@@ -52,7 +52,7 @@ export function criarMapa(ctx) {
     if (ch === "x") {
       if (jogo.quebradas.includes(chave)) { celulas[l][c] = " "; return; }
       add([
-        pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "rachada", { chave, l, c },
+        pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "rachada", { chave, lin: l, col: c }, // (não usar "c" ou "l" como nome: o Kaplay já tem um método c())
         {
           draw() {
             drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(120, 105, 95) });

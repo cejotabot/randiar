@@ -142,7 +142,7 @@ export function criarJogador(ctx) {
   }
   function quebrarParede(r) {
     if (!r.exists()) return;
-    ctx.celulas[r.l][r.c] = " ";
+    ctx.celulas[r.lin][r.col] = " ";
     jogo.quebradas.push(r.chave);
     faiscas(r.pos.x + T / 2, r.pos.y + T / 2, [180, 160, 140], 10);
     tocar("acerto");
@@ -246,7 +246,7 @@ export function criarJogador(ctx) {
 
   // ---------- A CADA QUADRO ----------
   let perto = null;               // casinha ou loja ao alcance
-  const cam = { x: 0, y: 0, frente: 0 };
+  const cam = { x: 0, y: 0, frente: 0, foco: jogador.pos.y - 20 };
   const alvoY = () => (altura <= ALTURA ? altura - ALTURA / 2 : clamp(jogador.pos.y - 20, ALTURA / 2, altura - ALTURA / 2));
   const alvoX = () => clamp(jogador.pos.x + cam.frente, LARGURA / 2, Math.max(largura - LARGURA / 2, LARGURA / 2));
   cam.x = alvoX(); cam.y = alvoY();
@@ -399,14 +399,19 @@ export function criarJogador(ctx) {
     // --- câmera segue o jogador (olhando um pouco para frente), sem sair da sala ---
     cam.frente += ((p.agachado ? 0 : jogador.dir * 50) - cam.frente) * Math.min(1, d * 3);
     cam.x += (alvoX() - cam.x) * Math.min(1, d * 8);
-    // caindo: a câmera olha para baixo e anda mais rápido (senão o cachorro cai para fora da tela)
-    const olharBaixo = jogador.vel.y > 250 ? Math.min(jogador.vel.y * 0.12, 100) : 0;
-    cam.y += (alvoY() + olharBaixo - cam.y) * Math.min(1, d * (jogador.vel.y > 250 ? 12 : 6));
-    if (altura > ALTURA) { // o cachorro nunca sai do meio da tela, por mais rápido que caia ou suba
-      cam.y = clamp(cam.y, jogador.pos.y - 110, jogador.pos.y + 110);
+    if (altura > ALTURA) { // só salas altas mexem a câmera na vertical (nas baixas ela fica parada)
+      // pulinhos não mexem a câmera: ela só acompanha quando o cachorro pousa ou sai da "zona morta"
+      const y = jogador.pos.y - 20;
+      if (noChao) cam.foco = y;
+      else if (y < cam.foco - 70) cam.foco = y + 70;
+      else if (y > cam.foco + 70) cam.foco = y - 70;
+      const caindoRapido = jogador.vel.y > 250;
+      const alvo = clamp(cam.foco, ALTURA / 2, altura - ALTURA / 2);
+      cam.y += (alvo - cam.y) * Math.min(1, d * (caindoRapido ? 12 : 6));
+      cam.y = clamp(cam.y, jogador.pos.y - 130, jogador.pos.y + 130); // nunca perde o cachorro de vista
       cam.y = clamp(cam.y, ALTURA / 2, altura - ALTURA / 2);
-    }
-    camPos(Math.round(cam.x), Math.round(cam.y));
+    } else cam.y = alvoY();
+    setCamPos(Math.round(cam.x), Math.round(cam.y));
     ctx.aoMoverCamera(cam);
 
     // onde estou no mundo (para o mapa)
