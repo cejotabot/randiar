@@ -1,5 +1,7 @@
 # Plano de desenvolvimento — Jogo dos Moleques
 
+> Para avaliar com os meninos: veja **IDEIAS_PARA_AVALIAR.md** (ideias completas com caixinhas para marcar).
+
 Última atualização: depois da "noite de jogabilidade" (organização em módulos, controles novos, abertura).
 
 ## Onde estamos
