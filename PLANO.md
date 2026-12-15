@@ -128,3 +128,7 @@ Achados da avaliação independente (ainda por fazer):
 - Sons gerados por código (WebAudio), sem arquivos.
 - Moedas só de inimigos (mais difícil = mais moedas).
 - Código sem "build": abrir o index.html por um servidor simples já funciona.
+
+## Lote 12 — desenhos individuais
+- `python3 tools/separar_individuais.py` gera `assets/individuais/` (um PNG por quadro, em `caes/ robos/ cenarios/ efeitos/ icones/ mundo/`, nomes tipo `03_andar1.png`). O jogo NÃO usa essa pasta; é só para conferir e guardar.
+- Corrigido: o soldado tinha faixas de título ("PARADO", "ATACAR – TIRO") coladas no topo dos quadros; limpas na prancha `assets/novos/soldado_anim.png`.
