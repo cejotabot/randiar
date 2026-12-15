@@ -26,6 +26,9 @@ function marcarTelaCheia() {
   document.body.classList.toggle("cheia", telaCheiaAtiva());
 }
 export function ligarBotoesTelaCheia() {
+  // iPhone/iPad no Safari (fora do app instalado): mostra como instalar para ter tela cheia
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios && !navigator.standalone) document.body.classList.add("ios-navegador");
   document.addEventListener("fullscreenchange", marcarTelaCheia);
   document.addEventListener("webkitfullscreenchange", marcarTelaCheia);
   for (const botao of document.querySelectorAll(".botaoTelaCheia")) {
