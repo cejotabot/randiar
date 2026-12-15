@@ -116,13 +116,14 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     e.onDestroy(() => (preenchimento.width = 0));
   }
 
-  // soco do bruto: o punho é uma caixa na frente dele por um instante
+  // soco do bruto: o punho é uma caixa INVISÍVEL na frente dele por um instante (o visual é a faísca)
   const alcanceSoco = tipo === "chefe" ? 70 : 38;
   function socar() {
     tocar("soco");
+    efeito("faisca_acerto", e.pos.x + e.dir * alcanceSoco, e.pos.y, tipo === "chefe" ? 110 : 70, 0.25);
     e.punho = add([
       rect(tipo === "chefe" ? 60 : 34, tipo === "chefe" ? 60 : 30), pos(e.pos.add(e.dir * alcanceSoco, 0)), anchor("center"),
-      color(255, 140, 40), opacity(0.6), area(), "soco", { dano: 2, doenca: "pane", chance: 0.5 },
+      opacity(0), area(), "soco", { dano: 2, doenca: "pane", chance: 0.5 },
     ]);
     e.punho.onUpdate(() => {
       if (!e.exists()) return destroy(e.punho);
