@@ -9,11 +9,11 @@ import {
   CAIXA_W, CAIXA_H, CAIXA_BAIXO, ANIM_CAO, ARTE_OLHA_ESQUERDA, FOME_POR_GOLPE, FOME_SUPER, SUPER_SEGURAR, DOENCA_DURACAO, DOENCAS,
   LARGURA, ALTURA, JEITOS, DIFICULDADES,
 } from "./config.js";
-import { jogo, usando } from "./estado.js";
+import { jogo, usando, sessao, salvar } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso, dica, vibrar, ui } from "./interface.js";
 import { toque, pegou, soltou } from "./entrada.js";
-import { faiscas, poeira, efeito } from "./efeitos.js";
+import { faiscas, poeira, efeito, numeroFlutuante } from "./efeitos.js";
 
 export function criarJogador(ctx) {
   const { id, sala, entrada, grupos, marcas, W, H, largura, altura } = ctx;
@@ -41,7 +41,7 @@ export function criarJogador(ctx) {
     atordoado: 0, tempoPane: 3,
     coyote: 0, bufferPulo: 0, subindo: false, tempoNoAr: 0,
     empurrao: 0, invencivel: 0, caindo: false,
-    combo: 0, comboT: 0, dashV: 0,   // combo de mordidas; direção vertical do dash no ar (-1 cima, 1 baixo)
+    combo: 0, comboT: 0, dashV: 0, ultimoChao: null,   // combo de mordidas; direção vertical do dash no ar (-1 cima, 1 baixo)
   };
   ctx.saindo = ctx.saindo || false;
   p.invencivel = 1.2; // ao entrar na sala: um respiro (ninguém nasce já levando soco)
@@ -143,6 +143,7 @@ export function criarJogador(ctx) {
     g.onCollide("inimigo", (e) => {
       if (acertados.has(e)) return;
       acertados.add(e);
+      numeroFlutuante(e.pos.x, e.pos.y - 20, dano, ehSuper ? [255, 230, 100] : ehCombo ? [255, 150, 90] : [255, 255, 255]);
       e.tomarDano(dano, ehSuper || ehCombo ? 2.5 : 1);
       if (ehSuper && e.exists() && e.atordoar) e.atordoar(2); // a super mordida deixa o robô tonto: dá tempo de morder mais
       jogo.fome = Math.min(100, jogo.fome + FOME_POR_GOLPE * jeito.fomeK);
@@ -181,6 +182,7 @@ export function criarJogador(ctx) {
     // combo: 3 mordidas seguidas; a 3ª é mais forte e empurra o robô longe
     p.combo = p.comboT > 0 ? p.combo + 1 : 1;
     const ehCombo = p.combo >= 3;
+    ui.combo = p.combo;            // (o HUD mostra "COMBO x2", "COMBO x3")
     if (ehCombo) p.combo = 0;
     p.comboT = 0.7;
     p.mordidaEspera = 0.28 * jeito.espera;
@@ -263,6 +265,17 @@ export function criarJogador(ctx) {
     ctx.saindo = true;
     jogo.vida = jogo.vidaMax;
     jogo.doenca = null; jogo.doencaT = 0;
+    // 3 desmaios na mesma sala: o jogo dá uma ajudinha (escudo) na volta
+    sessao.mortes[id] = (sessao.mortes[id] || 0) + 1;
+    if (sessao.mortes[id] >= 3) { sessao.mortes[id] = 0; sessao.ajuda = true; }
+    // modo difícil: perde metade das moedas, que ficam numa sacola onde caiu
+    if (jogo.dificuldade === "dificil" && jogo.moedas > 1) {
+      const perdeu = Math.floor(jogo.moedas / 2);
+      const lugar = p.ultimoChao || { x: jogador.pos.x, y: jogador.pos.y };
+      jogo.moedas -= perdeu;
+      jogo.sacola = { sala: id, x: lugar.x, y: lugar.y + 4, moedas: perdeu };
+    }
+    salvar();
     const alvo = jogo.casinha ? { id: jogo.casinha.sala, entrada: "H" } : { id: "vila", entrada: "@" };
     aviso("Você desmaiou...", "Voltando para a casinha");
     wait(0.9, () => go("sala", alvo));
@@ -301,6 +314,8 @@ export function criarJogador(ctx) {
     p.atordoado = Math.max(0, p.atordoado - d);
     p.bufferPulo = Math.max(0, p.bufferPulo - d);
     p.comboT = Math.max(0, p.comboT - d);
+    ui.comboT = p.comboT;
+    if (p.comboT <= 0) ui.combo = 0;
     if (jogo.buffCarne > 0) jogo.buffCarne = Math.max(0, jogo.buffCarne - d);
     if (jogo.buffEscudo > 0) jogo.buffEscudo = Math.max(0, jogo.buffEscudo - d);
     if (jogo.buffIma > 0) jogo.buffIma = Math.max(0, jogo.buffIma - d);
@@ -314,7 +329,10 @@ export function criarJogador(ctx) {
     }
 
     const noChao = jogador.isGrounded();
-    if (noChao) { p.dashLivre = true; p.coyote = COYOTE; p.tempoNoAr = 0; }
+    if (noChao) {
+      p.dashLivre = true; p.coyote = COYOTE; p.tempoNoAr = 0;
+      if (ctx.solidoEm(jogador.pos.x, jogador.pos.y + CAIXA_H / 2 + 4)) p.ultimoChao = { x: jogador.pos.x, y: jogador.pos.y }; // onde pisou por último (a sacola cai aí)
+    }
     else {
       p.coyote = Math.max(0, p.coyote - d);
       p.tempoNoAr += d;
@@ -476,6 +494,10 @@ export function criarJogador(ctx) {
     go("sala", { id: porta.destino.para, entrada: porta.destino.entrada });
   });
   jogador.onCollide("item", (it) => ctx.pegarItem(it));
+  jogador.onCollide("sacola", (s) => {
+    jogo.moedas += s.moedas; jogo.sacola = null; destroy(s);
+    tocar("moeda"); aviso("Moedas de volta!", "+" + s.moedas);
+  });
   jogador.onCollide("moeda", (m) => { jogo.moedas += m.valor; tocar("moeda"); destroy(m); });
   jogador.onCollide("coracao", (c) => {
     destroy(c);

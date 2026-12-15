@@ -189,6 +189,24 @@ passo("zoom, opções e amuletos", () => {
   for (const k of ["morder", "morder", "morder"]) { clique("morder"); E.tick(30); clique("morder", "pointerup"); }
   jogo.dificuldade = "normal";
 });
+passo("sacola e ajuda (modo difícil)", () => {
+  const jogo = G.moleques.jogo;
+  G.go("sala", { id: "vila", entrada: "@" }); E.tick(5);
+  jogo.dificuldade = "dificil"; jogo.moedas = 100; jogo.amuletos.usa = []; // (sem medalha: ela seguraria o 1º golpe)
+  const jj = G.get("jogador")[0];
+  for (let i = 0; i < 3; i++) { // desmaia 3 vezes: a 1ª deixa uma sacola; a 3ª liga a ajudinha
+    G.go("sala", { id: "vila", entrada: "@" }); E.tick(5);
+    jogo.buffEscudo = 0; const j2 = G.get("jogador")[0]; E.tick(90); // (passa o respiro de quando entra na sala)
+    E.emitir(j2, "inimigo", { dano: 9, pos: { x: j2.pos.x + 5, y: j2.pos.y } }); // golpe que desmaia
+    E.tick(80);
+  }
+  if (!jogo.sacola) throw new Error("não criou a sacola");
+  G.go("sala", { id: jogo.sacola.sala, entrada: "@" }); E.tick(5);
+  const sac = G.get("sacola")[0]; if (!sac) throw new Error("sacola não apareceu na sala");
+  E.emitir(G.get("jogador")[0], "sacola", sac); E.tick(2);
+  if (jogo.sacola) throw new Error("não pegou a sacola");
+  jogo.dificuldade = "normal";
+});
 passo("chefão", () => {
   G.go("sala", { id: "arena", entrada: "1" }); E.tick(10);
   const j = G.get("jogador")[0]; const c = G.get("inimigo").find((o) => o.tipo === "chefe");

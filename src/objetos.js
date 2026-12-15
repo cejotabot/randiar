@@ -54,6 +54,20 @@ function criarColetavel(ctx, x, y, tag, valor) {
   });
 }
 
+// A sacola das moedas perdidas (modo difícil): pegue de volta no lugar onde desmaiou!
+export function criarSacola(ctx, x, y, moedas) {
+  const s = add([pos(x, y), anchor("center"), area({ shape: new Rect(vec2(0, 0), 30, 30) }), z(20), "sacola", {
+    moedas,
+    draw() {
+      drawCircle({ pos: vec2(0, 4), radius: 12, color: rgb(170, 120, 55), outline: { width: 2, color: rgb(80, 50, 20) } });
+      drawRect({ pos: vec2(-6, -12), width: 12, height: 5, color: rgb(200, 60, 50) });
+      drawCircle({ pos: vec2(0, 4), radius: 5, color: rgb(255, 215, 80) });
+    },
+  }]);
+  s.onUpdate(() => (s.pos.y = y + Math.sin(time() * 4) * 2));
+  return s;
+}
+
 // ---------- ITENS ESPECIAIS (poderes, ossos...) ----------
 export function criarItem(ctx, info, idItem, x, y) {
   const it = add([

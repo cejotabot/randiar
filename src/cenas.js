@@ -1,6 +1,6 @@
 // CENAS: a sala (onde se joga) e o fim do jogo.
 import { LARGURA, ALTURA, ESTILOS, T } from "./config.js";
-import { jogo, salvar, reiniciarJogo } from "./estado.js";
+import { jogo, salvar, reiniciarJogo, sessao } from "./estado.js";
 import { SALAS } from "./mundo.js";
 import { aviso, dica, ui, pausarJogo } from "./interface.js";
 import { limparEntrada } from "./entrada.js";
@@ -8,7 +8,7 @@ import { aparecerDevagar } from "./efeitos.js";
 import { criarMapa } from "./mapa.js";
 import { criarJogador } from "./jogador.js";
 import { criarHud } from "./hud.js";
-import { pegarItem } from "./objetos.js";
+import { pegarItem, criarSacola } from "./objetos.js";
 
 // Uma única cena serve para todas as salas. `entrada` diz por onde o cachorro chegou:
 //   "@" = início do jogo, "H" = casinha, ou o número de uma saída (1 a 9)
@@ -60,6 +60,13 @@ scene("sala", ({ id, entrada }) => {
   criarJogador(ctx);
   criarHud();
   aparecerDevagar();
+  if (jogo.sacola && jogo.sacola.sala === id) criarSacola(ctx, jogo.sacola.x, jogo.sacola.y, jogo.sacola.moedas);
+  // ajuda automática: depois de desmaiar 3 vezes na mesma sala, vem um escudo de brinde
+  if (sessao.ajuda) {
+    sessao.ajuda = false;
+    jogo.buffEscudo = 15;
+    aviso("Ajudinha!", "Escudo de 15 segundos para tentar de novo", 4000);
+  }
   if (ui.menuAberto || ui.lojaAberta) pausarJogo(true); // (menu aberto durante a troca de sala: a sala nova nasce pausada)
   // dicas de quem está começando (só aparecem uma vez)
   if (id === "vila" && !jogo.coletados.includes("dica:inicio")) {

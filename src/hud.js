@@ -1,6 +1,7 @@
 // HUD: vidas, barra de fome, moedas, itens e doença. Fica parado na tela.
 import { jogo } from "./estado.js";
 import { FOME_SUPER } from "./config.js";
+import { ui } from "./interface.js";
 
 export function criarHud() {
   const PIPS = 12; // máximo de vidas que cabem (só aparecem `vidaMax`)
@@ -13,6 +14,7 @@ export function criarHud() {
   add([rect(2, 10), pos(12 + FOME_SUPER, 28), color(255, 255, 255), fixed(), z(102)]); // marca da super mordida (super mordida)
   const textoMoedas = add([text("", { size: 14 }), pos(12, 42), fixed(), color(255, 220, 90), z(100)]);
   const textoItens = add([text("", { size: 12 }), pos(12, 60), fixed(), color(230, 230, 230), z(100)]);
+  const textoCombo = add([text("", { size: 18 }), pos(12, 94), fixed(), color(255, 170, 70), z(100)]);
   const textoStatus = add([text("", { size: 12 }), pos(12, 76), fixed(), color(255, 150, 80), z(100)]);
   pips[0].onUpdate(() => {
     pips.forEach((pp, i) => {
@@ -31,5 +33,6 @@ export function criarHud() {
     if (jogo.buffIma > 0) status.push(`IMA ${Math.ceil(jogo.buffIma)}s`);
     if (jogo.dificuldade === "treino") status.push("TREINO");
     textoStatus.text = status.join("  ");
+    textoCombo.text = ui.combo >= 2 && ui.comboT > 0 ? `COMBO x${ui.combo}` : "";
   });
 }

@@ -1,5 +1,6 @@
 // EFEITOS: faíscas, poeira, o balanço dos bonecos e a transição entre salas.
 import { LARGURA, ALTURA } from "./config.js";
+import { opcoes } from "./opcoes.js";
 
 // Faíscas que pulam e somem (acertos, itens, explosões)
 export function faiscas(x, y, cor = [255, 255, 255], n = 6) {
@@ -25,6 +26,19 @@ export function efeito(nome, x, y, tamanho = 48, dur = 0.35) {
     e.scale = vec2((tamanho / 128) * (0.4 + 0.8 * k));  // cresce
     e.opacity = 1 - k * k;                              // some
     if (e.t <= 0) destroy(e);
+  });
+}
+
+// Número de dano que sobe e some (o jogador pode desligar nas opções)
+export function numeroFlutuante(x, y, valor, cor = [255, 255, 255]) {
+  if (!opcoes.numeros) return;
+  const n = add([text(String(Math.round(valor * 10) / 10), { size: 14 }), pos(x, y - 16), anchor("center"), color(...cor), opacity(1), z(60), { t: 0.7 }]);
+  n.onUpdate(() => {
+    const d = dt();
+    n.t -= d;
+    n.pos.y -= 42 * d;
+    n.opacity = Math.max(0, n.t / 0.7);
+    if (n.t <= 0) destroy(n);
   });
 }
 

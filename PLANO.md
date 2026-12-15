@@ -29,6 +29,11 @@
 - Amuletos (compra única na loja, 2 equipados no menu > Itens): Coleira da Sorte, Bandana Veloz, Botinhas de Mola, Medalha Valente.
 - Mais 2 lojas (Mina e Picos).
 
+## Terceira leva (feita, falta jogar no celular)
+- Números de dano voando nos robôs (dá para desligar em Opções) e medidor "COMBO x2/x3" no HUD.
+- Ajuda automática: depois de desmaiar 3 vezes na mesma sala, a volta vem com escudo de 15 s.
+- Modo Cão de aço (difícil): ao desmaiar perde metade das moedas, que ficam numa sacola onde pisou por último; pegue de volta.
+
 ## Como evoluir (receitas)
 | Quero... | Mexer em... |
 |---|---|

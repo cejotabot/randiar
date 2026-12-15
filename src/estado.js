@@ -25,10 +25,14 @@ export function novoJogo(personagem = "rottweiler") {
     buffCarne: 0,           // segundos de força extra
     buffEscudo: 0,          // segundos de escudo (sem dano)
     buffIma: 0,             // segundos de ímã de moedas
+    sacola: null,           // moedas perdidas ao desmaiar no modo difícil: { sala, x, y, moedas }
     amuletos: { tem: [], usa: [] },   // amuletos comprados e os equipados (máximo MAX_AMULETOS)
     dificuldade: "normal",  // "facil", "normal", "dificil" ou "treino" (veja DIFICULDADES em config.js)
   };
 }
+
+// coisas só desta sessão (não vão para o save)
+export const sessao = { mortes: {}, ajuda: false };
 
 // o amuleto está equipado?
 export const usando = (id) => jogo.amuletos.usa.includes(id);
@@ -75,6 +79,8 @@ export function carregar() {
     if (s.facil && !s.dificuldade) jogo.dificuldade = "facil";   // saves antigos tinham só "modo fácil"
     if (!DIFICULDADES[jogo.dificuldade]) jogo.dificuldade = "normal";
     jogo.buffEscudo = 0; jogo.buffIma = 0;
+    const sc = s.sacola;
+    if (!(sc && SALAS[sc.sala] && Number.isFinite(sc.x) && Number.isFinite(sc.y) && sc.moedas > 0)) jogo.sacola = null;
     const am = s.amuletos || {};
     const tem = (Array.isArray(am.tem) ? am.tem : []).filter((k) => AMULETOS[k]);
     jogo.amuletos = { tem, usa: (Array.isArray(am.usa) ? am.usa : []).filter((k) => tem.includes(k)).slice(0, MAX_AMULETOS) };
