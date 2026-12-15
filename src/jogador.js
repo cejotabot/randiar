@@ -91,6 +91,7 @@ export function criarJogador(ctx) {
   jogador.onGround(() => {
     jogador.pulos = 0; p.dashLivre = true; p.subindo = false;
     if (p.tempoNoAr > 0.25) poeira(jogador.pos.x, jogador.pos.y + CAIXA_H / 2, 5); // pousou de longe
+    if (p.tempoNoAr > 0.25) efeito("fx_poeira", jogador.pos.x, jogador.pos.y + CAIXA_H / 2 - 8, 64, 0.4);
     p.tempoNoAr = 0;
   });
 
@@ -333,7 +334,11 @@ export function criarJogador(ctx) {
     ui.comboT = p.comboT;
     if (p.comboT <= 0) ui.combo = 0;
     if (jogo.buffCarne > 0) jogo.buffCarne = Math.max(0, jogo.buffCarne - d);
-    if (jogo.buffEscudo > 0) jogo.buffEscudo = Math.max(0, jogo.buffEscudo - d);
+    if (jogo.buffEscudo > 0) {
+      jogo.buffEscudo = Math.max(0, jogo.buffEscudo - d);
+      p.bolhaT = (p.bolhaT || 0) - d;
+      if (p.bolhaT <= 0) { p.bolhaT = 0.45; efeito("fx_escudo", jogador.pos.x, jogador.pos.y, 80, 0.5); } // bolha azul pulsando
+    }
     if (jogo.buffIma > 0) jogo.buffIma = Math.max(0, jogo.buffIma - d);
     if (jogo.doenca) {
       jogo.doencaT -= d;
@@ -405,6 +410,7 @@ export function criarJogador(ctx) {
       hitbox(CAIXA_BAIXO);
       tocar("deslizar");
       poeira(jogador.pos.x, jogador.pos.y + CAIXA_BAIXO / 2, 4);
+      efeito("fx_poeira", jogador.pos.x - jogador.dir * 18, jogador.pos.y + CAIXA_BAIXO / 2 - 8, 56, 0.4);
     }
     if (p.agachado) {
       p.deslizaT -= d;
