@@ -1,10 +1,20 @@
 // GERADO por tools/processar_arte.py — não edite à mão.
 // Lista dos desenhos novos que já estão em assets/arte (o jogo só usa o que está aqui).
 export const ARTE = {
+ "amuleto_bandana": {
+  "h": 96,
+  "n": 1,
+  "w": 80
+ },
  "amuleto_botinhas": {
   "h": 83,
   "n": 1,
   "w": 96
+ },
+ "amuleto_coleira": {
+  "h": 96,
+  "n": 1,
+  "w": 91
  },
  "amuleto_medalha": {
   "h": 96,
@@ -24,7 +34,12 @@ export const ARTE = {
   "w": 150
  },
  "casinha": {
-  "h": 93,
+  "h": 92,
+  "n": 1,
+  "w": 96
+ },
+ "casinha_acesa": {
+  "h": 92,
   "n": 1,
   "w": 96
  },
@@ -39,6 +54,11 @@ export const ARTE = {
   "h": 150,
   "n": 18,
   "w": 150
+ },
+ "fragmento_coracao": {
+  "h": 96,
+  "n": 1,
+  "w": 81
  },
  "fundo_base": {
   "ext": "jpg",
@@ -186,6 +206,11 @@ export const ARTE = {
   "h": 96,
   "n": 1,
   "w": 85
+ },
+ "logo_randiar": {
+  "h": 411,
+  "n": 1,
+  "w": 640
  },
  "loja": {
   "h": 81,
