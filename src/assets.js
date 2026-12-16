@@ -19,3 +19,4 @@ for (const [nome, info] of Object.entries(ARTE)) {
 for (const k in PODERES) loadSprite("poder-" + k, `assets/ui/poder_${PODERES[k].icone}.png`);
 for (const n of ["moeda_pata", "coracao_vida", "osso_dourado", "carne"]) loadSprite("ui-" + n, `assets/ui/${n}.png`);
 for (const n of ["explosao_robo", "faisca_acerto", "brilho_cura"]) loadSprite("fx-" + n, `assets/efeitos/${n}.png`);
+

@@ -1,6 +1,6 @@
 // MONTAR A SALA: lê o desenho em letras (mundo.js) e cria chão, espinhos, inimigos, itens, portas...
 import { T } from "./config.js";
-import { jogo } from "./estado.js";
+import { jogo, sessao } from "./estado.js";
 import { criarInimigo } from "./inimigos.js";
 import { criarItem, criarCasinha, criarLoja } from "./objetos.js";
 import { SOLIDOS, ritmoEspinho } from "./terreno.js";
@@ -85,6 +85,38 @@ export function criarMapa(ctx) {
     });
   }
 
+  // serra em trilho: vai e volta até bater numa pedra (w = para os lados, z = para cima e para baixo), no máximo 4 quadradinhos
+  function criarSerra(l, c, vertical) {
+    const livre = (ll, cc) => ll >= 0 && ll < H && cc >= 0 && cc < W && !SOLIDOS.includes(celulas[ll][cc]) && !"123456789".includes(celulas[ll][cc]);
+    const ini = vertical ? l : c;
+    const ok = (k) => (vertical ? livre(k, c) : livre(l, k));
+    let a = ini, b = ini;
+    while (a > ini - 4 && ok(a - 1)) a--;
+    while (b < ini + 4 && ok(b + 1)) b++;
+    const pa = a * T + 16, pb = b * T + 16;
+    const serra = add([pos(vertical ? c * T + 16 : ini * T + 16, vertical ? ini * T + 16 : l * T + 16), anchor("center"), area({ shape: new Rect(vec2(-12, -12), 24, 24) }), "espinho", z(7), {
+      sentido: 1, giro: 0,
+      draw() {
+        const o = (vertical ? this.pos.y : this.pos.x);
+        drawLine({ p1: vertical ? vec2(0, pa - o) : vec2(pa - o, 0), p2: vertical ? vec2(0, pb - o) : vec2(pb - o, 0), width: 3, color: rgb(90, 90, 105), opacity: 0.8 });
+        drawCircle({ pos: vec2(0, 0), radius: 15, color: rgb(205, 210, 225) });
+        for (let k = 0; k < 8; k++) {
+          const ang = this.giro + k * Math.PI / 4;
+          drawTriangle({ p1: vec2(Math.cos(ang - 0.2) * 14, Math.sin(ang - 0.2) * 14), p2: vec2(Math.cos(ang) * 21, Math.sin(ang) * 21), p3: vec2(Math.cos(ang + 0.2) * 14, Math.sin(ang + 0.2) * 14), color: rgb(235, 235, 245) });
+        }
+        drawCircle({ pos: vec2(0, 0), radius: 4, color: rgb(70, 70, 85) });
+      },
+    }]);
+    serra.onUpdate(() => {
+      serra.giro += dt() * 14;
+      if (pb <= pa) return;
+      const eixo = vertical ? "y" : "x";
+      serra.pos[eixo] += serra.sentido * 80 * dt();
+      if (serra.pos[eixo] >= pb) { serra.pos[eixo] = pb; serra.sentido = -1; }
+      if (serra.pos[eixo] <= pa) { serra.pos[eixo] = pa; serra.sentido = 1; }
+    });
+  }
+
   function criarCelula(ch, l, c) {
     const x = c * T, y = l * T;
     const chave = `${id}:${c}:${l}`;
@@ -157,31 +189,8 @@ export function criarMapa(ctx) {
         },
       }]);
       e.onUpdate(() => { const r = ritmoEspinho(time(), c); e.ativo = r.ativo; e.aviso = !r.ativo && r.aviso; });
-    } else if (ch === "w") {
-      // serra em trilho: vai e volta pela linha até bater numa pedra
-      let c0 = c, c1 = c;
-      while (c0 - 1 >= 0 && !SOLIDOS.includes(celulas[l][c0 - 1]) && !"123456789".includes(celulas[l][c0 - 1])) c0--;
-      while (c1 + 1 < W && !SOLIDOS.includes(celulas[l][c1 + 1]) && !"123456789".includes(celulas[l][c1 + 1])) c1++;
-      c0 = Math.max(c0, c - 4); c1 = Math.min(c1, c + 4); // patrulha no máximo 4 quadradinhos para cada lado
-      const xa = c0 * T + 16, xb = c1 * T + 16, cy = y + 16;
-      const serra = add([pos(xa + (c - c0) * T, cy), anchor("center"), area({ shape: new Rect(vec2(-12, -12), 24, 24) }), "espinho", z(7), {
-        sentido: 1, giro: 0,
-        draw() {
-          drawLine({ p1: vec2(xa - this.pos.x, 0), p2: vec2(xb - this.pos.x, 0), width: 3, color: rgb(90, 90, 105), opacity: 0.8 }); // trilho
-          drawCircle({ pos: vec2(0, 0), radius: 15, color: rgb(205, 210, 225) });
-          for (let k = 0; k < 8; k++) {
-            const a = this.giro + k * Math.PI / 4;
-            drawTriangle({ p1: vec2(Math.cos(a - 0.2) * 14, Math.sin(a - 0.2) * 14), p2: vec2(Math.cos(a) * 21, Math.sin(a) * 21), p3: vec2(Math.cos(a + 0.2) * 14, Math.sin(a + 0.2) * 14), color: rgb(235, 235, 245) });
-          }
-          drawCircle({ pos: vec2(0, 0), radius: 4, color: rgb(70, 70, 85) });
-        },
-      }]);
-      if (xb > xa) serra.onUpdate(() => {
-        serra.giro += dt() * 14;
-        serra.pos.x += serra.sentido * 80 * dt();
-        if (serra.pos.x >= xb) { serra.pos.x = xb; serra.sentido = -1; }
-        if (serra.pos.x <= xa) { serra.pos.x = xa; serra.sentido = 1; }
-      }); else serra.onUpdate(() => { serra.giro += dt() * 14; });
+    } else if (ch === "w" || ch === "z") {
+      criarSerra(l, c, ch === "z");
     } else if (ch === "u") {
       const topo = l === 0 || celulas[l - 1][c] !== "u";
       add([pos(x, y), z(9), {
@@ -217,7 +226,11 @@ export function criarMapa(ctx) {
     } else if (LETRA_ROBO[ch]) {
       criarInimigo(ctx, LETRA_ROBO[ch], x + T / 2, y + T);
     } else if (ch === "C") {
-      if (!jogo.derrotados.includes(id)) criarInimigo(ctx, "chefe", x + T / 2, y + T, sala.chefe);
+      if (!jogo.derrotados.includes(id)) {
+        const boss = criarInimigo(ctx, "chefe", x + T / 2, y + T, sala.chefe);
+        const r = sessao.respawn; // (modo preview: ao reviver, o chefão continua com a vida que tinha)
+        if (ctx.entrada === "R" && r && r.id === id && r.bossVida > 0) boss.vida = Math.min(boss.vidaMax, r.bossVida);
+      }
     } else if (ch === "I") {
       const info = (sala.itens || [])[numItem];
       const idItem = `${id}:${numItem}`;
@@ -278,6 +291,10 @@ export function criarMapa(ctx) {
       const t = time() - t0;
       if (t < espera) return;
       lava.pos.x += (daDireita ? -1 : 1) * vel * dt();
+      if (sala.fuga.ate != null) { // a lava pára numa coluna (para não invadir a arena do chefão)
+        if (!daDireita) lava.pos.x = Math.min(lava.pos.x, sala.fuga.ate * T - larg);
+        else lava.pos.x = Math.max(lava.pos.x, sala.fuga.ate * T);
+      }
     });
   }
 

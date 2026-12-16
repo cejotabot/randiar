@@ -10,8 +10,9 @@
 import "./motor.js";   // (precisa ser o primeiro: liga o Kaplay)
 import "./assets.js";
 import "./cenas.js";
-import { jogo, salvar, carregar, desligarSave } from "./estado.js";
+import { jogo, salvar, carregar, desligarSave, prepararPreview, sessao } from "./estado.js";
 import { SALAS } from "./mundo.js";
+import { SALAS_PREVIEW, PRIMEIRA_PREVIEW } from "./preview.js";
 import { iniciarSom } from "./sons.js";
 import { $ } from "./entrada.js";
 import { ligarInterface, abrirMenu, ui } from "./interface.js";
@@ -22,7 +23,7 @@ import { ARTE } from "./arte.js";
 
 // ao sair do jogo (trocar de aba/app): salva e pausa
 // para depurar no navegador (F12): window.moleques.jogo, window.moleques.ui
-window.moleques = { jogo, ui, SALAS };
+window.moleques = { jogo, ui, SALAS, estado: { jogo, sessao, prepararPreview } };
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) return;
@@ -61,7 +62,17 @@ onLoad(() => {
   if (comecarQuandoPronto) comecarQuandoPronto();
 });
 
+// ?preview no endereço: uma sala de cada mundo com o chefão no fim, todos os poderes, nada é salvo,
+// e ao morrer volta um instante antes (veja src/preview.js e prepararPreview em estado.js)
+const MODO_PREVIEW = location.search.includes("preview");
+if (MODO_PREVIEW) Object.assign(SALAS, SALAS_PREVIEW);
+
 function comecar() {
+  if (MODO_PREVIEW) {
+    prepararPreview();
+    go("sala", { id: PRIMEIRA_PREVIEW, entrada: "@" });
+    return;
+  }
   // para testar tudo rápido: abra o jogo com ?teste no endereço (todos os poderes e moedas)
   if (location.search.includes("teste")) {
     desligarSave(); // (no modo teste nada é salvo)

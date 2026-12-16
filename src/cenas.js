@@ -1,6 +1,6 @@
 // CENAS: a sala (onde se joga) e o fim do jogo.
 import { LARGURA, ALTURA, ESTILOS, T } from "./config.js";
-import { jogo, salvar, reiniciarJogo, sessao } from "./estado.js";
+import { jogo, salvar, reiniciarJogo, sessao, prepararPreview } from "./estado.js";
 import { SALAS } from "./mundo.js";
 import { aviso, dica, ui, pausarJogo } from "./interface.js";
 import { limparEntrada } from "./entrada.js";
@@ -73,13 +73,16 @@ scene("sala", ({ id, entrada }) => {
   }
   if (ui.menuAberto || ui.lojaAberta) pausarJogo(true); // (menu aberto durante a troca de sala: a sala nova nasce pausada)
   // dicas de quem está começando (só aparecem uma vez)
-  if (id === "vila" && !jogo.coletados.includes("dica:inicio")) {
+  if (sessao.preview && id === "pv_floresta") aviso("PREVIEW", "10 mundos, 10 chefões. Todos os poderes. Se morrer, volta um instante antes.", 6000);
+  else if (id === "vila" && !jogo.coletados.includes("dica:inicio")) {
     jogo.coletados.push("dica:inicio");
     aviso("Bem-vindo!", "Joystick = andar  |  bola grande pula  |  □ morde  |  ○ dash  |  ✕ agacha  |  Perto da casinha ou da loja: joystick para CIMA", 7000);
   } else aviso(sala.nome, "", 2500); // mostra o nome do lugar ao entrar
   // dica de cada terreno novo, uma vez só (depois do nome da sala)
   const letras = sala.mapa.join("");
   const dicas = [
+    [!!sala.fuga, "fuga", "Corra!", "A lava vem atrás de você: vá para a saída sem parar"],
+    [!!sala.mare, "mare", "Maré de lava!", "Quando a lava sobe, fique nas plataformas altas"],
     [letras.includes("i"), "gelo", "Gelo!", "Escorrega: comece a frear antes da beirada"],
     [/[<>]/.test(letras), "esteira", "Esteira!", "Ela empurra você para o lado da seta"],
     [letras.includes("f"), "queda", "Chão que cai!", "Ele treme e cai: não fique parado. Depois volta"],
@@ -88,10 +91,8 @@ scene("sala", ({ id, entrada }) => {
     [letras.includes("v"), "ritmo", "Espinhos com ritmo!", "Ficam vermelhos antes de subir: espere e passe"],
     [!!sala.vento, "vento", "Vento!", "Empurra você no ar. Folhas voando avisam a rajada"],
     [!!sala.escuro, "escuro", "Escuro!", "Procure as tochas. Um lampião ajudaria muito..."],
-    [letras.includes("w"), "serra", "Serra em trilho!", "Vai e volta: espere ela passar e corra"],
+    [/[wz]/.test(letras), "serra", "Serra em trilho!", "Vai e volta: espere ela passar e corra"],
     [letras.includes("u"), "agua", "Água!", "PULA = braçada para cima. Olhe a barra azul: o fôlego acaba"],
-    [!!sala.fuga, "fuga", "Corra!", "A lava vem atrás de você: vá para a saída sem parar"],
-    [!!sala.mare, "mare", "Maré de lava!", "Quando a lava sobe, fique nas plataformas altas"],
   ];
   const nova = dicas.find(([tem, k]) => tem && !jogo.coletados.includes("dica:" + k));
   if (nova && id !== "vila") wait(2.7, () => { jogo.coletados.push("dica:" + nova[1]); aviso(nova[2], nova[3], 4000); });
@@ -111,6 +112,7 @@ scene("fim", () => {
     document.removeEventListener("keydown", recomecar);
     reiniciarJogo();
     salvar();
+    if (sessao.preview) { prepararPreview(); jogo.derrotados = []; go("sala", { id: "pv_floresta", entrada: "@" }); return; }
     go("sala", { id: "vila", entrada: "@" });
   };
   // espera um pouquinho para um toque sem querer não pular o fim

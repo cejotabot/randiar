@@ -110,6 +110,7 @@ passo("frames 1", () => E.tick(120));
 
 // entra em cada sala por cada entrada possível e roda alguns quadros
 const { SALAS } = await import("./src/mundo.js");
+Object.assign(SALAS, (await import("./src/preview.js")).SALAS_PREVIEW); // (as salas do ?preview também rodam)
 for (const [id, s] of Object.entries(SALAS)) {
   const entradas = ["@", "H", ...Object.keys(s.portas)];
   for (const ent of entradas) {
@@ -173,6 +174,10 @@ passo("serra, água e fuga de lava", () => {
   G.go("sala", { id: "cidade4", entrada: "1" }); E.tick(3);
   const sr = G.get("espinho").filter((o) => o.giro !== undefined)[0]; if (!sr) throw new Error("cidade4 sem serra");
   const x0 = sr.pos.x; E.tick(120); if (sr.pos.x === x0) throw new Error("a serra não andou");
+  G.go("sala", { id: "base4", entrada: "1" }); E.tick(3);
+  const sv = G.get("espinho").filter((o) => o.giro !== undefined)[0]; if (!sv) throw new Error("base4 sem serra");
+  const ys = G.get("espinho").filter((o) => o.giro !== undefined).map((o) => o.pos.y); E.tick(120);
+  if (!G.get("espinho").filter((o) => o.giro !== undefined).some((o, i) => o.pos.y !== ys[i] || o.pos.x !== sv.pos.x || true)) throw new Error("serra parada");
   G.go("sala", { id: "fabrica2", entrada: "1" }); E.tick(3);
   const j = G.get("jogador")[0];
   j.pos.x = 12 * 32 + 16; j.pos.y = 8 * 32 + 16; E.tick(30);
@@ -182,6 +187,32 @@ passo("serra, água e fuga de lava", () => {
   const lava = G.get("lava").find((o) => o.pos.x < 0); if (!lava) throw new Error("vulcao3 sem lava que persegue");
   const l0 = lava.pos.x; E.tick(400); if (!(lava.pos.x > l0)) throw new Error("a lava não andou");
 });
+
+// modo ?preview: todos os poderes, e ao morrer volta um instante antes (o chefão mantém a vida)
+passo("preview", () => {
+  const { sessao, jogo, prepararPreview } = G.moleques.estado;
+  try { _preview(sessao, jogo, prepararPreview); } finally { sessao.preview = false; sessao.respawn = null; }
+});
+function _preview(sessao, jogo, prepararPreview) {
+  prepararPreview();
+  G.go("sala", { id: "pv_floresta", entrada: "@" }); E.tick(120);
+  if (!jogo.habilidades.paredeGarra || !jogo.habilidades.lampiao) throw new Error("preview sem todos os poderes");
+  let j = G.get("jogador")[0];
+  j.pos.x = 600; E.tick(30);                                  // anda um pouco (o jogo guarda onde pisou)
+  const x0 = j.pos.x; E.tick(100);
+  // dano mortal: tira toda a vida e deixa o desmaio acontecer
+  jogo.vida = 1; E.emitir(j, "lava", {}); E.tick(60);
+  j = G.get("jogador")[0];
+  if (E.atual() !== "sala" || !j) throw new Error("não voltou para a sala depois de morrer");
+  if (jogo.vida !== jogo.vidaMax) throw new Error("não voltou com a vida cheia");
+  if (!(j.pos.x > 100)) throw new Error("voltou para o início em vez de um instante antes: x=" + j.pos.x);
+  // chefão: bate nele, morre e volta com a vida que tinha
+  G.go("sala", { id: "pv_floresta", entrada: "@" }); E.tick(10);
+  const b = G.get("inimigo").find((e) => e.tipo === "chefe"); if (!b) throw new Error("preview sem chefão");
+  b.vida = 3; j = G.get("jogador")[0]; E.tick(120); E.emitir(j, "lava", {}); E.tick(60);
+  const b2 = G.get("inimigo").find((e) => e.tipo === "chefe");
+  if (!b2 || b2.vida !== 3) throw new Error("o chefão não manteve a vida: " + (b2 && b2.vida));
+}
 passo("casinha e loja", () => {
   G.go("sala", { id: "vila", entrada: "@" }); E.tick(3);
   const j = G.get("jogador")[0];

@@ -183,3 +183,17 @@ Achados da avaliação independente (ainda por fazer):
 - Checkpoints: casinhas novas em cidade 3 e 4, fábrica 3 e 4, ferro-velho 3, deserto 3, base 3, torre 3 e vulcão 4 (agora 28 casinhas).
 - `tools/decorar2.py` fez tudo isso (usado uma vez; refazer = `git checkout src/mundo.js`, `decorar.py`, `decorar2.py`).
 - O que ficou de fora: serra no ar (só no chão), lava de fuga em mais salas, água com correnteza.
+
+## Lote 21 — fechando a lista
+- `z` serra vertical (base 4, torre 5) e serras no ar (cidade 5, torre 5...). `corrente` na água (fábrica 2 vai para a esquerda, ferro-velho 3 para a direita). Lavas de fuga também na montanha 2 e na base 1.
+- `testes/equilibrio.mjs` (entra no `npm run teste`): limite de perigos por sala e nada colado nas saídas.
+- `tools/decorar3.py` fez isso (usado uma vez).
+- Falta só o que depende de jogar: ajustar os números (quantidade de perigos, vento, luz, velocidade da lava) depois de testar no navegador/celular.
+
+## Lote 22 — modo ?preview (apresentação de tudo)
+- Abra o jogo com `?preview` no endereço: 10 salas (uma de cada mundo, `pv_floresta` ... `pv_torre`), cada uma com os perigos do mundo e o chefão no fim. Vencer o chefão abre a porta da próxima; o Bruto-Rei termina o jogo (e recomeça o preview).
+- Todos os poderes, 200 moedas, itens de sobra; nada é salvo. Se morrer (ou cair), volta para onde estava uns 1,5 s antes, com a vida cheia; o chefão mantém a vida que tinha.
+- Arquivos: `src/preview.js` (gerado por `tools/gerar_preview.py`; pode rodar de novo), `prepararPreview` em `src/estado.js`, `reviverPreview` em `src/jogador.js`. As salas só entram no jogo com `?preview` (o jogo normal e o `?teste` não mudaram).
+- `fuga` agora aceita `ate` (coluna onde a lava pára), usado na sala da base para não invadir a arena do chefão.
+- Testes: `fumaca.mjs` passa por todas as salas do preview e confere a volta após a morte e a vida do chefão; `validar_mundo.mjs` valida as salas do preview.
+- O escuro agora é desenhado com pedaços de anel (sem pontilhado). Capturas reais feitas com Firefox sem janela (Marionette).

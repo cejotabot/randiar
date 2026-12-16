@@ -1,6 +1,8 @@
 // Confere o mapa do mundo (src/mundo.js): saídas que combinam, itens contados, bichos em cima do chão.
 // Uso: node testes/validar_mundo.mjs
 import { SALAS } from "../src/mundo.js";
+import { SALAS_PREVIEW } from "../src/preview.js";
+Object.assign(SALAS, SALAS_PREVIEW); // (as salas do ?preview passam pelas mesmas regras)
 
 let ok = true;
 const erro = (...a) => { ok = false; console.log("ERRO:", ...a); };
@@ -64,7 +66,7 @@ for (const [id, s] of Object.entries(SALAS)) {
 }
 
 // todas as salas se alcançam
-const visto = new Set(["vila"]), fila = ["vila"];
+const visto = new Set(["vila", "pv_floresta"]), fila = ["vila", "pv_floresta"];
 while (fila.length) for (const d of Object.values(SALAS[fila.pop()].portas)) if (!visto.has(d.para)) { visto.add(d.para); fila.push(d.para); }
 for (const id of Object.keys(SALAS)) if (!visto.has(id)) erro("sala isolada:", id);
 

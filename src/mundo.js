@@ -10,8 +10,8 @@
 //   H  casinha de cachorro (descansar e salvar)   V  loja
 //   (chefões) a sala tem `chefe: "nome"` (veja CHEFES em config.js) e `trancas: { "2": "id_da_sala" }` (saída fechada até o chefão dessa sala cair).
 //   `final: true` = o chefão dessa sala acaba o jogo.  `secreta: true` = sala escondida (atrás de parede rachada: y = qualquer mordida, x = super mordida).
-//   Terrenos: i gelo (escorrega) | > < esteira | m mola | f chão que cai | a areia (devagar) | v espinho com ritmo | o tocha | w serra em trilho | u água (fôlego!)
-//   (opcional) `fuga: { vel, espera }` (parede de lava que persegue)  e  `mare: { ciclo, altura }` (lava que sobe e desce)
+//   Terrenos: i gelo (escorrega) | > < esteira | m mola | f chão que cai | a areia (devagar) | v espinho com ritmo | o tocha | w serra para os lados, z serra para cima e baixo | u água (fôlego!)
+//   (opcional) `corrente: -45` (empurra na água)  `fuga: { vel, espera }` (parede de lava que persegue)  e  `mare: { ciclo, altura }` (lava que sobe e desce)
 //   (opcional) `vento: { forca, ciclo, alterna, constante, dir }` (empurra no ar)  e  `escuro: true` (só se vê em volta do cachorro; o Lampião ajuda)
 //   1 a 9  saídas: levam para outra sala (veja `portas`). Ficam nas bordas do mapa:
 //          na parede da esquerda/direita, no teto (sai pra cima) ou no chão (sai pra baixo).
@@ -182,6 +182,7 @@ export const SALAS = {
       "========   ==============   ========   =======      ====",
     ],
     portas: { "1": { para: "montanha1", entrada: "2" }, "2": { para: "cume", entrada: "1" } },
+    fuga: { vel: 70, espera: 3 },
   },
   caverna1: {
     nome: "Caverna de Cristais", regiao: "caverna", origem: [328, 0],
@@ -402,6 +403,7 @@ export const SALAS = {
       "=================>>>>>>>============",
     ],
     portas: { "1": { para: "fabrica1", entrada: "2" }, "2": { para: "fabrica3", entrada: "1" } },
+    corrente: -45,
     itens: [{ fragmento: true }],
   },
   ferrovelho1: {
@@ -528,6 +530,7 @@ export const SALAS = {
       "======>>>>>>============================",
     ],
     portas: { "1": { para: "vulcao_chefe", entrada: "2" }, "2": { para: "base2", entrada: "1" } },
+    fuga: { vel: 90, espera: 3 },
   },
   base2: {
     nome: "Base dos Robos", regiao: "base", origem: [1432, 22],
@@ -696,7 +699,7 @@ export const SALAS = {
       "=                             I                    =",
       "=                            ===      ====         =",
       "=          I                                       =",
-      "=         ====          ======   ======            =",
+      "=         ====     w    ======   ======            =",
       "1                                                  2",
       "1        S  H    R   E     S     ^^      E         2",
       "======================>>>>>========<<<<<============",
@@ -730,7 +733,7 @@ export const SALAS = {
       "=                                          =",
       "5x                                         =",
       "5x                                         =",
-      "======                  ====               =",
+      "======                  ====    w          =",
       "=               I                          =",
       "=       ===== ====== ====   fffff          =",
       "1                                          2",
@@ -810,6 +813,7 @@ export const SALAS = {
       "=============<<<<<<<<============>>>>>==============",
     ],
     portas: { "1": { para: "ferrovelho2", entrada: "2" }, "2": { para: "ferrovelho4", entrada: "1" }, "5": { para: "ferrovelho_segredo", entrada: "1" } },
+    corrente: 45,
     itens: [{ fragmento: true }],
   },
   ferrovelho4: {
@@ -838,7 +842,7 @@ export const SALAS = {
       "=                                              =",
       "=                                              =",
       "=                I      I                      =",
-      "=               ===    ====                    =",
+      "=               ===    ====    w               =",
       "=                                              =",
       "=          ======  =====      =====            =",
       "1                                              2",
@@ -1039,7 +1043,7 @@ export const SALAS = {
       "=                                                  =",
       "=                        D                         =",
       "=                      D                           =",
-      "=                       ===                        =",
+      "=                  z    ===                        =",
       "=               I                                  =",
       "=              ==== fffff              ====        =",
       "1                                                  2",
@@ -1057,7 +1061,7 @@ export const SALAS = {
       "=                                      =",
       "=                                      =",
       "=                                      =",
-      "=                           ffff       =",
+      "=                      w    ffff       =",
       "=          I      I                    =",
       "=        =====  =====    ====          =",
       "1                                      2",
@@ -1149,9 +1153,9 @@ export const SALAS = {
       "=                                                  =",
       "=                               D         D        =",
       "=               I                                  =",
-      "=              ====                 ===            =",
+      "=              ====z                ===            =",
       "=                     I                            =",
-      "=           iiii    =====        iiii              =",
+      "=           iiii    =====        iiii    w         =",
       "1                                                  2",
       "1        vvv  H      vvv    T   T    ^^  G         2",
       "================iiiiii==============================",

@@ -48,7 +48,7 @@ export function criarJogador(ctx) {
     atordoado: 0, tempoPane: 3,
     coyote: 0, bufferPulo: 0, subindo: false, tempoNoAr: 0,
     empurrao: 0, invencivel: 0, caindo: false,
-    combo: 0, comboT: 0, dashV: 0, ultimoChao: null, gx: 0, ar: AR_BASE, arDano: 0, agua: false, gelo: false, areia: false, molaT: 0,
+    combo: 0, comboT: 0, dashV: 0, ultimoChao: null, hist: [], histT: 0, gx: 0, ar: jogo.habilidades.folego ? AR_FOLEGO : AR_BASE, arDano: 0, agua: false, gelo: false, areia: false, molaT: 0,
     superT: 0, mordV: 0, mordVT: 0, festaT: 0, duploT: 0, desmaiado: false, // (só para escolher a animação da folha 2)   // combo de mordidas; direção vertical do dash no ar (-1 cima, 1 baixo)
   };
   ctx.saindo = ctx.saindo || false;
@@ -59,6 +59,9 @@ export function criarJogador(ctx) {
     const meio = (g) => ((g.c0 + g.c1 + 1) / 2) * T;
     if (entrada === "@" && marcas["@"]) {
       return { x: marcas["@"].c * T + T / 2, y: (marcas["@"].l + 1) * T - CAIXA_H / 2 - 1, dir: 1, impulso: 0 };
+    }
+    if (entrada === "R" && sessao.respawn && sessao.respawn.id === id) { // (preview) volta onde estava um instante antes de morrer
+      return { x: sessao.respawn.x, y: sessao.respawn.y, dir: sessao.respawn.dir, impulso: 0 };
     }
     if (entrada === "H" && marcas.H) {
       return { x: marcas.H.c * T + T / 2 + 8, y: (marcas.H.l + 1) * T - CAIXA_H / 2 - 1, dir: 1, impulso: 0 };
@@ -292,8 +295,23 @@ export function criarJogador(ctx) {
     const f = add([rect(LARGURA, ALTURA), pos(0, 0), color(255, 0, 0), opacity(0.35), fixed(), z(150)]);
     f.onUpdate(() => { f.opacity -= dt() * 1.5; if (f.opacity <= 0) destroy(f); });
   }
+  // (preview) em vez de morrer, volta para onde estava uns 1,5 s antes, com a vida cheia (o chefão mantém a vida dele)
+  function reviverPreview() {
+    if (ctx.saindo) return;
+    ctx.saindo = true;
+    const agora = time();
+    const antigos = p.hist.filter((h) => agora - h.t >= 1.5);
+    const ponto = antigos.length ? antigos[antigos.length - 1] : p.hist[0] || { x: jogador.pos.x, y: jogador.pos.y, dir: jogador.dir };
+    const chefe = get("inimigo").find((e) => e.tipo === "chefe");
+    sessao.respawn = { id, x: ponto.x, y: ponto.y, dir: ponto.dir, bossVida: chefe ? chefe.vida : 0 };
+    jogo.vida = jogo.vidaMax; jogo.doenca = null; jogo.doencaT = 0;
+    tocar("dano");
+    aviso("Ops!", "Voltando um instante antes", 1200);
+    wait(0.6, () => go("sala", { id, entrada: "R" }));
+  }
   // zerou a vida: volta para a última casinha (ou o começo) com a vida cheia
   function desmaiar() {
+    if (sessao.preview) return reviverPreview();
     if (ctx.saindo) return;
     ctx.saindo = true;
     jogo.vida = jogo.vidaMax;
@@ -317,6 +335,7 @@ export function criarJogador(ctx) {
   // caiu num buraco ou na lava: perde 1 de vida e volta para a entrada da sala
   function cair() {
     if (p.caindo || ctx.saindo) return;
+    if (sessao.preview) return reviverPreview();
     p.caindo = true;
     const dif = DIFICULDADES[jogo.dificuldade] || DIFICULDADES.normal;
     if (dif.danoMax > 0 && jogo.buffEscudo <= 0) jogo.vida -= 1; // treino e escudo protegem da queda também
@@ -384,6 +403,16 @@ export function criarJogador(ctx) {
       if (jogador.pulos === 0 && p.coyote <= 0) jogador.pulos = 1;
     }
 
+    // (preview) guarda onde o cachorro esteve pisando firme, para voltar um instante antes de morrer
+    if (sessao.preview && noChao && !ctx.saindo) {
+      p.histT -= d;
+      if (p.histT <= 0) {
+        p.histT = 0.25;
+        p.hist.push({ x: jogador.pos.x, y: jogador.pos.y - 2, dir: jogador.dir, t: time() });
+        while (p.hist.length && time() - p.hist[0].t > 6) p.hist.shift();
+      }
+    }
+
     // --- terreno sob os pés: gelo, esteira, mola, chão que cai, areia ---
     const sob = noChao ? chaoSob(ctx, jogador) : null;
     p.areia = naAreia(ctx, jogador);
@@ -401,6 +430,7 @@ export function criarJogador(ctx) {
     const arMax = jogo.habilidades.folego ? AR_FOLEGO : AR_BASE;
     if (p.agua) {
       if (jogador.vel.y > 80) jogador.vel.y = 80;
+      if (ctx.sala.corrente && p.dashT <= 0) jogador.move(ctx.sala.corrente, 0); // correnteza: empurra para um lado (valor negativo = esquerda)
       p.ar -= d;
       if (p.ar <= 0) { p.arDano -= d; if (p.arDano <= 0) { p.arDano = 1.2; machucar(1, jogador.pos.x); aviso("Sem ar!", "Saia da água para respirar", 1200); } }
     } else { p.ar = Math.min(arMax, p.ar + d * 8); p.arDano = 0; }

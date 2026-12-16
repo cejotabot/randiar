@@ -35,7 +35,7 @@ export function novoJogo(personagem = "rottweiler") {
 }
 
 // coisas só desta sessão (não vão para o save)
-export const sessao = { mortes: {}, ajuda: false };
+export const sessao = { mortes: {}, ajuda: false, preview: false, respawn: null }; // preview = modo ?preview (veja src/preview.js)
 
 // a melhoria foi comprada?
 export const temMelhoria = (id) => jogo.melhorias.includes(id);
@@ -103,4 +103,14 @@ export function carregar() {
     if (!Number.isFinite(jogo.vida) || jogo.vida < 1) jogo.vida = jogo.vidaMax;
     jogo.vida = Math.min(jogo.vida, jogo.vidaMax);
   } catch (e) { /* sem save, tudo bem */ }
+}
+
+// MODO PREVIEW (?preview no endereço): todos os poderes, nada é salvo, e ao morrer volta um instante antes (veja jogador.js)
+export function prepararPreview() {
+  desligarSave();
+  sessao.preview = true; sessao.respawn = null;
+  for (const k in jogo.habilidades) jogo.habilidades[k] = true;
+  jogo.moedas = Math.max(jogo.moedas, 200);
+  jogo.itens = { racao: 5, vacina: 3, carne: 3, superRacao: 2, energia: 2, escudo: 2, ima: 1 };
+  jogo.fome = 100; jogo.casinha = null; jogo.sacola = null;
 }

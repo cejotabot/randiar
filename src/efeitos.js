@@ -143,7 +143,7 @@ export function criarEscuro(ctx, jogo) {
   const alvoRaio = () => {
     let r = (jogo.habilidades.lampiao ? 250 : 95) * (typeof ctx.sala.escuro === "number" ? ctx.sala.escuro : 1);
     const j = ctx.jogador;
-    if (j) for (const t of ctx.tochas || []) r = Math.max(r, r + Math.max(0, 1 - Math.hypot(t.x - j.pos.x, t.y - j.pos.y) / 240) * 140); // perto de uma tocha enxerga mais
+    if (j) for (const t of ctx.tochas || []) r = Math.max(r, r + Math.max(0, 1 - Math.hypot(t.x - j.pos.x, t.y - j.pos.y) / 220) * 90); // perto de uma tocha enxerga mais
     return r;
   };
   let raio = alvoRaio();
@@ -153,13 +153,19 @@ export function criarEscuro(ctx, jogo) {
       if (!j || !cam) return;
       raio += (alvoRaio() - raio) * Math.min(1, dt() * 3);
       const cx = j.pos.x - (cam.x - LARGURA / 2), cy = j.pos.y - (cam.y - ALTURA / 2);
-      const N = 10, L = 8, escuro = 0.94;
-      for (let i = 0; i < N; i++) { // a borda da luz vai escurecendo aos poucos
-        const f = (i + 1) / N;
-        drawCircle({ pos: vec2(cx, cy), radius: raio + i * L + L / 2, fill: false, outline: { width: L + 0.8, color: rgb(0, 0, 8) }, opacity: escuro * f * f });
-      }
-      const ini = raio + N * L;
-      for (let r = ini + 60; r < 1700; r += 120) drawCircle({ pos: vec2(cx, cy), radius: r, fill: false, outline: { width: 121, color: rgb(0, 0, 8) }, opacity: escuro });
+      // anéis feitos de pedacinhos (sem sobrepor, para não aparecer pontilhado): a borda da luz escurece aos poucos
+      const SEG = 36, N = 8, L = 9, escuro = 0.94;
+      const anel = (r0, r1, op) => {
+        for (let k = 0; k < SEG; k++) {
+          const a0 = (k / SEG) * Math.PI * 2, a1 = ((k + 1) / SEG) * Math.PI * 2;
+          drawPolygon({ pts: [
+            vec2(cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0), vec2(cx + Math.cos(a0) * r1, cy + Math.sin(a0) * r1),
+            vec2(cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1), vec2(cx + Math.cos(a1) * r0, cy + Math.sin(a1) * r0),
+          ], color: rgb(0, 0, 8), opacity: op });
+        }
+      };
+      for (let i = 0; i < N; i++) { const f = (i + 1) / N; anel(raio + i * L, raio + (i + 1) * L + 0.5, escuro * f * f); }
+      anel(raio + N * L, 1700, escuro);
     },
   }]);
 }
