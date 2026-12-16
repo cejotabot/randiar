@@ -88,6 +88,9 @@ scene("sala", ({ id, entrada }) => {
     [letras.includes("v"), "ritmo", "Espinhos com ritmo!", "Ficam vermelhos antes de subir: espere e passe"],
     [!!sala.vento, "vento", "Vento!", "Empurra você no ar. Folhas voando avisam a rajada"],
     [!!sala.escuro, "escuro", "Escuro!", "Procure as tochas. Um lampião ajudaria muito..."],
+    [letras.includes("w"), "serra", "Serra em trilho!", "Vai e volta: espere ela passar e corra"],
+    [letras.includes("u"), "agua", "Água!", "PULA = braçada para cima. Olhe a barra azul: o fôlego acaba"],
+    [!!sala.fuga, "fuga", "Corra!", "A lava vem atrás de você: vá para a saída sem parar"],
     [!!sala.mare, "mare", "Maré de lava!", "Quando a lava sobe, fique nas plataformas altas"],
   ];
   const nova = dicas.find(([tem, k]) => tem && !jogo.coletados.includes("dica:" + k));

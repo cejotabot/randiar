@@ -103,6 +103,14 @@ export function criarClima(tipo) {
       });
     }
     add([rect(LARGURA, ALTURA), pos(0, 0), color(20, 30, 60), opacity(0.12), fixed(), z(59)]); // céu fechado
+    // raios de vez em quando: clarão branco na tela
+    const clarao = add([rect(LARGURA, ALTURA), pos(0, 0), color(235, 240, 255), opacity(0), fixed(), z(62), { espera: rand(6, 12), t: 0 }]);
+    clarao.onUpdate(() => {
+      clarao.espera -= dt();
+      if (clarao.espera <= 0) { clarao.espera = rand(7, 14); clarao.t = 0.35; }
+      if (clarao.t > 0) { clarao.t -= dt(); clarao.opacity = clarao.t > 0.2 ? 0.55 : clarao.t > 0.12 ? 0.05 : clarao.t > 0 ? 0.35 : 0; }
+      else clarao.opacity = Math.max(0, clarao.opacity - dt() * 3);
+    });
   } else if (tipo === "neblina") {
     for (let i = 0; i < 7; i++) {
       const n = add([rect(rand(220, 380), rand(50, 90), { radius: 40 }), pos(rand(-100, LARGURA), rand(0, ALTURA - 60)), color(235, 240, 250), opacity(0.13), fixed(), z(60), { v: rand(8, 22) }]);

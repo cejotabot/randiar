@@ -147,6 +147,7 @@ export const PODERES = {
   dash: { icone: "dash", nome: "Dash", dica: "Aperte o botão redondo para dar uma arrancada" },
   escorregada: { icone: "escorregada", nome: "Escorregada", dica: "Segure BAIXO e ande no chão para escorregar por túneis baixos" },
   paredeGarra: { icone: "garra", nome: "Garras de parede", dica: "Encostado na parede no ar, aperte PULA para pular dela (segure para a parede para escorregar devagar)" },
+  folego: { icone: "folego", nome: "Fôlego", dica: "Você aguenta muito mais tempo debaixo d'água" },
   lampiao: { icone: "lampiao", nome: "Lampião", dica: "Ilumina bem mais nos lugares escuros" },
   superMordida: { icone: "super_mordida", nome: "Super mordida", dica: "Segure MORDE e solte (gasta fome). Quebra paredes rachadas" },
 };

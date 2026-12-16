@@ -1,6 +1,6 @@
 // Service worker: deixa o jogo funcionar sem internet.
 // IMPORTANTE: troque o número da versão a cada publicação, senão o celular fica com a versão antiga.
-const CACHE = "moleques-v50";
+const CACHE = "moleques-v51";
 const ARQUIVOS = [
   "./", "index.html", "src/main.js", "src/motor.js", "src/assets.js", "src/config.js", "src/estado.js", "src/entrada.js", "src/interface.js", "src/telacheia.js", "src/opcoes.js", "src/arte.js",
   "src/efeitos.js", "src/objetos.js", "src/inimigos.js", "src/jogador.js", "src/mapa.js", "src/hud.js", "src/cenas.js", "src/sons.js", "src/mundo.js", "src/terreno.js", "manifest.json", "lib/kaplay.mjs",
@@ -10,7 +10,7 @@ const ARQUIVOS = [
   "assets/characters/rottweiler_anim.png", "assets/characters/beagle_anim.png", "assets/characters/pastor_anim.png",
   "assets/inimigos/sentinela.png", "assets/inimigos/soldado.png", "assets/inimigos/bruto.png",
   "assets/ui/moeda_pata.png", "assets/ui/coracao_vida.png", "assets/ui/osso_dourado.png", "assets/ui/carne.png", "assets/ui/racao_cura.png", "assets/ui/vacina.png",
-  "assets/ui/poder_dash.png", "assets/ui/poder_escorregada.png", "assets/ui/poder_mordida_baixo.png", "assets/ui/poder_mordida_cima.png", "assets/ui/poder_mordida_pulando.png", "assets/ui/poder_pulo_duplo.png", "assets/ui/poder_super_mordida.png", "assets/ui/poder_lampiao.png", "assets/ui/poder_garra.png",
+  "assets/ui/poder_dash.png", "assets/ui/poder_escorregada.png", "assets/ui/poder_mordida_baixo.png", "assets/ui/poder_mordida_cima.png", "assets/ui/poder_mordida_pulando.png", "assets/ui/poder_pulo_duplo.png", "assets/ui/poder_super_mordida.png", "assets/ui/poder_lampiao.png", "assets/ui/poder_garra.png", "assets/ui/poder_folego.png",
   "assets/efeitos/explosao_robo.png", "assets/efeitos/faisca_acerto.png", "assets/efeitos/brilho_cura.png",
   "assets/fundos/floresta.jpg", "assets/fundos/montanha.jpg", "assets/fundos/caverna.jpg",
   // ARTE-INICIO

@@ -12,6 +12,8 @@ export function criarHud() {
   add([rect(100, 6), pos(12, 30), color(40, 30, 10), fixed(), z(100)]);
   const barraFome = add([rect(100, 6), pos(12, 30), color(255, 190, 60), fixed(), z(101)]);
   add([rect(2, 10), pos(12 + FOME_SUPER, 28), color(255, 255, 255), fixed(), z(102)]); // marca da super mordida (super mordida)
+  const barraAr = add([rect(100, 6), pos(12, 112), color(80, 190, 255), fixed(), z(101)]);
+  const fundoAr = add([rect(100, 6), pos(12, 112), color(10, 30, 60), fixed(), z(100)]);
   const textoMoedas = add([text("", { size: 14 }), pos(12, 42), fixed(), color(255, 220, 90), z(100)]);
   const textoItens = add([text("", { size: 12 }), pos(12, 60), fixed(), color(230, 230, 230), z(100)]);
   const textoCombo = add([text("", { size: 18 }), pos(12, 94), fixed(), color(255, 170, 70), z(100)]);
@@ -22,6 +24,8 @@ export function criarHud() {
       pp.color = i < jogo.vida ? rgb(225, 55, 65) : rgb(70, 30, 35);
     });
     barraFome.width = jogo.fome;
+    const ar = ui.ar === undefined ? -1 : ui.ar;
+    barraAr.opacity = fundoAr.opacity = ar >= 0 ? 1 : 0; barraAr.width = Math.max(0.01, ar * 100);
     textoMoedas.text = `Moedas: ${jogo.moedas}`;
     const it = jogo.itens;
     const extras = [["Super", it.superRacao], ["Agua", it.energia], ["Escudo", it.escudo], ["Ima", it.ima]].filter(([, n]) => n > 0);

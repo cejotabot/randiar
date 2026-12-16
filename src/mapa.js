@@ -157,6 +157,39 @@ export function criarMapa(ctx) {
         },
       }]);
       e.onUpdate(() => { const r = ritmoEspinho(time(), c); e.ativo = r.ativo; e.aviso = !r.ativo && r.aviso; });
+    } else if (ch === "w") {
+      // serra em trilho: vai e volta pela linha até bater numa pedra
+      let c0 = c, c1 = c;
+      while (c0 - 1 >= 0 && !SOLIDOS.includes(celulas[l][c0 - 1]) && !"123456789".includes(celulas[l][c0 - 1])) c0--;
+      while (c1 + 1 < W && !SOLIDOS.includes(celulas[l][c1 + 1]) && !"123456789".includes(celulas[l][c1 + 1])) c1++;
+      c0 = Math.max(c0, c - 4); c1 = Math.min(c1, c + 4); // patrulha no máximo 4 quadradinhos para cada lado
+      const xa = c0 * T + 16, xb = c1 * T + 16, cy = y + 16;
+      const serra = add([pos(xa + (c - c0) * T, cy), anchor("center"), area({ shape: new Rect(vec2(-12, -12), 24, 24) }), "espinho", z(7), {
+        sentido: 1, giro: 0,
+        draw() {
+          drawLine({ p1: vec2(xa - this.pos.x, 0), p2: vec2(xb - this.pos.x, 0), width: 3, color: rgb(90, 90, 105), opacity: 0.8 }); // trilho
+          drawCircle({ pos: vec2(0, 0), radius: 15, color: rgb(205, 210, 225) });
+          for (let k = 0; k < 8; k++) {
+            const a = this.giro + k * Math.PI / 4;
+            drawTriangle({ p1: vec2(Math.cos(a - 0.2) * 14, Math.sin(a - 0.2) * 14), p2: vec2(Math.cos(a) * 21, Math.sin(a) * 21), p3: vec2(Math.cos(a + 0.2) * 14, Math.sin(a + 0.2) * 14), color: rgb(235, 235, 245) });
+          }
+          drawCircle({ pos: vec2(0, 0), radius: 4, color: rgb(70, 70, 85) });
+        },
+      }]);
+      if (xb > xa) serra.onUpdate(() => {
+        serra.giro += dt() * 14;
+        serra.pos.x += serra.sentido * 80 * dt();
+        if (serra.pos.x >= xb) { serra.pos.x = xb; serra.sentido = -1; }
+        if (serra.pos.x <= xa) { serra.pos.x = xa; serra.sentido = 1; }
+      }); else serra.onUpdate(() => { serra.giro += dt() * 14; });
+    } else if (ch === "u") {
+      const topo = l === 0 || celulas[l - 1][c] !== "u";
+      add([pos(x, y), z(9), {
+        draw() {
+          drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(40, 120, 220), opacity: 0.45 });
+          if (topo) drawRect({ pos: vec2(0, 1 + 2 * Math.sin(time() * 3 + c)), width: T, height: 3, color: rgb(200, 230, 255), opacity: 0.8 });
+        },
+      }]);
     } else if (ch === "o") {
       (ctx.tochas = ctx.tochas || []).push({ x: x + 16, y: y + 8 });
       add([pos(x, y), z(91), {
@@ -224,6 +257,27 @@ export function criarMapa(ctx) {
       lava.nivel = ph < 0.42 ? 0 : ph < 0.55 ? (ph - 0.42) / 0.13 : ph < 0.82 ? 1 : 1 - (ph - 0.82) / 0.18;
       const h = lava.nivel * altura * T;
       lava.area.shape = h > 4 ? new Rect(vec2(0, (H - 1) * T - h), W * T, h) : new Rect(vec2(0, 0), 1, 1);
+    });
+  }
+
+  // fuga: uma parede de lava corre atrás do cachorro (`fuga: { vel, espera }`): é só correr para a saída
+  if (sala.fuga) {
+    const { vel = 80, espera = 3 } = sala.fuga, t0 = time();
+    const g = ctx.grupos[ctx.entrada];
+    const daDireita = !!(g && g.c0 === W - 1 || (g && g.c1 === W - 1));
+    const larg = 4 * T;
+    const lava = add([pos(daDireita ? W * T : -larg, 0), area({ shape: new Rect(vec2(0, 0), larg, H * T) }), "lava", z(8), {
+      draw() {
+        drawRect({ pos: vec2(0, 0), width: larg, height: H * T, color: rgb(255, 100, 20), opacity: 0.9 });
+        const borda = daDireita ? 0 : larg;
+        for (let y = 0; y < H * T; y += 22) drawCircle({ pos: vec2(borda + (daDireita ? -1 : 1) * (4 + 5 * Math.sin(time() * 4 + y)), y), radius: 12, color: rgb(255, 180, 60) });
+        drawRect({ pos: vec2(daDireita ? -30 : larg, 0), width: 30, height: H * T, color: rgb(255, 120, 30), opacity: 0.25 });
+      },
+    }]);
+    lava.onUpdate(() => {
+      const t = time() - t0;
+      if (t < espera) return;
+      lava.pos.x += (daDireita ? -1 : 1) * vel * dt();
     });
   }
 

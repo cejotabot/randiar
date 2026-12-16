@@ -1,6 +1,6 @@
 // Testes das regras de terreno (sem Kaplay): vento em rajadas, ritmo do espinho, chão sob os pés.
 globalThis.screen = { width: 1920, height: 1080 };
-const { ventoAgora, ritmoEspinho, chaoSob, naAreia, SOLIDOS } = await import("../src/terreno.js");
+const { ventoAgora, ritmoEspinho, chaoSob, naAreia, naAgua, SOLIDOS } = await import("../src/terreno.js");
 const { T, CAIXA_H } = await import("../src/config.js");
 let ok = true;
 const igual = (nome, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) { ok = false; console.log("ERRO:", nome, JSON.stringify(a), "!=", JSON.stringify(b)); } };
@@ -35,5 +35,9 @@ igual("sólidos", [..."=bxyfi<>m"].every((c) => SOLIDOS.includes(c)) && !SOLIDOS
 const c2 = { H: 3, W: 3, celulas: [[..."   "], [..." a "], [..."==="]] };
 igual("areia", naAreia(c2, { pos: { x: 1.5 * T, y: 2 * T - CAIXA_H / 2 } }), true);
 igual("fora da areia", naAreia(c2, { pos: { x: 0.5 * T, y: 2 * T - CAIXA_H / 2 } }), false);
+const c3 = { H: 3, W: 3, celulas: [[..."   "], [..."uuu"], [..."==="]] };
+igual("água", naAgua(c3, { pos: { x: 1.5 * T, y: 1.5 * T } }), true);
+igual("fora da água", naAgua(c3, { pos: { x: 1.5 * T, y: 0.5 * T } }), false);
+igual("água não é sólida", SOLIDOS.includes("u") || SOLIDOS.includes("w"), false);
 console.log(ok ? "TERRENO: tudo certo" : "TERRENO: com erros");
 process.exit(ok ? 0 : 1);

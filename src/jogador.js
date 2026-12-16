@@ -15,7 +15,7 @@ import { aviso, dica, vibrar, ui } from "./interface.js";
 import { toque, pegou, soltou } from "./entrada.js";
 import { faiscas, poeira, efeito, numeroFlutuante } from "./efeitos.js";
 import { ARTE } from "./arte.js";
-import { chaoSob, naAreia, ventoAgora, ESTEIRA_VEL, MOLA_FORCA, GELO_ACEL, GELO_FREIO } from "./terreno.js";
+import { chaoSob, naAreia, naAgua, AR_BASE, AR_FOLEGO, ventoAgora, ESTEIRA_VEL, MOLA_FORCA, GELO_ACEL, GELO_FREIO } from "./terreno.js";
 
 export function criarJogador(ctx) {
   const { id, sala, entrada, grupos, marcas, W, H, largura, altura } = ctx;
@@ -48,7 +48,7 @@ export function criarJogador(ctx) {
     atordoado: 0, tempoPane: 3,
     coyote: 0, bufferPulo: 0, subindo: false, tempoNoAr: 0,
     empurrao: 0, invencivel: 0, caindo: false,
-    combo: 0, comboT: 0, dashV: 0, ultimoChao: null, gx: 0, gelo: false, areia: false, molaT: 0,
+    combo: 0, comboT: 0, dashV: 0, ultimoChao: null, gx: 0, ar: AR_BASE, arDano: 0, agua: false, gelo: false, areia: false, molaT: 0,
     superT: 0, mordV: 0, mordVT: 0, festaT: 0, duploT: 0, desmaiado: false, // (só para escolher a animação da folha 2)   // combo de mordidas; direção vertical do dash no ar (-1 cima, 1 baixo)
   };
   ctx.saindo = ctx.saindo || false;
@@ -110,6 +110,7 @@ export function criarJogador(ctx) {
   function pular() {
     if (p.agachado && !tetoLivre()) return false;
     if (p.dashT > 0) return false; // durante o dash o pulo fica guardado (buffer)
+    if (p.agua) { jogador.vel.y = -250; p.subindo = false; jogador.pulos = 1; tocar("pulo"); return true; } // braçada: dá para nadar para cima sempre
     if (jogador.isGrounded() || p.coyote > 0) {
       jogador.jump(FORCA_PULO * puloK());
       jogador.pulos = 1; p.coyote = 0; p.subindo = true;
@@ -395,13 +396,22 @@ export function criarJogador(ctx) {
     }
     if (noChao) p.gelo = !!(sob && sob.ch === "i");
     if (p.areia && jogador.vel.y > 70) jogador.vel.y = 70; // afunda devagar
+    // água: flutua devagar, nada com PULA e gasta o fôlego (o poder Fôlego dura mais)
+    p.agua = naAgua(ctx, jogador);
+    const arMax = jogo.habilidades.folego ? AR_FOLEGO : AR_BASE;
+    if (p.agua) {
+      if (jogador.vel.y > 80) jogador.vel.y = 80;
+      p.ar -= d;
+      if (p.ar <= 0) { p.arDano -= d; if (p.arDano <= 0) { p.arDano = 1.2; machucar(1, jogador.pos.x); aviso("Sem ar!", "Saia da água para respirar", 1200); } }
+    } else { p.ar = Math.min(arMax, p.ar + d * 8); p.arDano = 0; }
+    ui.ar = p.agua || p.ar < arMax ? Math.max(0, p.ar) / arMax : -1; // -1 = não mostra a barra
 
     // --- o que o jogador quer fazer ---
     let esq = toque.esq, dir = toque.dir;
     if (jogo.doenca === "virus") [esq, dir] = [dir, esq]; // comandos invertidos
     let mov = (dir ? 1 : 0) - (esq ? 1 : 0);
     if (p.atordoado > 0) mov = 0;
-    const fator = (jogo.doenca === "ferrugem" ? 0.6 : 1) * (p.areia ? 0.55 : 1);
+    const fator = (jogo.doenca === "ferrugem" ? 0.6 : 1) * (p.areia ? 0.55 : 1) * (p.agua ? 0.7 : 1);
     const querBaixo = toque.baixo || toque.agachar;
 
     const apertouPulo = pegou("pulo");

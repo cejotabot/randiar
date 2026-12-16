@@ -10,6 +10,7 @@ import { $, limparEntrada, soltarTudo, quandoMenu } from "./entrada.js";
 // O que a interface precisa saber do jogo
 export const ui = {
   emJogo: false,     // true enquanto estamos numa sala (e não na tela inicial ou no fim)
+  ar: -1,            // fôlego na água (0 a 1); -1 = fora da água, não mostra a barra
   menuAberto: false,
   lojaAberta: false,
   pertoCasinha: false, // o cachorro está ao lado de uma casinha (libera o cofre no menu)

@@ -173,4 +173,13 @@ Achados da avaliação independente (ainda por fazer):
 - `tools/decorar.py` espalhou os terrenos por mundo (floresta: chão que cai; montanha/torre: gelo e vento; cidade/fábrica/base: esteiras e espinhos; deserto: areia e vento; vulcão: chão que cai e maré). Usado uma vez; para refazer: `git checkout src/mundo.js` e rodar de novo.
 - Cada terreno mostra uma dica na primeira vez (`dica:<nome>` em `jogo.coletados`).
 - Testes: `testes/terreno.mjs` (vento, ritmo, chão sob os pés), passos novos em `fumaca.mjs` (chão que cai, mola, espinho). `alcance.mjs` trata gelo/esteira/queda/mola como chão (aproximação: não simula escorregar nem o tempo da queda).
-- Ainda não existe: água/fôlego, serra em trilho, raio na chuva, lava que persegue.
+- Ainda não existe: nada da lista acima (ver Lote 20).
+
+## Lote 20 — serra, água, raio, fuga de lava e mais casinhas
+- `w` serra em trilho: patrulha até 4 quadradinhos para cada lado, machuca como espinho (cidade 4, fábrica 4 e 5, ferro-velho 4, base 3 e 4, vulcão 5).
+- `u` água: flutua devagar, PULA = braçada, barra azul de fôlego no HUD (7 s; o poder **Fôlego** dá 20 s e está submerso na Cidade 2). Sem ar: -1 de vida a cada 1,2 s. Poças também na fábrica 2 e no ferro-velho 3.
+- `fuga: { vel, espera }`: parede de lava atrás do cachorro (vulcão 3). Nasce do lado oposto à entrada.
+- Raio: clarão branco de vez em quando nas salas de chuva (só visual).
+- Checkpoints: casinhas novas em cidade 3 e 4, fábrica 3 e 4, ferro-velho 3, deserto 3, base 3, torre 3 e vulcão 4 (agora 28 casinhas).
+- `tools/decorar2.py` fez tudo isso (usado uma vez; refazer = `git checkout src/mundo.js`, `decorar.py`, `decorar2.py`).
+- O que ficou de fora: serra no ar (só no chão), lava de fuga em mais salas, água com correnteza.

@@ -2,6 +2,7 @@
 // Letras do mapa: i gelo | > < esteira | m mola | f chão que cai | a areia | v espinho com ritmo | o tocha
 import { T, CAIXA_H } from "./config.js";
 
+export const AR_BASE = 7, AR_FOLEGO = 20; // segundos de fôlego (com o poder Fôlego dura mais)
 export const SOLIDOS = "=bxyfi<>m"; // tudo que o cachorro pisa (pedra, ponte, rachadas, chão que cai, gelo, esteira, mola)
 export const ESTEIRA_VEL = 70;
 export const MOLA_FORCA = 1.5;       // quantas vezes o pulo normal
@@ -43,4 +44,10 @@ export function ventoAgora(v, t) {
 export function ritmoEspinho(t, c) {
   const P = 2.6, x = (t + (c % 2) * P / 2) % P;
   return { ativo: x < 1.3, aviso: x > P - 0.4 };
+}
+
+// o cachorro está dentro da água? (letra u; precisa estar com o corpo no meio dela)
+export function naAgua(ctx, jogador) {
+  const l = Math.floor(jogador.pos.y / T), c = Math.floor(jogador.pos.x / T);
+  return l >= 0 && l < ctx.H && c >= 0 && c < ctx.W && ctx.celulas[l][c] === "u";
 }

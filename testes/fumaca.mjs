@@ -168,6 +168,20 @@ passo("espinho com ritmo", () => {
   const a = rodar(false);
   if (a !== 0) throw new Error("espinho desligado machucou");
 });
+passo("serra, água e fuga de lava", () => {
+  const { ui } = G.moleques;
+  G.go("sala", { id: "cidade4", entrada: "1" }); E.tick(3);
+  const sr = G.get("espinho").filter((o) => o.giro !== undefined)[0]; if (!sr) throw new Error("cidade4 sem serra");
+  const x0 = sr.pos.x; E.tick(120); if (sr.pos.x === x0) throw new Error("a serra não andou");
+  G.go("sala", { id: "fabrica2", entrada: "1" }); E.tick(3);
+  const j = G.get("jogador")[0];
+  j.pos.x = 12 * 32 + 16; j.pos.y = 8 * 32 + 16; E.tick(30);
+  if (!(ui.ar >= 0 && ui.ar < 1)) throw new Error("o fôlego não gastou na água: " + ui.ar);
+  clique("pulo"); E.tick(2); clique("pulo", "pointerup");
+  G.go("sala", { id: "vulcao3", entrada: "1" }); E.tick(3);
+  const lava = G.get("lava").find((o) => o.pos.x < 0); if (!lava) throw new Error("vulcao3 sem lava que persegue");
+  const l0 = lava.pos.x; E.tick(400); if (!(lava.pos.x > l0)) throw new Error("a lava não andou");
+});
 passo("casinha e loja", () => {
   G.go("sala", { id: "vila", entrada: "@" }); E.tick(3);
   const j = G.get("jogador")[0];
