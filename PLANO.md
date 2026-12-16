@@ -208,3 +208,8 @@ Achados da avaliação independente (ainda por fazer):
 - Lote 24 (olhando os chefões na tela, no navegador): o fundo branco que ficava preso entre as pernas da Aranha-Mãe e embaixo da capa do General aparecia como mancha; `processar_arte.py` agora apaga esses "bolsões" nos chefões. Chefões ficaram 20% maiores (alt e caixa de colisão em `config.js`), porque pareciam pequenos perto do cenário.
 - Rejogado com os chefões 20% maiores (robô, `?preview`): os 10 caem. Na montanha o Zepelim ficou alto demais (robô não o alcançava); `voa` 64 → 56 e depois ele caiu em 2 de 2 tentativas (51 s e 58 s). Mortes por sala 0–6; os números continuam parecidos com antes do aumento.
 - Fechamento do Lote 24: `node testes/alcance.mjs` rodado de novo depois dos chefões maiores → "ALCANCE: tudo alcançável". A "vida do chefão acima do máximo" vista pelo robô era ele atravessando a porta aberta e lutando com os chefões das salas seguintes do preview (defeito de leitura do robô, não do jogo).
+
+## Roteiro para jogar com as crianças (único passo que falta, só gente consegue)
+1. Abrir `?preview` (10 salas, uma por mundo, chefão no fim, todos os poderes, volta um instante antes de morrer). Anotar: qual sala/chefão ficou fácil demais, difícil demais, confuso ou feio.
+2. Jogar o jogo normal por uns 20 minutos. Anotar onde travaram, onde morreram várias vezes e onde riram ou pediram "de novo".
+3. Mandar as anotações no formato "sala X: muito difícil/fácil porque Y". Cada uma vira um ajuste de número (perigos, vento, luz, velocidade da lava, vida do chefão).
