@@ -188,7 +188,7 @@ Achados da avaliação independente (ainda por fazer):
 - `z` serra vertical (base 4, torre 5) e serras no ar (cidade 5, torre 5...). `corrente` na água (fábrica 2 vai para a esquerda, ferro-velho 3 para a direita). Lavas de fuga também na montanha 2 e na base 1.
 - `testes/equilibrio.mjs` (entra no `npm run teste`): limite de perigos por sala e nada colado nas saídas.
 - `tools/decorar3.py` fez isso (usado uma vez).
-- Falta só o que depende de jogar: ajustar os números (quantidade de perigos, vento, luz, velocidade da lava) depois de testar no navegador/celular.
+- Os números (perigos, vento, luz, lava) foram conferidos no Lote 23 com um jogador automático no navegador; ajuste fino depende de gente jogando.
 
 ## Lote 22 — modo ?preview (apresentação de tudo)
 - Abra o jogo com `?preview` no endereço: 10 salas (uma de cada mundo, `pv_floresta` ... `pv_torre`), cada uma com os perigos do mundo e o chefão no fim. Vencer o chefão abre a porta da próxima; o Bruto-Rei termina o jogo (e recomeça o preview).
@@ -197,3 +197,8 @@ Achados da avaliação independente (ainda por fazer):
 - `fuga` agora aceita `ate` (coluna onde a lava pára), usado na sala da base para não invadir a arena do chefão.
 - Testes: `fumaca.mjs` passa por todas as salas do preview e confere a volta após a morte e a vida do chefão; `validar_mundo.mjs` valida as salas do preview.
 - O escuro agora é desenhado com pedaços de anel (sem pontilhado). Capturas reais feitas com Firefox sem janela (Marionette).
+
+## Lote 23 — jogador automático no navegador (Firefox sem janela + Marionette)
+- Um robô aperta teclas (anda, pula, morde, dash) em cada sala do `?preview`. Resultado (robô "batendo botão", todos os poderes): vence floresta, montanha, caverna, fábrica, ferro-velho, deserto, vulcão, base e torre; na cidade chegou a 1 de vida do chefão em 90 s. Mortes por sala: 0 a 7 (deserto, vulcão e base são as mais duras para ele).
+- Achados: o texto flutuante "BLOQ"/"CONTRA!" saía como NaN (corrigido em `numeroFlutuante`); o Bruto-Rei caía em 21 s (vida 32 → 44, agora ~40 s).
+- Para repetir: servir a pasta com `Cache-Control: no-store`, abrir o Firefox com um perfil novo (`dom.serviceWorkers.enabled=false`), e controlar por Marionette (porta 2828). Cuidado: o service worker e o cache do navegador guardam arquivos velhos do jogo.

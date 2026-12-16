@@ -43,7 +43,7 @@ export function efeito(nome, x, y, tamanho = 48, dur = 0.35, espelhar = false, s
 // Número de dano que sobe e some (o jogador pode desligar nas opções)
 export function numeroFlutuante(x, y, valor, cor = [255, 255, 255]) {
   if (!opcoes.numeros) return;
-  const n = add([text(String(Math.round(valor * 10) / 10), { size: 14 }), pos(x, y - 16), anchor("center"), color(...cor), opacity(1), z(60), { t: 0.7 }]);
+  const n = add([text(typeof valor === "string" ? valor : String(Math.round(valor * 10) / 10), { size: 14 }), pos(x, y - 16), anchor("center"), color(...cor), opacity(1), z(60), { t: 0.7 }]);
   n.onUpdate(() => {
     const d = dt();
     n.t -= d;

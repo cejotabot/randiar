@@ -200,7 +200,7 @@ export const CHEFES = {
     ataques: { soco: true, salto: { cada: [5, 3.2], dupla: true }, tiros: { vys: [-50, 0, 50], cada: [4, 3], vel: 190, cor: [255, 140, 40] } } },
   general: { nome: "GENERAL ROBÔ", dica: "Ele atira, arranca e chama soldados!", folha: "chefe_general_anim", alt: 120, caixa: [60, 108], vel: 55, vida: 26, moedas: 140,
     ataques: { soco: true, tiros: { vys: LEQUE5, cada: [2.8, 1.8], vel: 230 }, carga: { cada: [5, 3.5], vel: 300, dur: 0.6 }, invoca: { tipo: "soldado", cada: [10, 7], max: 3 } } },
-  rei: { nome: "BRUTO-REI", dica: "O chefão final! Use tudo o que aprendeu", folha: "chefe_rei_anim", alt: 140, caixa: [84, 124], vel: 50, vida: 32, moedas: 250, furiaInvoca: "soldado",
+  rei: { nome: "BRUTO-REI", dica: "O chefão final! Use tudo o que aprendeu", folha: "chefe_rei_anim", alt: 140, caixa: [84, 124], vel: 50, vida: 44, moedas: 250, furiaInvoca: "soldado",
     ataques: { soco: true, salto: { cada: [4.5, 3], dupla: true }, tiros: { vys: LEQUE5, cada: [3, 2], vel: 210 }, carga: { cada: [6, 4], vel: 300, dur: 0.6 }, invoca: { tipo: "bruto", cada: [16, 11], max: 1 } } },
 };
 
