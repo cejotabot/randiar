@@ -85,6 +85,31 @@ def tirar_fundo(im, tol=38):
     im.putalpha(alfa)
     return im
 
+def tirar_bolsoes(q, limite=20):
+    """Chefões: o fundo branco que ficou preso entre as pernas / embaixo da capa (não está ligado à borda) vira transparente.
+    Só na parte de baixo do quadro e só manchas grandes (olhos, ovos e brilhos brancos ficam)."""
+    w, h = q.size
+    px = q.load()
+    claro = lambda x, y: px[x, y][3] > 0 and min(px[x, y][:3]) > 222
+    visto = set()
+    y0 = int(h * 0.55)
+    for y in range(y0, h):
+        for x in range(w):
+            if (x, y) in visto or not claro(x, y):
+                continue
+            comp, pilha = [], [(x, y)]
+            visto.add((x, y))
+            while pilha:
+                cx, cy = pilha.pop()
+                comp.append((cx, cy))
+                for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                    if 0 <= nx < w and y0 <= ny < h and (nx, ny) not in visto and claro(nx, ny):
+                        visto.add((nx, ny)); pilha.append((nx, ny))
+            if len(comp) >= limite:
+                for cx, cy in comp:
+                    r, g, b, _ = px[cx, cy]; px[cx, cy] = (r, g, b, 0)
+    return q
+
 def cortar_conteudo(im, margem=2):
     caixa = im.split()[3].getbbox()
     if not caixa:
@@ -115,6 +140,7 @@ def processar_folha(caminho, nome, n):
     vazios = []
     for i, q in enumerate(quadros):
         q = tirar_fundo(q.resize((alvo, alvo), Image.LANCZOS))   # (reduz antes de tirar o fundo: bem mais rápido)
+        if tipo == "chefe": q = tirar_bolsoes(q)
         if not q.split()[3].getbbox():
             vazios.append(i + 1)
         saida.paste(q, (i * alvo, 0))
