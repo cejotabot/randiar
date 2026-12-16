@@ -55,6 +55,12 @@ export const ARTE = {
   "n": 16,
   "w": 150
  },
+ "escavador_anim": {
+  "alt": 128,
+  "h": 150,
+  "n": 20,
+  "w": 150
+ },
  "escudo_anim": {
   "alt": 128,
   "h": 150,
@@ -235,6 +241,12 @@ export const ARTE = {
   "n": 23,
   "w": 150
  },
+ "rolo_anim": {
+  "alt": 128,
+  "h": 150,
+  "n": 17,
+  "w": 150
+ },
  "rottweiler_anim2": {
   "alt": 128,
   "h": 150,
@@ -253,6 +265,12 @@ export const ARTE = {
   "w": 150
  },
  "soldado_anim": {
+  "alt": 128,
+  "h": 150,
+  "n": 16,
+  "w": 150
+ },
+ "sujao_anim": {
   "alt": 128,
   "h": 150,
   "n": 16,

@@ -13,6 +13,8 @@ ANIM2 = ["dash1","dash2","escorregar1","escorregar2","super_carga1","super_carga
          "morder_cima1","morder_cima2","morder_cima3","morder_baixo1","morder_baixo2","morder_baixo3",
          "comemorar1","comemorar2","comemorar3","comemorar4","pulo_duplo1","pulo_duplo2","desmaiado1","desmaiado2"]
 CAO = ["parado1","parado2"]+[f"andar{i}" for i in range(1,7)]+["cair","pular","agachar","morder1","morder2","morder3","dano"]
+EXTRA17 = ROBO + ["bola"]
+EXTRA20 = ROBO + ["surgir1","surgir2","surgir3","surgir4"]
 ESCUDO = ROBO + ["bloqueio_extra1","bloqueio_extra2"]
 
 def tira(arq, pasta, nomes, n=None):
@@ -40,7 +42,7 @@ for r in ("sentinela","soldado","bruto","drone","torreta","escudo","rolo","escav
     a = os.path.join(ARTE, f"{r}_anim.png")
     if os.path.exists(a):
         im = Image.open(a); n = round(im.width / im.height)
-        tot += tira(a, f"{OUT}/robos/{r}", ESCUDO if n == 18 else ROBO, n)
+        tot += tira(a, f"{OUT}/robos/{r}", ESCUDO if n == 18 else EXTRA17 if n == 17 else EXTRA20 if n == 20 else ROBO, n)
 CHEFE = ["parado1","parado2"]+[f"andar{i}" for i in range(1,7)]+[f"ataque1_{i}" for i in range(1,5)]+[f"ataque2_{i}" for i in range(1,5)]+["dano","furioso1","furioso2"]+[f"morrer{i}" for i in range(1,7)]
 a = os.path.join(ARTE, "chefe_bruto_anim.png")
 if os.path.exists(a): tot += tira(a, f"{OUT}/chefoes/chefe_bruto", CHEFE, 25)

@@ -47,7 +47,7 @@ def main():
         p = q.crop(b); p = p.resize((max(1, round(p.width * e)), max(1, round(p.height * e))), Image.LANCZOS)
         x = max(0, min(cel - p.width, cel // 2 - p.width // 2)); y = max(0, chao - p.height)
         folha.paste(p, (i * cel + x, y))
-    pasta = "chefoes" if nome.startswith("chefe_") else "mundo"
+    pasta = "chefoes" if nome.startswith("chefe_") else "robos" if nome.split("_")[0] in ("rolo", "escavador", "sujao", "drone", "torreta", "escudo", "sentinela", "soldado", "bruto") else "mundo"
     saida = os.path.join(RAIZ, "assets", "novos", pasta); os.makedirs(saida, exist_ok=True)
     folha.save(os.path.join(saida, nome + ".png")); print("gravado", pasta, nome, folha.size)
     conf = os.path.join(RAIZ, "assets", "novos", "_conferir"); os.makedirs(conf, exist_ok=True)
