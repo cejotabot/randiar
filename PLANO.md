@@ -147,3 +147,9 @@ Achados da avaliação independente (ainda por fazer):
 - `chefe_bruto_anim` (25 quadros, o chefão da arena) e `gato_anim` (5 quadros) já estão no jogo. Ferramenta: `tools/montar_grade.py` (grade → folha de uma linha).
 - Aranha-Mãe, Zepelim, Cérebro Central e Bruto-Rei estão prontos como grade 5x5 em `assets/novos/_reserva/chefoes/` (pasta com `_` = o `npm run arte` ignora). O jogo só tem 1 tipo de chefe; para usar os outros é preciso criar a luta de cada um (ataques) em `src/config.js`/`src/inimigos.js` e então montar a folha: `python3 tools/montar_grade.py <grade.png> 5 5 chefe_<nome>_anim 1024`.
 - Cuidado ao pedir 2 imagens ao Codex ao mesmo tempo: o arquivo mais novo em `~/.codex/generated_images` pode ser o do outro pedido.
+
+## Lote 16 — versões melhores (Codex)
+- Sentinela/soldado/bruto, folhas base dos 3 cães e `pastor_anim2` refeitos a partir das referências em `assets/referencias/` (o Codex aceita a imagem anexada; o pedido deve vir ANTES de `-i`, porque `-i` aceita vários arquivos).
+- `tools/montar_caes_base.py` grava `assets/characters/<cão>_anim.png` (15 células 133x123, igual à folha antiga). `tools/montar_grade.py --sem-sombra` apaga a sombra cinza do chão.
+- `tools/preparar_pastor.py` (a folha borrada do atlas) foi removido: o `pastor_anim2` agora vem do Codex.
+- As folhas 2 do Rottweiler e do Beagle NÃO foram trocadas: as que já estavam no jogo estão corretas (as novas vieram com a ordem deslocada).

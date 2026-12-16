@@ -25,6 +25,20 @@ def caixa(im):
                 if y > y1: y1 = y
     return None if x1 < 0 else (x0, y0, x1 + 1, y1 + 1)
 
+def sem_sombra(q):
+    """apaga a sombra cinza do chão: pixels cinza-neutros abaixo da última linha com cor/contorno do personagem"""
+    w, h = q.size; px = q.load()
+    def forte(c):  # cor viva ou contorno escuro (não é fundo nem sombra)
+        return max(c) - min(c) > 34 or max(c) < 90
+    base = 0
+    for y in range(h):
+        if sum(1 for x in range(0, w) if forte(px[x, y])) >= 3: base = y
+    for y in range(min(h, base + 4), h):
+        for x in range(w):
+            c = px[x, y]
+            if max(c) - min(c) <= 30 and max(c) < 245: px[x, y] = (255, 255, 255)
+    return q
+
 def main():
     arq, cols, lins, nome, cel = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], int(sys.argv[5])
     n = int(sys.argv[sys.argv.index("--primeiros") + 1]) if "--primeiros" in sys.argv else cols * lins
@@ -35,6 +49,7 @@ def main():
         r, c = divmod(k, cols)
         # recorta um pouco para dentro para não pegar o vizinho; depois fica só com o maior pedaço de tinta
         q = im.crop((round(c * cw) + 3, round(r * ch) + 3, round((c + 1) * cw) - 3, round((r + 1) * ch) - 3))
+        if "--sem-sombra" in sys.argv: q = sem_sombra(q)
         quadros.append((q, caixa(q)))
     ref = sorted((b[3] - b[1]) for q, b in quadros[:8] if b)
     ref_h = ref[len(ref) // 2]                       # altura típica do parado/andar
@@ -47,7 +62,7 @@ def main():
         p = q.crop(b); p = p.resize((max(1, round(p.width * e)), max(1, round(p.height * e))), Image.LANCZOS)
         x = max(0, min(cel - p.width, cel // 2 - p.width // 2)); y = max(0, chao - p.height)
         folha.paste(p, (i * cel + x, y))
-    pasta = "chefoes" if nome.startswith("chefe_") else "robos" if nome.split("_")[0] in ("rolo", "escavador", "sujao", "drone", "torreta", "escudo", "sentinela", "soldado", "bruto") else "mundo"
+    pasta = "chefoes" if nome.startswith("chefe_") else "robos" if nome.split("_")[0] in ("rolo", "escavador", "sujao", "drone", "torreta", "escudo", "sentinela", "soldado", "bruto") else "caes" if nome.endswith("_anim2") else "mundo"
     saida = os.path.join(RAIZ, "assets", "novos", pasta); os.makedirs(saida, exist_ok=True)
     folha.save(os.path.join(saida, nome + ".png")); print("gravado", pasta, nome, folha.size)
     conf = os.path.join(RAIZ, "assets", "novos", "_conferir"); os.makedirs(conf, exist_ok=True)
