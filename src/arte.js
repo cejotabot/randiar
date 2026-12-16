@@ -43,6 +43,12 @@ export const ARTE = {
   "n": 1,
   "w": 96
  },
+ "chefe_bruto_anim": {
+  "alt": 256,
+  "h": 300,
+  "n": 25,
+  "w": 300
+ },
  "drone_anim": {
   "alt": 128,
   "h": 150,
@@ -186,6 +192,12 @@ export const ARTE = {
   "h": 77,
   "n": 1,
   "w": 96
+ },
+ "gato_anim": {
+  "alt": 128,
+  "h": 150,
+  "n": 5,
+  "w": 150
  },
  "item_agua_energia": {
   "h": 96,

@@ -41,6 +41,11 @@ for r in ("sentinela","soldado","bruto","drone","torreta","escudo","rolo","escav
     if os.path.exists(a):
         im = Image.open(a); n = round(im.width / im.height)
         tot += tira(a, f"{OUT}/robos/{r}", ESCUDO if n == 18 else ROBO, n)
+CHEFE = ["parado1","parado2"]+[f"andar{i}" for i in range(1,7)]+[f"ataque1_{i}" for i in range(1,5)]+[f"ataque2_{i}" for i in range(1,5)]+["dano","furioso1","furioso2"]+[f"morrer{i}" for i in range(1,7)]
+a = os.path.join(ARTE, "chefe_bruto_anim.png")
+if os.path.exists(a): tot += tira(a, f"{OUT}/chefoes/chefe_bruto", CHEFE, 25)
+a = os.path.join(ARTE, "gato_anim.png")
+if os.path.exists(a): tot += tira(a, f"{OUT}/mundo/gato", ["parado1","parado2","falando1","falando2","falando3"], 5)
 for a in sorted(glob.glob(f"{ARTE}/fundo_*.jpg")): copia(a, f"{OUT}/cenarios"); tot += 1
 for a in sorted(glob.glob(f"{ARTE}/fx_*.png")): copia(a, f"{OUT}/efeitos"); tot += 1
 for a in sorted(glob.glob(f"{ARTE}/item_*.png")+glob.glob(f"{ARTE}/amuleto_*.png")+glob.glob(f"{ARTE}/sacola_*.png")):

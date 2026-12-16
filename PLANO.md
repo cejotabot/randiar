@@ -142,3 +142,8 @@ Achados da avaliação independente (ainda por fazer):
 - 12 fundos (floresta, montanha, caverna, cidade, fábrica, ferro-velho, deserto, vulcão, base, torre, cripta, céu), 1672×941, em `assets/novos/cenarios/fundo_<região>.jpg`; o `npm run arte` reduz para 800×450.
 - As regiões antigas (floresta, montanha, caverna) agora também usam o desenho novo (`src/config.js`).
 - Gerados com o Codex CLI (`~/.cache/codex-cli`, login ChatGPT); imagens saem em `~/.codex/generated_images/<sessão>/`.
+
+## Lote 15 — chefões e gato (gerados pelo Codex)
+- `chefe_bruto_anim` (25 quadros, o chefão da arena) e `gato_anim` (5 quadros) já estão no jogo. Ferramenta: `tools/montar_grade.py` (grade → folha de uma linha).
+- Aranha-Mãe, Zepelim, Cérebro Central e Bruto-Rei estão prontos como grade 5x5 em `assets/novos/_reserva/chefoes/` (pasta com `_` = o `npm run arte` ignora). O jogo só tem 1 tipo de chefe; para usar os outros é preciso criar a luta de cada um (ataques) em `src/config.js`/`src/inimigos.js` e então montar a folha: `python3 tools/montar_grade.py <grade.png> 5 5 chefe_<nome>_anim 1024`.
+- Cuidado ao pedir 2 imagens ao Codex ao mesmo tempo: o arquivo mais novo em `~/.codex/generated_images` pode ser o do outro pedido.
