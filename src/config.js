@@ -186,7 +186,7 @@ export const CHEFES = {
   bruto: { nome: "CHEFÃO", dica: "Pule as ondas de choque e morda com cuidado", folha: "chefe_bruto_anim", ataques: { soco: true, salto: { cada: [5.5, 3.5] }, tiros: { vys: [-45, 0, 45], cada: [3.2, 2], vel: 200 } } },
   lenhador: { nome: "LENHADOR-ROBÔ", dica: "Cuidado com a serra e com o machado!", folha: "chefe_lenhador_anim", alt: 150, caixa: [79, 130], vel: 42, vida: 12, moedas: 40,
     ataques: { soco: true, salto: { cada: [6, 4] }, tiros: { vys: [0], cada: [4.5, 3], vel: 150, w: 22, h: 22, cor: [210, 170, 90] } } },
-  zepelim: { nome: "ZEPELIM DE GUERRA", dica: "Ele voa e solta bombas: pule e morda no ar!", folha: "chefe_zepelim_anim", alt: 132, caixa: [120, 67], vel: 55, vida: 14, moedas: 55, voa: 64, parar: 30,
+  zepelim: { nome: "ZEPELIM DE GUERRA", dica: "Ele voa e solta bombas: pule e morda no ar!", folha: "chefe_zepelim_anim", alt: 132, caixa: [120, 67], vel: 55, vida: 14, moedas: 55, voa: 56, parar: 30,
     ataques: { bombas: { cada: [2.4, 1.5], qtd: 3, espaco: 50 }, tiros: { vys: [40, 80], cada: [4, 2.6], vel: 170, minDx: 0 } } },
   aranha: { nome: "ARANHA-MÃE", dica: "Ela pula e chama as filhotes!", folha: "chefe_aranha_anim", alt: 120, caixa: [132, 72], vel: 45, vida: 16, moedas: 70,
     ataques: { salto: { cada: [4.5, 3] }, tiros: { vys: LEQUE5, cada: [4, 2.8], vel: 170, cor: [235, 235, 245] }, invoca: { tipo: "sentinela", cada: [10, 7], max: 3 } } },
