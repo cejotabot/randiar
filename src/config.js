@@ -193,6 +193,10 @@ const REGIOES_NOVAS = {
 for (const [nome, estilo] of Object.entries(REGIOES_NOVAS)) {
   if (ARTE["fundo_" + nome]) ESTILOS[nome] = { fundo: "fundo-" + nome, arteFundo: true, ...estilo };
 }
+// as 3 regiões antigas também trocam o fundo quando existe desenho novo (assets/novos/fundo_<região>.png|jpg)
+for (const nome of ["floresta", "montanha", "caverna"]) {
+  if (ARTE["fundo_" + nome]) ESTILOS[nome].arteFundo = true;
+}
 
 // Doenças causadas por alguns robôs
 export const DOENCAS = {

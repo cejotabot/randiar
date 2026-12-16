@@ -137,3 +137,8 @@ Achados da avaliação independente (ainda por fazer):
 - `tools/preparar_pastor.py`: monta `pastor_anim2` a partir da linha "pastor_anim" do atlas (21 poses, encaixadas nos 23 papéis; baixa resolução).
 - `tools/enriquecer_robos.py`: drone/escudo/torreta só têm 1–3 poses desenhadas; cria balanço, avanço, dano vermelho e queda com explosão. Poses originais guardadas em `assets/novos/_base/`.
 - `Randiar_Assets_Por_Quadro_Final.zip` (lixeira) foi conferido: só recortes menores do mesmo material, nada melhor.
+
+## Lote 14 — cenários novos gerados pelo ChatGPT/Codex
+- 12 fundos (floresta, montanha, caverna, cidade, fábrica, ferro-velho, deserto, vulcão, base, torre, cripta, céu), 1672×941, em `assets/novos/cenarios/fundo_<região>.jpg`; o `npm run arte` reduz para 800×450.
+- As regiões antigas (floresta, montanha, caverna) agora também usam o desenho novo (`src/config.js`).
+- Gerados com o Codex CLI (`~/.cache/codex-cli`, login ChatGPT); imagens saem em `~/.codex/generated_images/<sessão>/`.

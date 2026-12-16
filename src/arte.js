@@ -46,6 +46,18 @@ export const ARTE = {
   "n": 1,
   "w": 800
  },
+ "fundo_caverna": {
+  "ext": "jpg",
+  "h": 450,
+  "n": 1,
+  "w": 800
+ },
+ "fundo_ceu": {
+  "ext": "jpg",
+  "h": 450,
+  "n": 1,
+  "w": 800
+ },
  "fundo_cidade": {
   "ext": "jpg",
   "h": 450,
@@ -71,6 +83,18 @@ export const ARTE = {
   "w": 800
  },
  "fundo_ferrovelho": {
+  "ext": "jpg",
+  "h": 450,
+  "n": 1,
+  "w": 800
+ },
+ "fundo_floresta": {
+  "ext": "jpg",
+  "h": 450,
+  "n": 1,
+  "w": 800
+ },
+ "fundo_montanha": {
   "ext": "jpg",
   "h": 450,
   "n": 1,
