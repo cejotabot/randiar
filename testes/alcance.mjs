@@ -173,10 +173,14 @@ const poderesGanhos = [];
 let entradas = new Set(["vila:@"]);
 const tocadosPorSala = {}; // id -> Set de nomes
 let mudou = true, rodada = 0;
-while (mudou && rodada < 20) {
+const feito = {}; // entrada -> poderes que o cachorro tinha quando ela foi explorada (só explora de novo se ganhou poder novo)
+while (mudou && rodada < 300) {
   mudou = false; rodada++;
   for (const e of [...entradas]) {
     const [id, ent] = e.split(":");
+    const assinatura = JSON.stringify(hab);
+    if (feito[e] === assinatura) continue;
+    feito[e] = assinatura;
     const t0 = Date.now(); const toc = explorar(id, ent, hab); if (process.env.VERBOSO) console.log(rodada, id, ent, Date.now() - t0, 'ms');
     tocadosPorSala[id] ||= new Set();
     for (const a of toc) {

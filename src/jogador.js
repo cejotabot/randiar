@@ -560,6 +560,7 @@ export function criarJogador(ctx) {
   jogador.onCollide("soco", (s) => { if (machucar(s.dano, s.pos.x) && Math.random() < s.chance) adoecer(s.doenca); });
   jogador.onCollide("onda", (o) => { destroy(o); machucar(1, o.pos.x); });
   jogador.onCollide("lava", () => cair());
+  jogador.onCollide("barreira", () => { if (time() - (p.barreiraT || -9) > 3) { p.barreiraT = time(); tocar("negado"); aviso("Barreira!", "Derrote o chefão para passar", 2500); } });
 
   return jogador;
 }

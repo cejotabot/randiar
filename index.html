@@ -21,7 +21,7 @@
 
     /* ---------- Botões de toque (ficam por cima do jogo) ---------- */
     /* Esquerda: joystick (círculo grande + bolinha que segue o dedo).
-       Direita: formato de PATA: retângulo grande embaixo (PULA) e 4 "dedos" redondos em arco (✕ □ ○ △). */
+       Direita: formato de PATA: bola grande embaixo (PULA) e 4 "dedos" redondos em arco (□ ○ ✕ △). */
     :root { --m: 12px; --g: clamp(124px, 38vh, 200px); }
     #dpad, #acoes { position: fixed; z-index: 4; width: var(--g); height: var(--g); display: none;
       bottom: calc(var(--m) + env(safe-area-inset-bottom)); touch-action: none; }
@@ -37,13 +37,14 @@
       box-sizing: border-box; border-radius: 50%; width: calc(var(--g) * .25); height: calc(var(--g) * .25); }
     .btn small { font: bold clamp(10px, 2.8vh, 13px) sans-serif; letter-spacing: 1px; }
     .btn.ativo, .btn:active { background: rgba(255,255,255,.5); transform: scale(.94); }
-    /* a pata: 4 dedos em arco e a almofada (retângulo) embaixo */
-    #agachar { left: 0;                       top: calc(var(--g) * .36); border-color: #ffc24a; color: #ffd98a; }
-    #morder  { left: calc(var(--g) * .20);    top: calc(var(--g) * .09); border-color: #ff7aa8; color: #ffa0c4; }
-    #dash    { left: calc(var(--g) * .55);    top: calc(var(--g) * .09); border-color: #ff6a5a; color: #ff9a8c; }
+    /* a pata: 4 dedos em arco e a almofada (bola grande) embaixo */
+    /* da esquerda para a direita: morder, dash, agachar, item; o pulo é a bola grande embaixo */
+    #morder  { left: 0;                       top: calc(var(--g) * .36); border-color: #ff7aa8; color: #ffa0c4; }
+    #dash    { left: calc(var(--g) * .20);    top: calc(var(--g) * .09); border-color: #ff6a5a; color: #ff9a8c; }
+    #agachar { left: calc(var(--g) * .55);    top: calc(var(--g) * .09); border-color: #ffc24a; color: #ffd98a; }
     #item    { left: calc(var(--g) * .75);    top: calc(var(--g) * .36); border-color: #5ad07a; color: #7dffa0; }
-    #pulo    { left: calc(var(--g) * .10); top: calc(var(--g) * .64); width: calc(var(--g) * .80); height: calc(var(--g) * .36);
-      border-radius: calc(var(--g) * .14); border-color: #6aa8ff; color: #9cc4ff; background: rgba(106,168,255,.22); }
+    #pulo    { left: calc(var(--g) * .29); top: calc(var(--g) * .58); width: calc(var(--g) * .42); height: calc(var(--g) * .42);
+      border-radius: 50%; border-color: #6aa8ff; color: #9cc4ff; background: rgba(106,168,255,.22); }
     /* o botão do poder ainda não conquistado fica apagado (e não faz nada) */
     body:not(.tem-dash) #dash { opacity: .25; filter: grayscale(1); }
     /* opções do aparelho (menu > Opções): tamanho dos botões, canhoto, transparentes */

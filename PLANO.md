@@ -156,3 +156,12 @@ Achados da avaliação independente (ainda por fazer):
 
 ## Lote 17 — ícones, loja e efeitos (Codex)
 - Ícones dos 7 itens/amuletos, a loja e os 12 efeitos (`fx_*`) refeitos; efeitos recortados de uma folha 4x3 (um quadro cada, não animados). `fx_ima` agora aparece enquanto o ímã dura (src/jogador.js).
+
+## Lote 18 — 10 mundos, 10 chefões, 9 segredos (70 salas)
+- Cada mundo tem 6 salas (a 6ª é a do chefão, no fim) e uma sala secreta atrás de parede rachada (`y` = qualquer mordida; `x` = super mordida). Floresta ficou com 7 (ganhou o Bosque do chefão além das 6) e a montanha tem a Toca Secreta já contada nas suas 6.
+- Chefões (CHEFES em src/config.js): lenhador (floresta), zepelim (montanha), bruto (caverna/arena), aranha (cidade), cérebro (fábrica), guindaste (ferro-velho), escorpião (deserto), golem (vulcão), general (base), rei (torre, final). Cada um combina ataques: soco, salto+ondas, tiros em leque, carga, bombas, ajudantes.
+- Saída da sala do chefão fica trancada por uma barreira rosa (`trancas` em mundo.js) até ele cair; a saída da mina para a cidade espera o chefão da arena. Chefão do meio solta um osso dourado; só o da torre (`final: true`) leva à tela final.
+- Itens especiais dos segredos: amuletos (`{amuleto}`), melhorias da loja (`{melhoria}`), carne rara, osso, super ração...
+- `tools/gerar_mundo.py` criou as salas novas (usado uma vez: não rodar de novo). Segredos ficam numa faixa própria do mapa (y=40), sem alinhamento.
+- Controle da direita: morder, dash, agachar e item em arco; o pulo é uma bola grande no meio.
+- `testes/alcance.mjs` agora aguenta cadeias longas (300 rodadas) e só reexplora sala quando ganha poder novo.

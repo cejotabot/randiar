@@ -158,7 +158,7 @@ export const ROBOS = {
   sentinela: { alt: 34, caixa: [38, 24], vel: 70, vida: 1, dano: 1, moedas: 2, coracao: 0.05 },  // rápido, pula, alerta os outros
   soldado: { alt: 44, caixa: [22, 40], vel: 45, vida: 2, dano: 1, moedas: 4, coracao: 0.12 },    // atira de longe
   bruto: { alt: 60, caixa: [46, 56], vel: 25, vida: 5, dano: 1, moedas: 12, coracao: 0.3 },      // lento, resistente, dá soco
-  // O chefão usa o desenho do bruto, bem maior e roxo. É só trocar `imagem` quando as crianças desenharem o dele!
+  // Base de todos os chefões (cada chefão muda o que quiser em CHEFES, logo abaixo)
   chefe: { alt: 120, caixa: [70, 104], vel: 40, vida: 15, dano: 1, moedas: 60, coracao: 0, imagem: "bruto", cor: [200, 140, 255], folha: "chefe_bruto_anim" },
 
   // ----- robôs novos (usam o desenho de outro robô, pintado, até chegarem os desenhos deles) -----
@@ -169,6 +169,36 @@ export const ROBOS = {
   escudo: { alt: 48, caixa: [26, 44], vel: 40, vida: 3, dano: 1, moedas: 8, coracao: 0.15, imagem: "soldado", cor: [120, 200, 120] },     // escudo na frente: ataque por trás ou super mordida
   escavador: { alt: 40, caixa: [34, 30], vel: 50, vida: 3, dano: 1, moedas: 7, coracao: 0.1, imagem: "bruto", cor: [190, 140, 90] },       // sai do chão de surpresa
   sujao: { alt: 46, caixa: [28, 42], vel: 35, vida: 3, dano: 1, moedas: 7, coracao: 0.1, imagem: "soldado", cor: [150, 220, 80] },        // deixa poças de gosma (ferrugem)
+};
+
+// ---------- CHEFÕES ----------
+// Um por mundo (a sala do chefão diz qual com `chefe: "nome"` em mundo.js). Tudo que não for dito vale o do ROBOS.chefe.
+//   voa = fica no ar (em px acima do chão)     parar = chega tão perto e para
+//   ataques (cada um é opcional; `cada: [calmo, furioso]` = segundos entre usos):
+//     soco, salto {cada, dupla} (pula e solta ondas de choque), tiros {vys, cada, vel, cor} (leque; vys = velocidade vertical de cada bala),
+//     carga {cada, vel, dur} (arranca em linha reta), bombas {cada, qtd, espaco, chuva} (caem; chuva = vêm do teto),
+//     invoca {tipo, cada, max} (chama robôs ajudantes)
+const LEQUE5 = [-90, -45, 0, 45, 90];
+export const CHEFES = {
+  bruto: { nome: "CHEFÃO", dica: "Pule as ondas de choque e morda com cuidado", folha: "chefe_bruto_anim", ataques: { soco: true, salto: { cada: [5.5, 3.5] }, tiros: { vys: [-45, 0, 45], cada: [3.2, 2], vel: 200 } } },
+  lenhador: { nome: "LENHADOR-ROBÔ", dica: "Cuidado com a serra e com o machado!", folha: "chefe_lenhador_anim", alt: 125, caixa: [66, 108], vel: 42, vida: 12, moedas: 40,
+    ataques: { soco: true, salto: { cada: [6, 4] }, tiros: { vys: [0], cada: [4.5, 3], vel: 150, w: 22, h: 22, cor: [210, 170, 90] } } },
+  zepelim: { nome: "ZEPELIM DE GUERRA", dica: "Ele voa e solta bombas: pule e morda no ar!", folha: "chefe_zepelim_anim", alt: 110, caixa: [100, 56], vel: 55, vida: 14, moedas: 55, voa: 64, parar: 30,
+    ataques: { bombas: { cada: [2.4, 1.5], qtd: 3, espaco: 50 }, tiros: { vys: [40, 80], cada: [4, 2.6], vel: 170, minDx: 0 } } },
+  aranha: { nome: "ARANHA-MÃE", dica: "Ela pula e chama as filhotes!", folha: "chefe_aranha_anim", alt: 100, caixa: [110, 60], vel: 45, vida: 16, moedas: 70,
+    ataques: { salto: { cada: [4.5, 3] }, tiros: { vys: LEQUE5, cada: [4, 2.8], vel: 170, cor: [235, 235, 245] }, invoca: { tipo: "sentinela", cada: [10, 7], max: 3 } } },
+  cerebro: { nome: "CÉREBRO CENTRAL", dica: "Ele não anda, mas manda drones e bombas!", folha: "chefe_cerebro_anim", alt: 120, caixa: [80, 100], vel: 0, parar: 0, vida: 18, moedas: 85,
+    ataques: { tiros: { vys: LEQUE5, cada: [2.6, 1.7], vel: 190, cor: [120, 200, 255], minDx: 0 }, invoca: { tipo: "drone", cada: [9, 6], max: 2 }, bombas: { chuva: true, qtd: 3, cada: [5, 3], espaco: 70 } } },
+  guindaste: { nome: "GARRA-GUINDASTE", dica: "Sucata cai do teto! Fique de olho no alto", folha: "chefe_guindaste_anim", alt: 120, caixa: [100, 100], vel: 35, vida: 20, moedas: 95,
+    ataques: { soco: true, bombas: { chuva: true, qtd: 4, cada: [3.6, 2.4], espaco: 70 } } },
+  escorpiao: { nome: "ESCORPIÃO-ROBÔ", dica: "Ele arranca de repente: pule por cima!", folha: "chefe_escorpiao_anim", alt: 90, caixa: [110, 64], vel: 50, vida: 22, moedas: 110,
+    ataques: { soco: true, carga: { cada: [4.2, 3], vel: 310, dur: 0.7 }, tiros: { vys: [-80, -30], cada: [3.8, 2.6], vel: 180, cor: [200, 90, 255] } } },
+  golem: { nome: "GOLEM DE LAVA", dica: "As ondas de choque vêm dos dois lados!", folha: "chefe_golem_anim", alt: 130, caixa: [80, 116], vel: 38, vida: 24, moedas: 125,
+    ataques: { soco: true, salto: { cada: [5, 3.2], dupla: true }, tiros: { vys: [-50, 0, 50], cada: [4, 3], vel: 190, cor: [255, 140, 40] } } },
+  general: { nome: "GENERAL ROBÔ", dica: "Ele atira, arranca e chama soldados!", folha: "chefe_general_anim", alt: 120, caixa: [60, 108], vel: 55, vida: 26, moedas: 140,
+    ataques: { soco: true, tiros: { vys: LEQUE5, cada: [2.8, 1.8], vel: 230 }, carga: { cada: [5, 3.5], vel: 300, dur: 0.6 }, invoca: { tipo: "soldado", cada: [10, 7], max: 3 } } },
+  rei: { nome: "BRUTO-REI", dica: "O chefão final! Use tudo o que aprendeu", folha: "chefe_rei_anim", alt: 140, caixa: [84, 124], vel: 50, vida: 32, moedas: 250, furiaInvoca: "soldado",
+    ataques: { soco: true, salto: { cada: [4.5, 3], dupla: true }, tiros: { vys: LEQUE5, cada: [3, 2], vel: 210 }, carga: { cada: [6, 4], vel: 300, dur: 0.6 }, invoca: { tipo: "bruto", cada: [16, 11], max: 1 } } },
 };
 
 // ---------- REGIÕES (cores e fundos) ----------

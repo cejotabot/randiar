@@ -43,11 +43,65 @@ export const ARTE = {
   "n": 1,
   "w": 96
  },
+ "chefe_aranha_anim": {
+  "alt": 256,
+  "h": 150,
+  "n": 25,
+  "w": 150
+ },
  "chefe_bruto_anim": {
   "alt": 256,
   "h": 300,
   "n": 25,
   "w": 300
+ },
+ "chefe_cerebro_anim": {
+  "alt": 256,
+  "h": 150,
+  "n": 25,
+  "w": 150
+ },
+ "chefe_escorpiao_anim": {
+  "alt": 256,
+  "h": 150,
+  "n": 25,
+  "w": 150
+ },
+ "chefe_general_anim": {
+  "alt": 256,
+  "h": 150,
+  "n": 25,
+  "w": 150
+ },
+ "chefe_golem_anim": {
+  "alt": 256,
+  "h": 150,
+  "n": 25,
+  "w": 150
+ },
+ "chefe_guindaste_anim": {
+  "alt": 256,
+  "h": 150,
+  "n": 25,
+  "w": 150
+ },
+ "chefe_lenhador_anim": {
+  "alt": 256,
+  "h": 150,
+  "n": 25,
+  "w": 150
+ },
+ "chefe_rei_anim": {
+  "alt": 256,
+  "h": 150,
+  "n": 25,
+  "w": 150
+ },
+ "chefe_zepelim_anim": {
+  "alt": 256,
+  "h": 150,
+  "n": 25,
+  "w": 150
  },
  "drone_anim": {
   "alt": 128,

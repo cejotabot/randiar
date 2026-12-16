@@ -18,6 +18,15 @@ for (const [id, s] of Object.entries(SALAS)) {
   s.mapa.forEach((l, i) => { if (l.length !== W) erro(id, "linha", i, "com largura diferente"); });
   const solido = (r, c) => r >= 0 && r < H && c >= 0 && c < W && "=bxy".includes(s.mapa[r][c]);
 
+  // chefões e saídas trancadas
+  if (s.chefe && !s.mapa.join("").includes("C")) erro(id, "tem chefe mas não tem C no mapa");
+  if (s.mapa.join("").includes("C") && !s.chefe) erro(id, "tem C no mapa mas falta `chefe`");
+  for (const [d, ate] of Object.entries(s.trancas || {})) {
+    if (!SALAS[ate] || !SALAS[ate].chefe) erro(id, "tranca", d, "espera o chefão de", ate, "que não existe");
+    if (!s.portas[d]) erro(id, "tranca em porta que não existe:", d);
+  }
+  if (!s.final && s.chefe && s.portas["2"] && !(s.trancas && s.trancas["2"] === id)) erro(id, "chefão sem a saída trancada");
+
   // saídas
   const digitos = new Set([...s.mapa.join("")].filter((x) => x >= "1" && x <= "9"));
   for (const d of digitos) if (!s.portas[d]) erro(id, "saída", d, "sem destino em portas");
@@ -30,7 +39,8 @@ for (const [id, s] of Object.entries(SALAS)) {
     const g = grupo(s.mapa, d), h = grupo(o.mapa, dest.entrada);
     if (!g || !h) { erro(id, d, "grupo faltando"); continue; }
     if (g.n !== (g.r1 - g.r0 + 1) * (g.c1 - g.c0 + 1)) erro(id, d, "saída não é um retângulo");
-    // alinhamento no mapa do mundo
+    // alinhamento no mapa do mundo (salas secretas ficam numa faixa só delas: sem alinhamento)
+    if (s.secreta || o.secreta) continue;
     const oW = o.mapa[0].length, oH = o.mapa.length;
     if (g.c0 === 0 && g.c1 === 0) { // esquerda
       if (s.origem[0] !== o.origem[0] + oW || s.origem[1] + g.r0 !== o.origem[1] + h.r0) erro(id, d, "saída da esquerda desalinhada com", dest.para);

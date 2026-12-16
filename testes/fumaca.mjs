@@ -246,12 +246,36 @@ passo("sacola e ajuda (modo difícil)", () => {
   if (jogo.sacola) throw new Error("não pegou a sacola");
   jogo.dificuldade = "normal";
 });
-passo("chefão", () => {
-  G.go("sala", { id: "arena", entrada: "1" }); E.tick(10);
+// todos os chefões: lutam (ataques sem erro), caem, abrem a saída; só o da torre acaba o jogo
+for (const [idSala, sl] of Object.entries(SALAS)) {
+  if (!sl.chefe || sl.final) continue;
+  passo("chefão " + sl.chefe, () => {
+    const jogo = G.moleques.jogo;
+    jogo.derrotados = jogo.derrotados.filter((x) => x !== idSala);
+    G.go("sala", { id: idSala, entrada: "1" }); E.tick(10);
+    const j = G.get("jogador")[0]; const c = G.get("inimigo").find((o) => o.tipo === "chefe");
+    if (!c) throw new Error("sem chefe");
+    const trancada = Object.keys(sl.trancas || {}).length;
+    if (trancada && !G.get("barreira").length) throw new Error("sem barreira na sala do chefão");
+    j.pos.x = c.pos.x - 200; E.tick(900); // luta sozinha por 15 s: tiros, saltos, cargas, bombas, ajudantes
+    for (let i = 0; i < 40 && c.exists(); i++) { c.tomarDano(1); E.tick(20); }
+    E.tick(200);
+    if (c.exists()) throw new Error("o chefão não caiu");
+    if (E.atual() !== "sala") throw new Error("foi para " + E.atual() + " (só o chefão final acaba o jogo)");
+    if (!jogo.derrotados.includes(idSala)) throw new Error("não marcou como derrotado");
+    if (G.get("barreira").length) throw new Error("a barreira não abriu");
+    if (!G.get("item").some((it) => it.idItem === idSala + ":chefe")) throw new Error("não soltou o osso dourado");
+  });
+}
+passo("chefão final", () => {
+  const jogo = G.moleques.jogo;
+  const id = Object.keys(SALAS).find((k) => SALAS[k].final);
+  jogo.derrotados = jogo.derrotados.filter((x) => x !== id);
+  G.go("sala", { id, entrada: "1" }); E.tick(10);
   const j = G.get("jogador")[0]; const c = G.get("inimigo").find((o) => o.tipo === "chefe");
   if (!c) throw new Error("sem chefe");
-  j.pos.x = c.pos.x - 200; E.tick(300);
-  for (let i = 0; i < 16; i++) { c.tomarDano(1); E.tick(20); }
+  j.pos.x = c.pos.x - 200; E.tick(600);
+  for (let i = 0; i < 60 && c.exists(); i++) { c.tomarDano(1); E.tick(20); }
   E.tick(300);
   if (E.atual() !== "fim") throw new Error("não foi para o fim: " + E.atual());
 });

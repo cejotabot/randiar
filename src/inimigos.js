@@ -2,16 +2,18 @@
 // Todos andam de um lado pro outro. Quando um sentinela vê o jogador, ele dá o alarme e
 // todos os robôs da sala correm atrás do jogador por uns segundos.
 // O "corpo" (que bate nas coisas) é separado do "visual" (o desenho, que balança).
-import { ROBOS, LARGURA } from "./config.js";
+import { ROBOS, CHEFES, LARGURA, T } from "./config.js";
 import { ARTE } from "./arte.js";
 import { jogo, salvar } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso } from "./interface.js";
 import { faiscas, animar, efeito, numeroFlutuante } from "./efeitos.js";
-import { soltarMoedas, soltarCoracao } from "./objetos.js";
+import { soltarMoedas, soltarCoracao, criarItem } from "./objetos.js";
 
-export function criarInimigo(ctx, tipo, x, yChao) {
-  const cfg = ROBOS[tipo];
+export function criarInimigo(ctx, tipo, x, yChao, variante) {
+  // chefão: junta o básico (ROBOS.chefe) com o que é só dele (CHEFES)
+  const cfg = tipo === "chefe" ? { ...ROBOS.chefe, ...(CHEFES[variante] || CHEFES.bruto) } : ROBOS[tipo];
+  const AT = (tipo === "chefe" && cfg.ataques) || {};
   const [cw, ch] = cfg.caixa;
   // Se já existe a folha de animação nova deste robô (assets/arte/<nome>_anim.png), usa ela; senão, o desenho parado de sempre.
   const nomeFolha = cfg.folha || tipo + "_anim";
@@ -29,6 +31,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
       escondido: tipo === "escavador", surgirT: 0,
       // só do chefão
       invul: 0, fase2: false, ativo: false, tiroChefe: 3, salto: 4, noAr: false, noArDesde: 0,
+      cargaT: 0, cargaCD: 4, dirCarga: 1, bombaT: 3, invocaT: 5,
       // barrinha de vida (só para quem aguenta mais de 1 golpe e já levou dano)
       draw() {
         if (this.vidaMax > 1 && this.vida < this.vidaMax && tipo !== "chefe") {
@@ -43,6 +46,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
   if (arte) visual.play("parado");
   if (tipo === "drone") { e.gravityScale = 0; e.y0 = e.pos.y; }   // o drone voa
   if (tipo === "escavador") visual.opacity = 0;                     // começa enterrado
+  if (tipo === "chefe" && cfg.voa) { e.gravityScale = 0; e.pos.y -= cfg.voa; e.y0 = e.pos.y; } // chefão voador
 
   // levar um golpe do jogador
   // fica tonto (sem andar nem atacar) por alguns segundos — a super mordida faz isso
@@ -111,28 +115,41 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     visual.color = corBase;
     tocar("chefe");
     const lado = (dx) => clamp(e.pos.x + dx, 64, ctx.largura - 64); // não nasce dentro da parede
-    criarInimigo(ctx, "sentinela", lado(-120), e.pos.y + ch / 2).alerta = 8;
-    criarInimigo(ctx, "sentinela", lado(120), e.pos.y + ch / 2).alerta = 8;
+    const ajuda = cfg.furiaInvoca || "sentinela", yC = (ctx.H - 1) * T;
+    criarInimigo(ctx, ajuda, lado(-120), yC).alerta = 8;
+    criarInimigo(ctx, ajuda, lado(120), yC).alerta = 8;
     shake(10);
     aviso("O chefão ficou furioso!", "", 2500);
   }
-  // 3 tiros em leque
+  // tiros em leque (o chefão original: 3 balas; os outros mudam em CHEFES)
   function tiros() {
+    const t = AT.tiros || {};
     tocar("tiro"); e.atqT = 0.5;
-    for (const vy of [-45, 0, 45]) {
+    for (const vy of t.vys || [-45, 0, 45]) {
       const bala = add([
-        rect(14, 7), pos(e.pos.x + e.dir * 50, e.pos.y - 10), anchor("center"),
-        color(255, 80, 60), area(), "bala", { dano: 1, doenca: "virus", chance: 0.15 },
+        rect(t.w || 14, t.h || 7), pos(e.pos.x + e.dir * 50, e.pos.y - (cfg.voa ? 0 : 10)), anchor("center"),
+        color(...(t.cor || [255, 80, 60])), area(), "bala", { dano: 1, doenca: "virus", chance: 0.15 },
       ]);
-      const dirTiro = e.dir;
-      bala.onUpdate(() => bala.move(dirTiro * 200, vy));
+      const dirTiro = e.dir, vx = t.vel || 200;
+      bala.onUpdate(() => bala.move(dirTiro * vx, vy));
       bala.onCollide("chao", () => destroy(bala));
       wait(2, () => bala.exists() && destroy(bala));
     }
   }
+  // bombas do chefão: caem do próprio chefão (zepelim) ou do teto, em volta do jogador (chuva)
+  function chuvaDeBombas(b) {
+    const j = ctx.jogador;
+    for (let i = 0; i < b.qtd; i++) {
+      const off = (i - (b.qtd - 1) / 2) * (b.espaco || 60);
+      if (b.chuva) soltarBomba(clamp(j.pos.x + off, 48, ctx.largura - 48), T * 1.4);
+      else soltarBomba(e.pos.x + off, e.pos.y + ch / 2 - 10);
+    }
+    e.atqT = 0.5;
+  }
   // pulou e caiu: duas ondas de choque correm pelo chão (pule por cima!)
-  function onda() {
+  function onda(repetir = true) {
     tocar("onda");
+    if (repetir && AT.salto && AT.salto.dupla) wait(0.4, () => e.exists() && onda(false)); // golem/rei: segunda onda
     for (const lado of [-1, 1]) {
       const o = add([
         rect(26, 18), pos(e.pos.x + lado * 50, e.pos.y + ch / 2 - 9), anchor("center"),
@@ -170,13 +187,23 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     g.onUpdate(() => { g.t -= dt(); g.opacity = Math.min(0.85, g.t / 2); if (g.t <= 0) destroy(g); });
   }
   function venceu() {
-    ctx.saindo = true; // nada mais pode acontecer na sala (portas, dano, queda) até a tela final
+    if (!jogo.derrotados.includes(ctx.id)) jogo.derrotados.push(ctx.id);
+    const ultimo = !!ctx.sala.final; // só o chefão da torre acaba o jogo
     shake(16);
     tocar("vitoria");
-    if (!jogo.derrotados.includes(ctx.id)) jogo.derrotados.push(ctx.id);
+    if (ultimo) {
+      ctx.saindo = true; // nada mais pode acontecer na sala (portas, dano, queda) até a tela final
+      salvar();
+      aviso("Chefão derrotado!", "", 2500);
+      wait(2.6, () => go("fim"));
+      return;
+    }
+    // chefão do meio do jogo: abre a saída e solta um osso dourado (+1 de vida)
+    const barreiras = get("barreira");
+    barreiras.forEach((b) => { faiscas(b.pos.x + T / 2, b.pos.y + b.height / 2, [255, 120, 200], 18); destroy(b); });
+    if (!jogo.coletados.includes(ctx.id + ":chefe")) criarItem(ctx, { osso: true }, ctx.id + ":chefe", clamp(e.pos.x, 48, ctx.largura - 48), e.pos.y - 24);
     salvar();
-    aviso("Chefão derrotado!", "", 2500);
-    wait(2.6, () => go("fim"));
+    aviso("Chefão derrotado!", barreiras.length ? "A barreira se abriu! Pegue o osso dourado" : "Pegue o osso dourado", 3500);
   }
   if (tipo === "chefe") {
     e.onGround(() => {
@@ -185,7 +212,7 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     // barra de vida grande no alto da tela
     add([rect(300, 10), pos(LARGURA / 2 - 150, 34), fixed(), color(40, 0, 0), z(100)]);
     const preenchimento = add([rect(300, 10), pos(LARGURA / 2 - 150, 34), fixed(), color(230, 50, 50), z(101)]);
-    add([text("CHEFAO", { size: 12 }), pos(LARGURA / 2, 28), anchor("center"), fixed(), color(255, 255, 255), z(102)]);
+    add([text(String(cfg.nome || "CHEFAO").replace(/[ÃÁÂ]/g, "A").replace(/[ÉÊ]/g, "E").replace(/Ô/g, "O").replace(/Ç/g, "C").replace(/Í/g, "I"), { size: 12 }), pos(LARGURA / 2, 28), anchor("center"), fixed(), color(255, 255, 255), z(102)]);
     e.onUpdate(() => (preenchimento.width = (300 * Math.max(0, e.vida)) / e.vidaMax));
     e.onDestroy(() => (preenchimento.width = 0));
   }
@@ -323,25 +350,57 @@ export function criarInimigo(ctx, tipo, x, yChao) {
     }
 
     if (tipo === "chefe") {
-      if (!e.ativo && Math.abs(dx) < 520) { e.ativo = true; tocar("chefe"); aviso("CHEFÃO!", "Pule as ondas de choque e morda com cuidado", 3000); } // acorda quando o jogador chega perto
+      if (!e.ativo && Math.abs(dx) < 520) { e.ativo = true; tocar("chefe"); aviso(cfg.nome || "CHEFÃO!", cfg.dica || "", 3000); } // acorda quando o jogador chega perto
       if (!e.ativo) vel = 0;
       else {
+        const f = e.fase2 ? 1 : 0; // calmo (0) ou furioso (1)
         e.dir = Math.sign(dx) || e.dir;
         vel = cfg.vel * (e.fase2 ? 1.7 : 1);
-        if (Math.abs(dx) < 70) vel = 0;
-        e.tiroChefe -= dt();
-        if (e.tiroChefe <= 0 && Math.abs(dx) > 150) { tiros(); e.tiroChefe = e.fase2 ? 2 : 3.2; }
-        e.salto -= dt();
-        if (e.salto <= 0 && e.isGrounded() && Math.abs(dx) > 100) {
-          e.jump(520);
-          e.noAr = true; e.noArDesde = time();
-          e.salto = e.fase2 ? 3.5 : 5.5;
+        if (Math.abs(dx) < (cfg.parar ?? 70)) vel = 0;
+        if (cfg.voa) e.pos.y = e.y0 + Math.sin(time() * 1.6) * 10;   // paira no ar
+        if (AT.tiros) {
+          e.tiroChefe -= dt();
+          if (e.tiroChefe <= 0 && Math.abs(dx) > (AT.tiros.minDx ?? 150)) { tiros(); e.tiroChefe = AT.tiros.cada[f]; }
+        }
+        if (AT.salto) {
+          e.salto -= dt();
+          if (e.salto <= 0 && e.isGrounded() && Math.abs(dx) > 100) {
+            e.jump(520);
+            e.noAr = true; e.noArDesde = time();
+            e.salto = AT.salto.cada[f];
+          }
+        }
+        if (AT.bombas) {
+          e.bombaT -= dt();
+          if (e.bombaT <= 0) { chuvaDeBombas(AT.bombas); e.bombaT = AT.bombas.cada[f]; }
+        }
+        if (AT.invoca) {
+          e.invocaT -= dt();
+          if (e.invocaT <= 0) {
+            e.invocaT = AT.invoca.cada[f];
+            if (get("inimigo").filter((o) => o.tipo === AT.invoca.tipo).length < AT.invoca.max) {
+              const lado = e.pos.x > ctx.largura / 2 ? -1 : 1, yC = (ctx.H - 1) * T;
+              const nv = criarInimigo(ctx, AT.invoca.tipo, clamp(e.pos.x + lado * 110, 64, ctx.largura - 64), AT.invoca.tipo === "drone" ? yC - 90 : yC);
+              nv.alerta = 8; e.atqT = 0.5; tocar("chefe");
+              faiscas(nv.pos.x, nv.pos.y, [255, 200, 90], 8);
+            }
+          }
+        }
+        if (AT.carga) {
+          e.cargaCD -= dt();
+          if (e.cargaT > 0) {
+            e.cargaT -= dt(); vel = AT.carga.vel; e.dir = e.dirCarga; e.atqT = 0.2;
+            if (ctx.solidoEm(e.pos.x + e.dir * (cw / 2 + 6), e.pos.y)) e.cargaT = 0; // bateu na parede
+          } else if (e.cargaCD <= 0 && e.isGrounded() && Math.abs(dx) > 140) {
+            e.cargaT = AT.carga.dur; e.dirCarga = Math.sign(dx) || e.dir; e.cargaCD = AT.carga.cada[f];
+            tocar("onda"); shake(3);
+          }
         }
       }
     }
 
     let avanco = 0; // quanto o desenho "se joga" para frente no soco
-    if (tipo === "bruto" || tipo === "chefe") {
+    if (tipo === "bruto" || (tipo === "chefe" && AT.soco)) {
       e.esperaSoco -= dt();
       if (e.soco > 0) {
         // soco em andamento: primeiro puxa o braço (laranja), depois bate

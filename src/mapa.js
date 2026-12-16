@@ -81,7 +81,7 @@ export function criarMapa(ctx) {
     } else if (LETRA_ROBO[ch]) {
       criarInimigo(ctx, LETRA_ROBO[ch], x + T / 2, y + T);
     } else if (ch === "C") {
-      if (!jogo.derrotados.includes(id)) criarInimigo(ctx, "chefe", x + T / 2, y + T);
+      if (!jogo.derrotados.includes(id)) criarInimigo(ctx, "chefe", x + T / 2, y + T, sala.chefe);
     } else if (ch === "I") {
       const info = (sala.itens || [])[numItem];
       const idItem = `${id}:${numItem}`;
@@ -98,6 +98,21 @@ export function criarMapa(ctx) {
       const g = ctx.grupos[ch] || (ctx.grupos[ch] = { c0: c, c1: c, l0: l, l1: l });
       g.c0 = Math.min(g.c0, c); g.c1 = Math.max(g.c1, c); g.l0 = Math.min(g.l0, l); g.l1 = Math.max(g.l1, l);
     }
+  }
+
+  // barreiras: uma saída trancada até um chefão ser derrotado (`trancas: { "2": "sala_do_chefe" }`)
+  for (const [d, ate] of Object.entries(sala.trancas || {})) {
+    const g = ctx.grupos[d];
+    if (!g || jogo.derrotados.includes(ate)) continue;
+    const col = g.c0 === 0 ? g.c1 + 4 : g.c0 - 3; // um pouco antes da porta (o cachorro nasce junto dela)
+    add([
+      pos(col * T, T), area({ shape: new Rect(vec2(0, 0), T / 2, (H - 2) * T) }), body({ isStatic: true }), "chao", "barreira",
+      { height: (H - 2) * T, draw() {
+        const h = (H - 2) * T, pulso = 0.5 + 0.2 * Math.sin(time() * 5);
+        drawRect({ pos: vec2(0, 0), width: T / 2, height: h, color: rgb(255, 80, 190), opacity: pulso });
+        for (let y = (time() * 60) % 24; y < h; y += 24) drawRect({ pos: vec2(0, y), width: T / 2, height: 3, color: rgb(255, 230, 250), opacity: 0.8 });
+      } },
+    ]);
   }
 
   // saídas: cada grupo de números vira um retângulo que leva para outra sala

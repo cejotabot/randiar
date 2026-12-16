@@ -1,6 +1,6 @@
 // OBJETOS DA SALA: moedas, corações, itens especiais, casinha e loja.
 // Todas as funções recebem `ctx`, o "pacote" da sala atual (veja sala.js).
-import { T, PODERES, VIDA_INICIAL, FOME_SUPER } from "./config.js";
+import { T, PODERES, VIDA_INICIAL, FOME_SUPER, AMULETOS, MAX_AMULETOS, MELHORIAS } from "./config.js";
 import { jogo, salvar, usando } from "./estado.js";
 import { tocar } from "./sons.js";
 import { aviso, abrirLoja } from "./interface.js";
@@ -78,9 +78,13 @@ export function criarSacola(ctx, x, y, moedas) {
 
 // ---------- ITENS ESPECIAIS (poderes, ossos...) ----------
 export function criarItem(ctx, info, idItem, x, y) {
+  // qual desenho e que tamanho: poderes e ossos têm o deles; amuletos e melhorias (itens especiais dos segredos) também
+  let nome = info.poder ? "poder-" + info.poder : info.osso ? "ui-osso_dourado" : info.fragmento ? (ARTE.fragmento_coracao ? "arte-fragmento_coracao" : "ui-coracao_vida") : info.carneRara ? "ui-carne" : "ui-coracao_vida";
+  let tam = info.poder ? 30 / 72 : info.fragmento && ARTE.fragmento_coracao ? 28 / ARTE.fragmento_coracao.w : 28 / 96;
+  if (info.amuleto && ARTE["amuleto_" + info.amuleto]) { nome = "arte-amuleto_" + info.amuleto; tam = 30 / ARTE["amuleto_" + info.amuleto].w; }
+  if (info.melhoria) { nome = "poder-" + (MELHORIAS[info.melhoria].requer || "mordidaAr"); tam = 30 / 72; }
   const it = add([
-    sprite(info.poder ? "poder-" + info.poder : info.osso ? "ui-osso_dourado" : info.fragmento ? (ARTE.fragmento_coracao ? "arte-fragmento_coracao" : "ui-coracao_vida") : info.carneRara ? "ui-carne" : "ui-coracao_vida"),
-    scale(info.poder ? 30 / 72 : info.fragmento && ARTE.fragmento_coracao ? 28 / ARTE.fragmento_coracao.w : 28 / 96), pos(x, y), anchor("center"), area(), z(15), "item", { info, idItem, y0: y },
+    sprite(nome), scale(tam), pos(x, y), anchor("center"), area(), z(15), "item", { info, idItem, y0: y },
   ]);
   it.onUpdate(() => (it.pos.y = it.y0 + Math.sin(time() * 3) * 3)); // flutua
 }
@@ -97,6 +101,13 @@ export function pegarItem(ctx, it) {
   } else if (info.osso) {
     jogo.ossos++; jogo.vidaMax = VIDA_INICIAL + jogo.ossos; jogo.vida = jogo.vidaMax;
     tocar("item"); aviso("Osso dourado!", "Vida máxima +1");
+  } else if (info.amuleto) {
+    if (!jogo.amuletos.tem.includes(info.amuleto)) jogo.amuletos.tem.push(info.amuleto);
+    if (jogo.amuletos.usa.length < MAX_AMULETOS && !jogo.amuletos.usa.includes(info.amuleto)) jogo.amuletos.usa.push(info.amuleto);
+    tocar("poder"); aviso("Amuleto secreto: " + AMULETOS[info.amuleto].nome + "!", AMULETOS[info.amuleto].desc, 5000);
+  } else if (info.melhoria) {
+    if (!jogo.melhorias.includes(info.melhoria)) jogo.melhorias.push(info.melhoria);
+    tocar("poder"); aviso("Melhoria secreta: " + MELHORIAS[info.melhoria].nome + "!", MELHORIAS[info.melhoria].desc, 5000);
   } else if (info.fragmento) {
     jogo.fragmentos++;
     if (jogo.fragmentos >= 4) {
