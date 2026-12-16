@@ -11,7 +11,7 @@ const IDS = Object.keys(SALAS);
 
 function preparar(id, hab) {
   const s = SALAS[id], mapa = s.mapa, H = mapa.length, W = mapa[0].length;
-  const solido = (r, c) => r >= 0 && r < H && c >= 0 && c < W && (mapa[r][c] === "=" || mapa[r][c] === "b" || (mapa[r][c] === "x" && !hab.superMordida)); // ("y" = bloco fraco: a mordida normal quebra, então conta como aberto)
+  const solido = (r, c) => r >= 0 && r < H && c >= 0 && c < W && ("=bfi<>m".includes(mapa[r][c]) || (mapa[r][c] === "x" && !hab.superMordida)); // ("y" = bloco fraco: a mordida normal quebra, então conta como aberto)
   const perigo = (r, c) => r >= 0 && r < H && c >= 0 && c < W && (mapa[r][c] === "^" || mapa[r][c] === "L");
   // alvos
   const alvos = []; const grupos = {};
@@ -152,8 +152,9 @@ function explorarDeVerdade(id, entrada, hab) {
     }
     // pular / cair (planos completos). `jump` = pulo normal; sem pulo = só cair da beirada
     const beirada = !R.noChao(x - PASSO, y) || !R.noChao(x + PASSO, y) || !R.cabe(x - PASSO, y, CAIXA_H) || !R.cabe(x + PASSO, y, CAIXA_H);
+    const sobMola = R.s.mapa[Math.floor((y + 4) / T)] && R.s.mapa[Math.floor((y + 4) / T)][Math.floor(x / T)] === "m";
     for (const p of ps) {
-      const r = simular(R, x, y, -FORCA_PULO, 1, p, hab);
+      const r = simular(R, x, y, -FORCA_PULO * (sobMola ? 1.5 : 1), 1, p, hab);
       r.tocou.forEach((a) => tocados.add(a));
       if (r.pouso) colocar(r.pouso.x, r.pouso.y);
     }

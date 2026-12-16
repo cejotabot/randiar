@@ -15,6 +15,7 @@ import { aviso, dica, vibrar, ui } from "./interface.js";
 import { toque, pegou, soltou } from "./entrada.js";
 import { faiscas, poeira, efeito, numeroFlutuante } from "./efeitos.js";
 import { ARTE } from "./arte.js";
+import { chaoSob, naAreia, ventoAgora, ESTEIRA_VEL, MOLA_FORCA, GELO_ACEL, GELO_FREIO } from "./terreno.js";
 
 export function criarJogador(ctx) {
   const { id, sala, entrada, grupos, marcas, W, H, largura, altura } = ctx;
@@ -47,7 +48,7 @@ export function criarJogador(ctx) {
     atordoado: 0, tempoPane: 3,
     coyote: 0, bufferPulo: 0, subindo: false, tempoNoAr: 0,
     empurrao: 0, invencivel: 0, caindo: false,
-    combo: 0, comboT: 0, dashV: 0, ultimoChao: null,
+    combo: 0, comboT: 0, dashV: 0, ultimoChao: null, gx: 0, gelo: false, areia: false, molaT: 0,
     superT: 0, mordV: 0, mordVT: 0, festaT: 0, duploT: 0, desmaiado: false, // (só para escolher a animação da folha 2)   // combo de mordidas; direção vertical do dash no ar (-1 cima, 1 baixo)
   };
   ctx.saindo = ctx.saindo || false;
@@ -77,7 +78,7 @@ export function criarJogador(ctx) {
     return { x: T * 2, y: (H - 2) * T, dir: 1, impulso: 0 }; // não achou: perto do começo
   }
 
-  const puloK = () => jeito.puloK * (usando("botinhas") ? 1.06 : 1);
+  const puloK = () => jeito.puloK * (usando("botinhas") ? 1.06 : 1) * (p.areia ? 0.8 : 1);
   let medalhaGasta = false; // Medalha Valente: a 1ª pancada de cada sala não machuca
   function hitbox(alt) {
     jogador.area.shape = new Rect(vec2(0, (CAIXA_H - alt) / 2), CAIXA_W, alt);
@@ -95,6 +96,15 @@ export function criarJogador(ctx) {
     p.tempoNoAr = 0;
   });
 
+  // 1 = parede à direita, -1 = à esquerda, 0 = nenhuma (para o pulo da parede)
+  function paredeAoLado() {
+    for (const lado of [1, -1]) {
+      const x = jogador.pos.x + lado * (CAIXA_W / 2 + 4);
+      if ([-12, 0, 12].some((dy) => ctx.solidoEm(x, jogador.pos.y + dy))) return lado;
+    }
+    return 0;
+  }
+
   // ---------- PULAR ----------
   // devolve true se pulou
   function pular() {
@@ -104,6 +114,14 @@ export function criarJogador(ctx) {
       jogador.jump(FORCA_PULO * puloK());
       jogador.pulos = 1; p.coyote = 0; p.subindo = true;
       tocar("pulo");
+      return true;
+    }
+    const lado = jogo.habilidades.paredeGarra ? paredeAoLado() : 0;
+    if (lado) { // pulo da parede: pula para longe dela
+      jogador.jump(FORCA_PULO * puloK());
+      jogador.pulos = 1; p.subindo = true; p.empurrao = -lado * 340; jogador.dir = -lado;
+      tocar("pulo");
+      poeira(jogador.pos.x + lado * 10, jogador.pos.y, 5);
       return true;
     }
     if (jogo.habilidades.puloDuplo && jogador.pulos < 2) {
@@ -365,12 +383,25 @@ export function criarJogador(ctx) {
       if (jogador.pulos === 0 && p.coyote <= 0) jogador.pulos = 1;
     }
 
+    // --- terreno sob os pés: gelo, esteira, mola, chão que cai, areia ---
+    const sob = noChao ? chaoSob(ctx, jogador) : null;
+    p.areia = naAreia(ctx, jogador);
+    p.molaT = Math.max(0, p.molaT - d);
+    if (sob && sob.ch === "f") { const q = ctx.quedas[`${sob.l},${sob.c}`]; if (q) q.pisar(); }
+    if (sob && sob.ch === "m" && p.molaT <= 0 && p.dashT <= 0) {
+      p.molaT = 0.35; jogador.jump(FORCA_PULO * MOLA_FORCA); jogador.pulos = 1; p.subindo = false; p.coyote = 0;
+      const m = ctx.molas && ctx.molas[`${sob.l},${sob.c}`]; if (m) m.sobe = 1;
+      tocar("puloDuplo"); efeito("fx_nuvem_pulo", jogador.pos.x, jogador.pos.y + CAIXA_H / 2 - 4, 46, 0.4);
+    }
+    if (noChao) p.gelo = !!(sob && sob.ch === "i");
+    if (p.areia && jogador.vel.y > 70) jogador.vel.y = 70; // afunda devagar
+
     // --- o que o jogador quer fazer ---
     let esq = toque.esq, dir = toque.dir;
     if (jogo.doenca === "virus") [esq, dir] = [dir, esq]; // comandos invertidos
     let mov = (dir ? 1 : 0) - (esq ? 1 : 0);
     if (p.atordoado > 0) mov = 0;
-    const fator = jogo.doenca === "ferrugem" ? 0.6 : 1;
+    const fator = (jogo.doenca === "ferrugem" ? 0.6 : 1) * (p.areia ? 0.55 : 1);
     const querBaixo = toque.baixo || toque.agachar;
 
     const apertouPulo = pegou("pulo");
@@ -423,9 +454,25 @@ export function criarJogador(ctx) {
       else if (!querBaixo || !noChao) { p.agachado = false; hitbox(CAIXA_H); }
       else jogador.move(mov * 90, 0);
     } else if (p.dashT <= 0) {
-      jogador.move(mov * VEL * jeito.velK * (usando("bandana") ? 1.08 : 1) * fator, 0);
+      const alvoV = mov * VEL * jeito.velK * (usando("bandana") ? 1.08 : 1) * fator;
+      if (p.gelo) { // gelo: acelera e freia devagar (escorrega)
+        const a = (mov !== 0 ? GELO_ACEL : GELO_FREIO) * d;
+        p.gx += clamp(alvoV - p.gx, -a, a);
+        jogador.move(p.gx, 0);
+      } else { p.gx = alvoV; jogador.move(alvoV, 0); }
+    }
+    if (p.dashT > 0 || p.agachado) p.gx = 0;
+    if (sob && (sob.ch === ">" || sob.ch === "<") && p.dashT <= 0) jogador.move((sob.ch === ">" ? 1 : -1) * ESTEIRA_VEL, 0); // esteira empurra
+    // vento: empurra mais no ar do que no chão
+    if (ctx.vento) {
+      const v = ventoAgora(ctx.vento, time());
+      ctx.ventoAtual = v;
+      if (v.f && p.dashT <= 0) jogador.move(v.f * (noChao ? 0.3 : 1), 0);
     }
     if (mov !== 0 && !p.agachado && p.dashT <= 0) jogador.dir = mov;
+
+    // escorrega devagar na parede (Garras de parede: segure o direcional para a parede)
+    if (jogo.habilidades.paredeGarra && !noChao && jogador.vel.y > 70 && mov !== 0 && mov === paredeAoLado() && p.dashT <= 0) jogador.vel.y = 70;
 
     // planar (Beagle): segurando PULA no ar, cai bem devagar
     if (jeito.planar && !noChao && toque.pulo && jogador.vel.y > 90 && p.dashT <= 0 && !p.agachado) jogador.vel.y = 90;
@@ -525,6 +572,7 @@ export function criarJogador(ctx) {
       cam.y = clamp(cam.y, ALTURA / 2, altura - ALTURA / 2);
     } else cam.y = alvoY();
     setCamPos(Math.round(cam.x), Math.round(cam.y));
+    ctx.cam = cam;
     ctx.aoMoverCamera(cam);
 
     // onde estou no mundo (para o mapa)
@@ -556,6 +604,7 @@ export function criarJogador(ctx) {
   jogador.onCollideUpdate("inimigo", (e) => { if (!e.escondido) machucar(e.dano, e.pos.x); });
   jogador.onCollide("gosma", () => adoecer("ferrugem")); // poça de gosma do robô sujão
   jogador.onCollideUpdate("espinho", () => machucar(1, jogador.pos.x - jogador.dir));
+  jogador.onCollideUpdate("espinho_r", (e) => { if (e.ativo) machucar(1, jogador.pos.x - jogador.dir); }); // espinho com ritmo: só machuca ligado
   jogador.onCollide("bala", (b) => { destroy(b); if (machucar(b.dano, b.pos.x) && Math.random() < b.chance) adoecer(b.doenca); });
   jogador.onCollide("soco", (s) => { if (machucar(s.dano, s.pos.x) && Math.random() < s.chance) adoecer(s.doenca); });
   jogador.onCollide("onda", (o) => { destroy(o); machucar(1, o.pos.x); });

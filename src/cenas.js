@@ -4,11 +4,12 @@ import { jogo, salvar, reiniciarJogo, sessao } from "./estado.js";
 import { SALAS } from "./mundo.js";
 import { aviso, dica, ui, pausarJogo } from "./interface.js";
 import { limparEntrada } from "./entrada.js";
-import { aparecerDevagar, criarClima } from "./efeitos.js";
+import { aparecerDevagar, criarClima, criarVento, criarEscuro } from "./efeitos.js";
 import { criarMapa } from "./mapa.js";
 import { criarJogador } from "./jogador.js";
 import { criarHud } from "./hud.js";
 import { pegarItem, criarSacola } from "./objetos.js";
+import { SOLIDOS } from "./terreno.js";
 
 // Uma única cena serve para todas as salas. `entrada` diz por onde o cachorro chegou:
 //   "@" = início do jogo, "H" = casinha, ou o número de uma saída (1 a 9)
@@ -27,14 +28,13 @@ scene("sala", ({ id, entrada }) => {
   // cópia do mapa que podemos mudar (paredes rachadas somem)
   const celulas = sala.mapa.map((linha) => [...linha]);
   const H = celulas.length, W = celulas[0].length;
-  const SOLIDOS = "=bxy";
 
   // O "pacote" da sala: tudo que os outros arquivos precisam saber dela.
   const ctx = {
     id, sala, estilo, entrada, celulas, W, H, largura: W * T, altura: H * T,
     grupos: {},   // saídas (1 a 9): retângulo que cada uma ocupa
     marcas: {},   // lugar de "@" e "H"
-    jogador: null, saindo: false,
+    jogador: null, saindo: false, vento: sala.vento || null,
     solidoEm: (px, py) => {
       const c = Math.floor(px / T), l = Math.floor(py / T);
       if (l < 0 || l >= H || c < 0 || c >= W) return false;
@@ -60,6 +60,8 @@ scene("sala", ({ id, entrada }) => {
   criarMapa(ctx);
   criarJogador(ctx);
   criarClima(sala.clima);
+  criarVento(ctx);
+  criarEscuro(ctx, jogo);
   criarHud();
   aparecerDevagar();
   if (jogo.sacola && jogo.sacola.sala === id) criarSacola(ctx, jogo.sacola.x, jogo.sacola.y, jogo.sacola.moedas);
@@ -75,6 +77,21 @@ scene("sala", ({ id, entrada }) => {
     jogo.coletados.push("dica:inicio");
     aviso("Bem-vindo!", "Joystick = andar  |  bola grande pula  |  □ morde  |  ○ dash  |  ✕ agacha  |  Perto da casinha ou da loja: joystick para CIMA", 7000);
   } else aviso(sala.nome, "", 2500); // mostra o nome do lugar ao entrar
+  // dica de cada terreno novo, uma vez só (depois do nome da sala)
+  const letras = sala.mapa.join("");
+  const dicas = [
+    [letras.includes("i"), "gelo", "Gelo!", "Escorrega: comece a frear antes da beirada"],
+    [/[<>]/.test(letras), "esteira", "Esteira!", "Ela empurra você para o lado da seta"],
+    [letras.includes("f"), "queda", "Chão que cai!", "Ele treme e cai: não fique parado. Depois volta"],
+    [letras.includes("m"), "mola", "Mola!", "Pise nela para voar bem alto"],
+    [letras.includes("a"), "areia", "Areia!", "Você anda e pula mais devagar nela"],
+    [letras.includes("v"), "ritmo", "Espinhos com ritmo!", "Ficam vermelhos antes de subir: espere e passe"],
+    [!!sala.vento, "vento", "Vento!", "Empurra você no ar. Folhas voando avisam a rajada"],
+    [!!sala.escuro, "escuro", "Escuro!", "Procure as tochas. Um lampião ajudaria muito..."],
+    [!!sala.mare, "mare", "Maré de lava!", "Quando a lava sobe, fique nas plataformas altas"],
+  ];
+  const nova = dicas.find(([tem, k]) => tem && !jogo.coletados.includes("dica:" + k));
+  if (nova && id !== "vila") wait(2.7, () => { jogo.coletados.push("dica:" + nova[1]); aviso(nova[2], nova[3], 4000); });
 });
 
 // ---------- FIM DO JOGO ----------

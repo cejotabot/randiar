@@ -191,7 +191,7 @@ function desenharMapa() {
     g.fillStyle = "#1c2a36"; g.fillRect(rx, ry, w * esc, h * esc);
     g.fillStyle = CORES_REGIAO[s.regiao] || "#777";
     s.mapa.forEach((linha, l) => [...linha].forEach((ch, c) => {
-      if (ch === "=" || ch === "b" || ch === "x" || ch === "y") g.fillRect(rx + c * esc, ry + l * esc, esc + 0.5, esc + 0.5);
+      if ("=bxyfi<>m".includes(ch)) g.fillRect(rx + c * esc, ry + l * esc, esc + 0.5, esc + 0.5);
     }));
     s.mapa.forEach((linha, l) => [...linha].forEach((ch, c) => {
       const marca = { H: "#ffd23c", V: "#40d0ff", C: "#ff4040" }[ch];

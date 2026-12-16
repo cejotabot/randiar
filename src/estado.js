@@ -13,7 +13,7 @@ export function novoJogo(personagem = "rottweiler") {
     fome: 0,                // enche mordendo inimigos; a super mordida gasta 50
     forca: 1,               // dano da mordida (a carne rara aumenta)
     ossos: 0,               // ossos dourados: cada um dá +1 de vida máxima
-    habilidades: { mordidaAr: false, puloDuplo: false, mordidaCima: false, mordidaBaixo: false, dash: false, escorregada: false, superMordida: false },
+    habilidades: { mordidaAr: false, puloDuplo: false, mordidaCima: false, mordidaBaixo: false, dash: false, escorregada: false, superMordida: false, lampiao: false, paredeGarra: false },
     itens: { racao: 0, vacina: 0, carne: 0, superRacao: 0, energia: 0, escudo: 0, ima: 0 },
     coletados: [],          // itens únicos já pegos (poderes, ossos...)
     quebradas: [],          // paredes rachadas já quebradas

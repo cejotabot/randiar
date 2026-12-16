@@ -6,6 +6,7 @@
   "scripts": {
     "teste": "bash testes/rodar.sh",
     "mundo": "node testes/validar_mundo.mjs",
+    "terreno": "node testes/terreno.mjs",
     "alcance": "node testes/alcance.mjs",
     "arte": "python3 tools/processar_arte.py"
   }

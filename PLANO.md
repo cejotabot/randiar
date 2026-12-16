@@ -165,3 +165,12 @@ Achados da avaliação independente (ainda por fazer):
 - `tools/gerar_mundo.py` criou as salas novas (usado uma vez: não rodar de novo). Segredos ficam numa faixa própria do mapa (y=40), sem alinhamento.
 - Controle da direita: morder, dash, agachar e item em arco; o pulo é uma bola grande no meio.
 - `testes/alcance.mjs` agora aguenta cadeias longas (300 rodadas) e só reexplora sala quando ganha poder novo.
+
+## Lote 19 — terrenos, ambiente e poderes novos (sem arte nova: tudo desenhado pelo código)
+- Letras novas no mapa (`src/terreno.js`, `src/mapa.js`): `i` gelo (escorrega), `>` `<` esteira, `m` mola, `f` chão que cai (treme, cai, volta em 3 s), `a` areia (devagar, não é sólida), `v` espinho com ritmo (liga/desliga, avisa vermelho), `o` tocha.
+- Salas ganham `vento: { forca, ciclo, alterna, constante, dir }` (empurra no ar; riscos brancos avisam), `escuro: true|número` (só se vê um círculo em volta do cachorro; tochas aumentam o círculo) e `mare: { ciclo, altura }` (lava que sobe e desce: vulcão 4).
+- Poderes novos: **Lampião** (acha nos Túneis; círculo de luz maior) e **Garras de parede** (acha na Cidade 2; pulo da parede e escorregar devagar). Ícones em `assets/ui/poder_lampiao.png` e `poder_garra.png`.
+- `tools/decorar.py` espalhou os terrenos por mundo (floresta: chão que cai; montanha/torre: gelo e vento; cidade/fábrica/base: esteiras e espinhos; deserto: areia e vento; vulcão: chão que cai e maré). Usado uma vez; para refazer: `git checkout src/mundo.js` e rodar de novo.
+- Cada terreno mostra uma dica na primeira vez (`dica:<nome>` em `jogo.coletados`).
+- Testes: `testes/terreno.mjs` (vento, ritmo, chão sob os pés), passos novos em `fumaca.mjs` (chão que cai, mola, espinho). `alcance.mjs` trata gelo/esteira/queda/mola como chão (aproximação: não simula escorregar nem o tempo da queda).
+- Ainda não existe: água/fôlego, serra em trilho, raio na chuva, lava que persegue.

@@ -15,4 +15,5 @@ cp -r "$AQUI/src" "$TMP/src"
 cp "$AQUI/testes/kaplay-falso.mjs" "$TMP/lib/kaplay.mjs"
 cp "$AQUI/testes/fumaca.mjs" "$TMP/rodar.mjs"
 echo '{"type":"module"}' > "$TMP/package.json"
+node "$AQUI/testes/terreno.mjs"
 cd "$TMP" && node rodar.mjs

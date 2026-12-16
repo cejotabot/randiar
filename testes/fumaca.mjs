@@ -141,6 +141,33 @@ passo("ações", () => {
   const porta = G.get("porta")[0]; if (porta) E.emitir(j, "porta", porta);
   E.tick(5);
 });
+
+// terrenos novos: chão que cai (some e volta), mola (lança para cima), espinho com ritmo (só machuca ligado)
+passo("chão que cai", () => {
+  G.go("sala", { id: "trilha", entrada: "1" }); E.tick(3);
+  const antes = G.get("queda").length;
+  if (!antes) throw new Error("a trilha deveria ter chão que cai");
+  G.get("queda")[0].pisar(); E.tick(50);
+  if (G.get("queda").length !== antes - 1) throw new Error("o chão não caiu");
+  E.tick(260);
+  if (G.get("queda").length !== antes) throw new Error("o chão não voltou");
+});
+passo("mola", () => {
+  const { jogo } = G.moleques;
+  G.go("sala", { id: "mirante", entrada: "4" }); E.tick(3);
+  const m = G.get("mola")[0]; if (!m) throw new Error("mirante sem mola");
+  const j = G.get("jogador")[0];
+  j.pos.x = m.pos.x + 16; j.pos.y = m.pos.y - 19; j.grounded = true; j.vel.y = 0; E.tick(3);
+  if (!(j.vel.y < 0)) throw new Error("a mola não lançou");
+});
+passo("espinho com ritmo", () => {
+  G.go("sala", { id: "trilha", entrada: "1" }); E.tick(3);
+  const e = G.get("espinho_r")[0]; if (!e) throw new Error("trilha sem espinho com ritmo");
+  const j = G.get("jogador")[0]; const { jogo } = G.moleques;
+  const rodar = (ativo) => { e.ativo = ativo; j.invencivel = 0; const v = jogo.vida; E.emitir(j, "espinho_r", e); return v - jogo.vida; };
+  const a = rodar(false);
+  if (a !== 0) throw new Error("espinho desligado machucou");
+});
 passo("casinha e loja", () => {
   G.go("sala", { id: "vila", entrada: "@" }); E.tick(3);
   const j = G.get("jogador")[0];

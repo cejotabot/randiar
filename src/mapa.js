@@ -3,13 +3,14 @@ import { T } from "./config.js";
 import { jogo } from "./estado.js";
 import { criarInimigo } from "./inimigos.js";
 import { criarItem, criarCasinha, criarLoja } from "./objetos.js";
+import { SOLIDOS, ritmoEspinho } from "./terreno.js";
 
 // letra do mapa -> robô
 const LETRA_ROBO = { E: "soldado", S: "sentinela", B: "bruto", D: "drone", T: "torreta", R: "rolo", P: "escudo", G: "escavador", U: "sujao" };
-const SOLIDOS = "=bxy"; // pedra, ponte, parede rachada e bloco fraco
 
 export function criarMapa(ctx) {
   const { id, sala, estilo, celulas, W, H } = ctx;
+  ctx.quedas = {};
   let numItem = 0; // qual item da lista `itens` da sala é o próximo "I"
 
   for (let l = 0; l < H; l++) {
@@ -48,6 +49,42 @@ export function criarMapa(ctx) {
     ]);
   }
 
+
+  // chão que cai: treme quando o cachorro pisa, cai e volta depois de uns segundos
+  function criarQueda(l, c) {
+    const x = c * T, y = l * T;
+    const obj = add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "queda", {
+      estado: 0, t: 0,
+      pisar() { if (this.estado === 0) { this.estado = 1; this.t = 0.5; } },
+      draw() {
+        const tr = this.estado === 1 ? Math.sin(time() * 70) * 2 : 0;
+        drawRect({ pos: vec2(tr, 0), width: T, height: T, color: rgb(150, 112, 78) });
+        drawRect({ pos: vec2(tr, 0), width: T, height: 5, color: rgb(190, 150, 100) });
+        drawLine({ p1: vec2(tr + 6, 8), p2: vec2(tr + 14, 20), width: 2, color: rgb(60, 40, 30) });
+        drawLine({ p1: vec2(tr + 14, 20), p2: vec2(tr + 10, 30), width: 2, color: rgb(60, 40, 30) });
+        drawLine({ p1: vec2(tr + 22, 6), p2: vec2(tr + 26, 16), width: 2, color: rgb(60, 40, 30) });
+      },
+    }]);
+    ctx.quedas[`${l},${c}`] = obj;
+    obj.onUpdate(() => {
+      if (obj.estado !== 1) return;
+      obj.t -= dt();
+      if (obj.t > 0) return;
+      // cai: some do mapa, deixa um pedaço caindo e volta daqui a pouco
+      celulas[l][c] = " "; delete ctx.quedas[`${l},${c}`];
+      const resto = add([pos(x, y), z(6), { v: 0, draw() { drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(150, 112, 78), opacity: Math.max(0, 1 - this.v / 500) }); } }]);
+      resto.onUpdate(() => { resto.v += 900 * dt(); resto.pos.y += resto.v * dt(); if (resto.v > 520) destroy(resto); });
+      destroy(obj);
+      const voltar = () => {
+        if (ctx.saindo) return;
+        const j = ctx.jogador;
+        if (j && j.exists() && Math.abs(j.pos.x - (x + T / 2)) < T && Math.abs(j.pos.y - (y + T / 2)) < T * 1.3) { wait(0.5, voltar); return; }
+        celulas[l][c] = "f"; criarQueda(l, c);
+      };
+      wait(3, voltar);
+    });
+  }
+
   function criarCelula(ch, l, c) {
     const x = c * T, y = l * T;
     const chave = `${id}:${c}:${l}`;
@@ -65,6 +102,72 @@ export function criarMapa(ctx) {
           },
         },
       ]);
+    } else if (ch === "i") {
+      add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "gelo", {
+        draw() {
+          drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(150, 205, 235) });
+          drawRect({ pos: vec2(0, 0), width: T, height: 6, color: rgb(235, 250, 255) });
+          drawLine({ p1: vec2(6, 14), p2: vec2(14, 8 + 8), width: 2, color: rgb(235, 250, 255), opacity: 0.8 });
+          drawLine({ p1: vec2(18, 26), p2: vec2(28, 18), width: 2, color: rgb(235, 250, 255), opacity: 0.8 });
+        },
+      }]);
+    } else if (ch === ">" || ch === "<") {
+      const sentido = ch === ">" ? 1 : -1;
+      add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "esteira", {
+        draw() {
+          drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(70, 74, 86) });
+          drawRect({ pos: vec2(0, 0), width: T, height: 8, color: rgb(40, 42, 50) });
+          const f = ((time() * 28 * sentido) % 16 + 16) % 16;
+          for (let i = -1; i < 3; i++) {
+            const bx = i * 16 + f - 6;
+            if (bx < -2 || bx > T - 4) continue;
+            drawTriangle({ p1: vec2(bx, 2), p2: vec2(bx + 8 * sentido, 4), p3: vec2(bx, 6), color: rgb(255, 200, 60) });
+          }
+          drawRect({ pos: vec2(0, 20), width: T, height: 2, color: rgb(30, 32, 40) });
+        },
+      }]);
+    } else if (ch === "m") {
+      const mola = add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "mola", {
+        sobe: 0,
+        draw() {
+          drawRect({ pos: vec2(0, 12), width: T, height: T - 12, color: rgb(90, 90, 110) });
+          const h = 12 - this.sobe * 6;
+          drawRect({ pos: vec2(2, 12 - h + 6), width: T - 4, height: 6, color: rgb(240, 70, 70) });
+          for (let k = 0; k < 3; k++) drawLine({ p1: vec2(6, 12 - h + 12 + k * (h / 3)), p2: vec2(T - 6, 12 - h + 12 + k * (h / 3) + 2), width: 2, color: rgb(200, 200, 215) });
+        },
+      }]);
+      mola.onUpdate(() => { mola.sobe = Math.max(0, mola.sobe - dt() * 5); });
+      ctx.molas = ctx.molas || {}; ctx.molas[`${l},${c}`] = mola;
+    } else if (ch === "f") {
+      criarQueda(l, c);
+    } else if (ch === "a") {
+      add([pos(x, y), z(5), {
+        draw() {
+          drawRect({ pos: vec2(0, 8), width: T, height: T - 8, color: rgb(214, 180, 108), opacity: 0.85 });
+          for (let i = 0; i < 4; i++) drawCircle({ pos: vec2(4 + i * 8, 8 + 2 * Math.sin(time() * 2 + c + i)), radius: 4, color: rgb(230, 200, 130), opacity: 0.9 });
+        },
+      }]);
+    } else if (ch === "v") {
+      const e = add([pos(x, y), area({ shape: new Rect(vec2(4, 14), 24, 18) }), "espinho_r", {
+        ativo: false,
+        draw() {
+          const k = this.aviso ? 0.35 + 0.1 * Math.sin(time() * 40) : this.ativo ? 1 : 0.12;
+          drawRect({ pos: vec2(0, T - 4), width: T, height: 4, color: rgb(90, 90, 100) });
+          for (let i = 0; i < 2; i++) drawTriangle({ p1: vec2(i * 16, T - 4), p2: vec2(i * 16 + 8, T - 4 - 20 * k), p3: vec2(i * 16 + 16, T - 4), color: this.ativo ? rgb(235, 235, 245) : rgb(255, 120, 90) });
+        },
+      }]);
+      e.onUpdate(() => { const r = ritmoEspinho(time(), c); e.ativo = r.ativo; e.aviso = !r.ativo && r.aviso; });
+    } else if (ch === "o") {
+      (ctx.tochas = ctx.tochas || []).push({ x: x + 16, y: y + 8 });
+      add([pos(x, y), z(91), {
+        draw() {
+          drawRect({ pos: vec2(14, 14), width: 4, height: 18, color: rgb(90, 60, 40) });
+          const f = 1 + 0.15 * Math.sin(time() * 9 + c);
+          if (ctx.sala.escuro) for (let k = 3; k >= 1; k--) drawCircle({ pos: vec2(16, 10), radius: 34 * k * f, color: rgb(255, 190, 90), opacity: 0.12 });
+          drawCircle({ pos: vec2(16, 9), radius: 7 * f, color: rgb(255, 150, 40) });
+          drawCircle({ pos: vec2(16, 8), radius: 4 * f, color: rgb(255, 235, 140) });
+        },
+      }]);
     } else if (ch === "b") {
       add([rect(T, 14), pos(x, y), color(130, 85, 45), outline(2, rgb(70, 40, 20)), area(), body({ isStatic: true }), "chao"]);
     } else if (ch === "^") {
@@ -98,6 +201,30 @@ export function criarMapa(ctx) {
       const g = ctx.grupos[ch] || (ctx.grupos[ch] = { c0: c, c1: c, l0: l, l1: l });
       g.c0 = Math.min(g.c0, c); g.c1 = Math.max(g.c1, c); g.l0 = Math.min(g.l0, l); g.l1 = Math.max(g.l1, l);
     }
+  }
+
+  // maré de lava (`mare: { ciclo, altura }`): a lava sobe e desce sobre o chão; fique nas plataformas altas quando ela sobe
+  if (sala.mare) {
+    const { ciclo = 9, altura = 2.2 } = sala.mare, t0 = time();
+    const lava = add([pos(0, 0), area({ shape: new Rect(vec2(0, 0), 1, 1) }), "lava", z(8), {
+      nivel: 0,
+      draw() {
+        const h = this.nivel * altura * T, top = (H - 1) * T - h;
+        if (h > 1) {
+          drawRect({ pos: vec2(0, top), width: W * T, height: h, color: rgb(255, 100, 20), opacity: 0.88 });
+          for (let x = 0; x < W * T; x += 24) drawCircle({ pos: vec2(x + 12, top + 2 * Math.sin(time() * 3 + x)), radius: 9, color: rgb(255, 170, 50), opacity: 0.9 });
+        } else if (this.aviso) {
+          for (let x = 0; x < W * T; x += 40) drawCircle({ pos: vec2(x + 10, (H - 1) * T - 3 - 3 * Math.abs(Math.sin(time() * 8 + x))), radius: 4, color: rgb(255, 150, 40), opacity: 0.9 }); // borbulha antes de subir
+        }
+      },
+    }]);
+    lava.onUpdate(() => {
+      const ph = ((time() - t0) % ciclo) / ciclo;
+      lava.aviso = ph > 0.3 && ph < 0.42;
+      lava.nivel = ph < 0.42 ? 0 : ph < 0.55 ? (ph - 0.42) / 0.13 : ph < 0.82 ? 1 : 1 - (ph - 0.82) / 0.18;
+      const h = lava.nivel * altura * T;
+      lava.area.shape = h > 4 ? new Rect(vec2(0, (H - 1) * T - h), W * T, h) : new Rect(vec2(0, 0), 1, 1);
+    });
   }
 
   // barreiras: uma saída trancada até um chefão ser derrotado (`trancas: { "2": "sala_do_chefe" }`)

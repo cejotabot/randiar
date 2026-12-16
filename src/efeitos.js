@@ -110,3 +110,48 @@ export function criarClima(tipo) {
     }
   }
 }
+
+// Vento (só desenho): riscos brancos correm pela tela. `ctx.ventoAtual` é preenchido pelo jogador a cada quadro.
+export function criarVento(ctx) {
+  if (!ctx.vento) return;
+  for (let i = 0; i < 22; i++) {
+    const r = add([rect(rand(18, 44), 2), pos(rand(0, LARGURA), rand(0, ALTURA)), color(235, 245, 255), opacity(0), fixed(), z(61), { }]);
+    r.onUpdate(() => {
+      const v = ctx.ventoAtual;
+      if (!v || (!v.f && !v.aviso)) { r.opacity = Math.max(0, r.opacity - dt() * 2); return; }
+      const lado = v.f ? Math.sign(v.f) : v.aviso;
+      const forte = v.f ? 1 : 0.35;
+      r.opacity = 0.5 * forte;
+      r.pos.x += lado * (v.f ? 520 : 180) * dt();
+      if (r.pos.x > LARGURA + 60) r.pos.x = -60;
+      if (r.pos.x < -60) r.pos.x = LARGURA + 60;
+    });
+  }
+}
+
+// Escuro: só se vê um círculo em volta do cachorro. O Lampião aumenta o círculo. Tochas do mapa iluminam em volta delas.
+export function criarEscuro(ctx, jogo) {
+  if (!ctx.sala.escuro) return;
+  const alvoRaio = () => {
+    let r = (jogo.habilidades.lampiao ? 250 : 95) * (typeof ctx.sala.escuro === "number" ? ctx.sala.escuro : 1);
+    const j = ctx.jogador;
+    if (j) for (const t of ctx.tochas || []) r = Math.max(r, r + Math.max(0, 1 - Math.hypot(t.x - j.pos.x, t.y - j.pos.y) / 240) * 140); // perto de uma tocha enxerga mais
+    return r;
+  };
+  let raio = alvoRaio();
+  add([pos(0, 0), fixed(), z(90), {
+    draw() {
+      const j = ctx.jogador, cam = ctx.cam;
+      if (!j || !cam) return;
+      raio += (alvoRaio() - raio) * Math.min(1, dt() * 3);
+      const cx = j.pos.x - (cam.x - LARGURA / 2), cy = j.pos.y - (cam.y - ALTURA / 2);
+      const N = 10, L = 8, escuro = 0.94;
+      for (let i = 0; i < N; i++) { // a borda da luz vai escurecendo aos poucos
+        const f = (i + 1) / N;
+        drawCircle({ pos: vec2(cx, cy), radius: raio + i * L + L / 2, fill: false, outline: { width: L + 0.8, color: rgb(0, 0, 8) }, opacity: escuro * f * f });
+      }
+      const ini = raio + N * L;
+      for (let r = ini + 60; r < 1700; r += 120) drawCircle({ pos: vec2(cx, cy), radius: r, fill: false, outline: { width: 121, color: rgb(0, 0, 8) }, opacity: escuro });
+    },
+  }]);
+}
