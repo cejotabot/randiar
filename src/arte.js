@@ -7,9 +7,9 @@ export const ARTE = {
   "w": 80
  },
  "amuleto_botinhas": {
-  "h": 83,
+  "h": 96,
   "n": 1,
-  "w": 96
+  "w": 85
  },
  "amuleto_coleira": {
   "h": 96,
@@ -19,7 +19,7 @@ export const ARTE = {
  "amuleto_medalha": {
   "h": 96,
   "n": 1,
-  "w": 94
+  "w": 56
  },
  "beagle_anim2": {
   "alt": 128,
@@ -145,57 +145,62 @@ export const ARTE = {
   "w": 800
  },
  "fx_combo": {
-  "h": 70,
+  "h": 96,
   "n": 1,
-  "w": 96
+  "w": 88
  },
  "fx_cura": {
-  "h": 78,
+  "h": 96,
   "n": 1,
-  "w": 96
+  "w": 83
  },
  "fx_dash": {
-  "h": 67,
+  "h": 46,
   "n": 1,
   "w": 96
  },
  "fx_escudo": {
-  "h": 57,
+  "h": 92,
   "n": 1,
   "w": 96
  },
  "fx_explosao": {
-  "h": 74,
+  "h": 96,
   "n": 1,
-  "w": 96
+  "w": 92
  },
  "fx_faisca_acerto": {
-  "h": 67,
+  "h": 96,
+  "n": 1,
+  "w": 90
+ },
+ "fx_ima": {
+  "h": 76,
   "n": 1,
   "w": 96
  },
  "fx_mordida": {
-  "h": 88,
+  "h": 96,
   "n": 1,
-  "w": 96
+  "w": 94
  },
  "fx_nuvem_pulo": {
-  "h": 65,
+  "h": 96,
   "n": 1,
-  "w": 96
+  "w": 77
  },
  "fx_poeira": {
-  "h": 65,
+  "h": 63,
   "n": 1,
   "w": 96
  },
  "fx_super_mordida": {
-  "h": 78,
+  "h": 96,
   "n": 1,
-  "w": 96
+  "w": 83
  },
  "fx_tonto": {
-  "h": 77,
+  "h": 76,
   "n": 1,
   "w": 96
  },
@@ -208,22 +213,22 @@ export const ARTE = {
  "item_agua_energia": {
   "h": 96,
   "n": 1,
-  "w": 85
+  "w": 59
  },
  "item_escudo": {
-  "h": 96,
+  "h": 94,
   "n": 1,
-  "w": 93
+  "w": 96
  },
  "item_ima": {
   "h": 96,
   "n": 1,
-  "w": 96
+  "w": 93
  },
  "item_super_racao": {
-  "h": 96,
+  "h": 85,
   "n": 1,
-  "w": 85
+  "w": 96
  },
  "logo_randiar": {
   "h": 411,
@@ -231,7 +236,7 @@ export const ARTE = {
   "w": 640
  },
  "loja": {
-  "h": 81,
+  "h": 92,
   "n": 1,
   "w": 96
  },
@@ -254,9 +259,9 @@ export const ARTE = {
   "w": 150
  },
  "sacola_moedas": {
-  "h": 87,
+  "h": 96,
   "n": 1,
-  "w": 96
+  "w": 91
  },
  "sentinela_anim": {
   "alt": 128,

@@ -339,7 +339,11 @@ export function criarJogador(ctx) {
       p.bolhaT = (p.bolhaT || 0) - d;
       if (p.bolhaT <= 0) { p.bolhaT = 0.45; efeito("fx_escudo", jogador.pos.x, jogador.pos.y, 80, 0.5); } // bolha azul pulsando
     }
-    if (jogo.buffIma > 0) jogo.buffIma = Math.max(0, jogo.buffIma - d);
+    if (jogo.buffIma > 0) {
+      jogo.buffIma = Math.max(0, jogo.buffIma - d);
+      p.imaT = (p.imaT || 0) - d;
+      if (p.imaT <= 0) { p.imaT = 0.7; efeito("fx_ima", jogador.pos.x, jogador.pos.y - 6, 96, 0.6); } // ondas do ímã
+    }
     if (jogo.doenca) {
       jogo.doencaT -= d;
       if (jogo.doencaT <= 0) { jogo.doenca = null; aviso("A doença passou."); }

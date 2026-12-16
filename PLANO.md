@@ -153,3 +153,6 @@ Achados da avaliação independente (ainda por fazer):
 - `tools/montar_caes_base.py` grava `assets/characters/<cão>_anim.png` (15 células 133x123, igual à folha antiga). `tools/montar_grade.py --sem-sombra` apaga a sombra cinza do chão.
 - `tools/preparar_pastor.py` (a folha borrada do atlas) foi removido: o `pastor_anim2` agora vem do Codex.
 - As folhas 2 do Rottweiler e do Beagle NÃO foram trocadas: as que já estavam no jogo estão corretas (as novas vieram com a ordem deslocada).
+
+## Lote 17 — ícones, loja e efeitos (Codex)
+- Ícones dos 7 itens/amuletos, a loja e os 12 efeitos (`fx_*`) refeitos; efeitos recortados de uma folha 4x3 (um quadro cada, não animados). `fx_ima` agora aparece enquanto o ímã dura (src/jogador.js).
