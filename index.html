@@ -65,16 +65,21 @@
     body.jogando:not(.cheia) #miniTela { display: block; }
 
     /* ---------- Tela inicial: escolher o personagem ---------- */
-    #escolha { position: fixed; inset: 0; z-index: 5; background: #101820; color: #fff;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: auto; }
+    #escolha { position: fixed; inset: 0; z-index: 5; color: #fff;
+      background: linear-gradient(#0a1020cc, #0a102000 45%, #0a102066) , #101820 url(assets/abertura/escolha_fundo.jpg) center bottom / cover no-repeat;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; overflow: auto; }
     body.jogando #escolha { display: none; }
-    #escolha h1 { margin: 0; font-size: 22px; }
-    #cartas { display: flex; gap: 16px; }
-    .carta { background: #1d2b38; color: #fff; border: 3px solid #3a5068; border-radius: 14px; padding: 10px 14px;
-      font: bold 18px sans-serif; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
-    .carta img { height: 18vh; max-height: 100px; width: auto; }
-    .carta:active, .carta:hover { border-color: #f08c28; }
-    .carta.ultimo { border-color: #f0c040; }
+    #escolha h1 { margin: 0; font: 900 clamp(22px, 5.5vh, 36px) sans-serif; color: #ffd23c; letter-spacing: 1px;
+      text-shadow: 0 3px 0 #b25a10, 0 5px 14px rgba(0,0,0,.7); animation: entra .6s cubic-bezier(.2,1.6,.4,1) both; }
+    #cartas { display: flex; gap: clamp(10px, 2.4vw, 22px); }
+    .carta { background: linear-gradient(#26384ccc, #101a28dd); color: #fff; border: 3px solid #4d6a88; border-radius: 16px; padding: 8px 12px 10px;
+      font: 900 clamp(15px, 3.6vh, 20px) sans-serif; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,.55); transition: transform .15s, border-color .15s; animation: sobe .5s ease-out both; }
+    .carta:nth-child(2) { animation-delay: .1s; } .carta:nth-child(3) { animation-delay: .2s; }
+    .carta img { height: 26vh; max-height: 150px; width: auto; filter: drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
+    .carta:active, .carta:hover { border-color: #f08c28; transform: translateY(-6px) scale(1.04); }
+    .carta.ultimo { border-color: #f0c040; box-shadow: 0 0 18px #f0c04088, 0 6px 16px rgba(0,0,0,.55); }
+    @keyframes sobe { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
     .botaoTelaCheia, .botao { background: #f08c28; color: #101820; border: 0; border-radius: 12px; padding: 8px 20px;
       font: bold 16px sans-serif; cursor: pointer; }
     .botao { min-height: 44px; min-width: 44px; }
@@ -120,15 +125,26 @@
 
 
     /* ---------- Abertura rápida ---------- */
-    #abertura { position: fixed; inset: 0; z-index: 30; background: radial-gradient(circle at 50% 40%, #27506b, #0a1118 75%);
-      color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
-      transition: opacity .5s; }
+    #abertura { position: fixed; inset: 0; z-index: 30; background: #0a1118; color: #fff; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start; padding-top: 4vh; overflow: hidden; transition: opacity .5s; }
+    #abertura::before { content: ""; position: absolute; inset: 0; background: url(assets/abertura/titulo_fundo.jpg) center bottom / cover no-repeat;
+      animation: aproxima 8s ease-out both; }
+    #abertura::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(5,8,16,.65) 100%); }
+    #abertura > h1, #corrida { z-index: 1; }
+    #abertura h1 { position: relative; }
     #abertura.sumindo { opacity: 0; pointer-events: none; }
     #abertura h1 { margin: 0; font: 900 clamp(30px, 9vh, 64px) sans-serif; letter-spacing: 2px; color: #ffd23c; text-align: center;
       text-shadow: 0 4px 0 #b25a10, 0 8px 18px rgba(0,0,0,.6); animation: entra 0.8s cubic-bezier(.2,1.6,.4,1) both; }
+    #abertura h1 img { filter: drop-shadow(0 8px 14px rgba(0,0,0,.65)); }
     #abertura h1 span { display: block; font-size: .55em; color: #fff; text-shadow: 0 3px 0 #1d3a52; letter-spacing: 6px; }
-    #abertura p { margin: 10px 0 0; font: 16px sans-serif; color: #b8c8d8; animation: pisca 1.2s infinite 1.2s; opacity: 0; }
-    #corrida { position: absolute; bottom: 8vh; left: 0; width: 100%; height: 22vh; }
+    #abertura p { position: absolute; bottom: 3.5vh; margin: 0; font: 900 clamp(15px, 3.4vh, 22px) sans-serif; letter-spacing: 3px; color: #fff;
+      text-shadow: 0 2px 6px #000, 0 0 14px #ffd23c88; animation: pisca 1.2s infinite 1.2s; opacity: 0; }
+    .brasa { position: absolute; bottom: -10px; width: 6px; height: 6px; border-radius: 50%; background: #ffb43c; box-shadow: 0 0 8px 2px #ff8a1ecc;
+      animation: sobeBrasa 6s linear infinite; opacity: 0; z-index: 1; }
+    @keyframes sobeBrasa { 0% { transform: translate(0,0); opacity: 0; } 10% { opacity: .9; } 100% { transform: translate(var(--dx, 30px), -80vh); opacity: 0; } }
+    @keyframes aproxima { from { transform: scale(1.12); } to { transform: scale(1); } }
+    #corrida { position: absolute; bottom: 9vh; left: 0; width: 100%; height: 22vh; }
     #corrida img { position: absolute; bottom: 0; height: 100%; animation: corre 2.6s linear infinite, quica .3s ease-in-out infinite alternate; }
     #corrida img:nth-child(2) { animation-delay: .35s, 0s; height: 90%; }
     #corrida img:nth-child(3) { animation-delay: .7s, 0s; }
@@ -147,9 +163,9 @@
   <div id="escolha">
     <h1>Escolha seu personagem</h1>
     <div id="cartas">
-      <button class="carta" data-nome="rottweiler"><img src="assets/characters/rottweiler.png" alt="">Rottweiler</button>
-      <button class="carta" data-nome="beagle"><img src="assets/characters/beagle.png" alt="">Beagle</button>
-      <button class="carta" data-nome="pastor"><img src="assets/characters/pastor.png" alt="">Pastor</button>
+      <button class="carta" data-nome="rottweiler"><img src="assets/abertura/retrato_rottweiler.png" alt="">Rottweiler</button>
+      <button class="carta" data-nome="beagle"><img src="assets/abertura/retrato_beagle.png" alt="">Beagle</button>
+      <button class="carta" data-nome="pastor"><img src="assets/abertura/retrato_pastor.png" alt="">Pastor</button>
     </div>
     <button class="botaoTelaCheia" id="telaCheia">⛶ Tela cheia</button>
     <div id="dicaIphone">📱 <b>Tela cheia no iPhone:</b> toque em <b>Compartilhar</b> (□↑) → <b>Adicionar à Tela de Início</b>. Depois abra o <b>Randiar</b> pelo ícone novo.</div>
@@ -209,7 +225,8 @@
 
   <div id="abertura">
     <h1>RANDIAR</h1>
-    <p>toque para começar</p>
+    <p>TOQUE PARA COMEÇAR</p>
+    <i class="brasa" style="left:8%;--dx:40px;animation-delay:0s;animation-duration:6s"></i><i class="brasa" style="left:18%;--dx:-30px;animation-delay:1.5s;animation-duration:7s"></i><i class="brasa" style="left:29%;--dx:50px;animation-delay:3s;animation-duration:5.5s"></i><i class="brasa" style="left:41%;--dx:-40px;animation-delay:0.8s;animation-duration:6.5s"></i><i class="brasa" style="left:53%;--dx:30px;animation-delay:2.2s;animation-duration:7s"></i><i class="brasa" style="left:64%;--dx:-50px;animation-delay:4s;animation-duration:6s"></i><i class="brasa" style="left:75%;--dx:40px;animation-delay:1s;animation-duration:5.8s"></i><i class="brasa" style="left:86%;--dx:-30px;animation-delay:3.4s;animation-duration:6.8s"></i><i class="brasa" style="left:94%;--dx:20px;animation-delay:2.6s;animation-duration:6.2s"></i>
     <div id="corrida">
       <img src="assets/characters/rottweiler.png" alt="">
       <img src="assets/characters/beagle.png" alt="">

@@ -213,3 +213,9 @@ Achados da avaliação independente (ainda por fazer):
 1. Abrir `?preview` (10 salas, uma por mundo, chefão no fim, todos os poderes, volta um instante antes de morrer). Anotar: qual sala/chefão ficou fácil demais, difícil demais, confuso ou feio.
 2. Jogar o jogo normal por uns 20 minutos. Anotar onde travaram, onde morreram várias vezes e onde riram ou pediram "de novo".
 3. Mandar as anotações no formato "sala X: muito difícil/fácil porque Y". Cada uma vira um ajuste de número (perigos, vento, luz, velocidade da lava, vida do chefão).
+
+## Lote 25 — abertura nova (imagens pedidas ao GPT via Codex)
+- GPT criou 5 imagens (originais em `assets/novos/abertura/`, script de pedido em `tools/gerar_abertura_gpt.py`): cenário do título (pôr do sol, fábrica de robôs), cenário do acampamento e retratos do Rottweiler, Beagle e Pastor. Versões leves em `assets/abertura/`.
+- Abertura: cenário com zoom lento, logo grande, brasas subindo, cachorros correndo no gramado, "TOQUE PARA COMEÇAR" brilhando; dura ~5 s depois que o cenário carrega (antes o relógio podia acabar antes da imagem aparecer em aparelho lento).
+- Escolha do personagem: acampamento à noite com fogueira, cartas com retrato, entram subindo e levantam ao passar o mouse/toque.
+- Conferido no Firefox em 1280x720 e 844x390 (tamanho de celular deitado).

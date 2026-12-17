@@ -35,12 +35,12 @@ carregarOpcoes();
 // logo novo (se já foi entregue): troca o título de texto da abertura
 if (ARTE.logo_randiar) {
   const t = document.querySelector?.("#abertura h1");
-  if (t) t.innerHTML = `<img src="assets/arte/logo_randiar.png" alt="RANDIAR" style="max-width:70vw;max-height:32vh">`;
+  if (t) t.innerHTML = `<img src="assets/arte/logo_randiar.png" alt="RANDIAR" style="max-width:80vw;max-height:48vh">`;
 }
 ligarInterface();
 ligarBotoesTelaCheia();
 
-// ---------- ABERTURA (rápida: 3 segundos, ou toque para pular) ----------
+// ---------- ABERTURA (curta: uns 5 segundos, ou toque para pular) ----------
 let abrindo = true;
 function terminarAbertura() {
   if (!abrindo) return;
@@ -51,7 +51,18 @@ function terminarAbertura() {
 }
 $("abertura").addEventListener("pointerdown", () => { iniciarSom(); terminarAbertura(); });
 document.addEventListener("keydown", terminarAbertura);
-setTimeout(terminarAbertura, 3200);
+// o relógio da abertura só começa quando o cenário do título já apareceu (em aparelho lento não corta a abertura)
+{
+  let contando = false;
+  const contar = () => { if (contando) return; contando = true; setTimeout(terminarAbertura, 4800); };
+  if (typeof Image === "undefined") contar();
+  else {
+    const fundo = new Image();
+    fundo.onload = fundo.onerror = contar;
+    fundo.src = "assets/abertura/titulo_fundo.jpg";
+  }
+  setTimeout(contar, 8000); // (se a imagem demorar demais, não prende o jogador)
+}
 
 // ---------- TELA INICIAL (escolher o personagem) ----------
 // A tela é feita em HTML (no index.html). Aqui só ligamos os cliques.
