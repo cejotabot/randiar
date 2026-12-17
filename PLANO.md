@@ -226,3 +226,7 @@ Achados da avaliação independente (ainda por fazer):
 - **Abertura rápida:** ~2,4 s (antes 3,2 s e, em aparelho lento, podia acabar antes da imagem aparecer). Logo e cenário vêm direto no HTML com pré-carga; os módulos do jogo carregam em paralelo (`modulepreload`).
 - **Menos trabalho por quadro:** o escuro (caverna/torre) era ~330 polígonos por quadro; agora é uma imagem de degradê pré-desenhada + 4 retângulos. O chão e a lava só desenham o que aparece na tela.
 - Medido no Firefox sem GPU (lento de propósito): caverna escura 22 → 30 quadros/s; floresta ~26, montanha ~30, vulcão ~32 (uma cena vazia já faz só 46 nesse computador). Robô jogou 3 salas do preview depois das mudanças sem erro.
+
+## Lote 27 — jogo mais divertido (inspirado em Mario e Hollow Knight)
+Ordem: 1 sensação, 2 motivo para explorar, 3 surpresa em cada sala, 4 chefões marcantes.
+- **Lote 27.1 (feito):** pisão (cair em cima do robô: 1 de dano e quique, como no Mario; proteção de 0,3 s depois); som da moeda sobe de tom a cada moeda seguida (até 8 degraus). Já existiam: congelar ao acertar, tremer a tela, mordida para baixo que quica, robô tonto, combo de 3.

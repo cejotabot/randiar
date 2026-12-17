@@ -44,7 +44,7 @@ export function criarJogador(ctx) {
   const p = {
     dashT: 0, dashEspera: 0, dashLivre: true,
     deslizaT: 0, agachado: false,
-    mordidaEspera: 0, mordidaT: 0, animMordidaT: 0, danoT: 0, segurando: 0,
+    pisaoEspera: 0, caindoT: 0, mordidaEspera: 0, mordidaT: 0, animMordidaT: 0, danoT: 0, segurando: 0,
     atordoado: 0, tempoPane: 3,
     coyote: 0, bufferPulo: 0, subindo: false, tempoNoAr: 0,
     empurrao: 0, invencivel: 0, caindo: false,
@@ -361,6 +361,8 @@ export function criarJogador(ctx) {
     p.invencivel = Math.max(0, p.invencivel - d);
     p.dashEspera = Math.max(0, p.dashEspera - d);
     p.mordidaEspera = Math.max(0, p.mordidaEspera - d);
+    p.pisaoEspera = Math.max(0, p.pisaoEspera - d);
+    p.caindoT = jogador.vel.y > 90 ? 0.12 : Math.max(0, p.caindoT - d);   // estava caindo (o pisão confere isto, pois a colisão já freou o cachorro)
     p.mordidaT = Math.max(0, p.mordidaT - d);
     p.animMordidaT = Math.max(0, p.animMordidaT - d);
     p.danoT = Math.max(0, p.danoT - d);
@@ -634,14 +636,34 @@ export function criarJogador(ctx) {
     jogo.moedas += s.moedas; jogo.sacola = null; destroy(s);
     tocar("moeda"); aviso("Moedas de volta!", "+" + s.moedas);
   });
-  jogador.onCollide("moeda", (m) => { jogo.moedas += m.valor; tocar("moeda"); destroy(m); });
+  jogador.onCollide("moeda", (m) => {
+    jogo.moedas += m.valor;
+    // várias moedas seguidas: o som vai ficando mais agudo (até 8 degraus), como no Mario
+    p.moedaSeq = time() - (p.moedaUlt || -9) < 0.7 ? Math.min(7, (p.moedaSeq || 0) + 1) : 0; p.moedaUlt = time();
+    tocar("moeda", p.moedaSeq);
+    destroy(m);
+  });
   jogador.onCollide("coracao", (c) => {
     destroy(c);
     if (jogo.vida < jogo.vidaMax) { jogo.vida++; tocar("cura"); efeito("brilho_cura", jogador.pos.x, jogador.pos.y - 10, 48, 0.5); }
     else tocar("moeda");
   });
   // (onCollideUpdate: se continuar encostado quando a invencibilidade acabar, leva dano de novo)
-  jogador.onCollideUpdate("inimigo", (e) => { if (!e.escondido) machucar(e.dano, e.pos.x); });
+  // pular em cima do robô (caindo, com os pés acima do meio dele): ele leva 1 de dano e o cachorro quica, como no Mario
+  jogador.onCollideUpdate("inimigo", (e) => {
+    if (e.escondido) return;
+    const pes = jogador.pos.y + CAIXA_H / 2, topo = e.pos.y - (e.alturaCaixa || 40) / 2;
+    if (p.caindoT > 0 && pes < topo + 18 && e.tipo !== "espinho" && !e.semPisao && p.pisaoEspera <= 0) {
+      p.pisaoEspera = 0.15; p.invencivel = Math.max(p.invencivel, 0.3);
+      e.tomarDano(1, 1.5);
+      jogador.jump(400); jogador.pulos = 1; p.subindo = false; p.dashLivre = true;
+      pausinha(40); shake(2);
+      faiscas(e.pos.x, topo, [255, 255, 255], 6);
+      if (e.exists()) numeroFlutuante(e.pos.x, topo - 10, "PISÃO!", [255, 230, 120]);
+      return;
+    }
+    machucar(e.dano, e.pos.x);
+  });
   jogador.onCollide("gosma", () => adoecer("ferrugem")); // poça de gosma do robô sujão
   jogador.onCollideUpdate("espinho", () => machucar(1, jogador.pos.x - jogador.dir));
   jogador.onCollideUpdate("espinho_r", (e) => { if (e.ativo) machucar(1, jogador.pos.x - jogador.dir); }); // espinho com ritmo: só machuca ligado

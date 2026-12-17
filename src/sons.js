@@ -71,7 +71,7 @@ const SONS = {
   },
   acerto: () => { tom({ freq: 200, fim: 70, dur: 0.12, tipo: "square", vol: 0.14 }); chiado({ dur: 0.08, vol: 0.1 }); },
   bloqueado: () => tom({ freq: 900, fim: 700, dur: 0.07, tipo: "triangle", vol: 0.14 }),
-  moeda: () => { tom({ freq: 988, dur: 0.07, vol: 0.09 }); tom({ freq: 1319, dur: 0.14, vol: 0.09, atraso: 0.07 }); },
+  moeda: (g = 0) => { const k = Math.pow(2, g / 12 * 2); tom({ freq: 988 * k, dur: 0.07, vol: 0.09 }); tom({ freq: 1319 * k, dur: 0.14, vol: 0.09, atraso: 0.07 }); },
   dano: () => { tom({ freq: 330, fim: 70, dur: 0.3, tipo: "sawtooth", vol: 0.16 }); chiado({ dur: 0.15, vol: 0.1 }); },
   inimigoMorre: () => { chiado({ dur: 0.3, vol: 0.18, freq: 3000 }); tom({ freq: 300, fim: 50, dur: 0.3, tipo: "square", vol: 0.1 }); },
   item: () => [523, 659, 784, 1046].forEach((f, i) => tom({ freq: f, dur: 0.14, vol: 0.1, atraso: i * 0.09 })),
@@ -92,7 +92,7 @@ const SONS = {
   porta: () => tom({ freq: 300, fim: 200, dur: 0.1, tipo: "triangle", vol: 0.06 }),
 };
 
-export function tocar(nome) {
+export function tocar(nome, grau = 0) {
   if (!ligado || !ctx) return;
-  try { SONS[nome]?.(); } catch (e) { /* som nunca pode quebrar o jogo */ }
+  try { SONS[nome]?.(grau); } catch (e) { /* som nunca pode quebrar o jogo */ }
 }

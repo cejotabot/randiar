@@ -23,7 +23,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     pos(x, yChao - ch / 2 - 1), anchor("center"), area({ shape: new Rect(vec2(0, 0), cw, ch) }), body(),
     "inimigo",
     {
-      tipo, dir: 1, x0: x, vida: cfg.vida, vidaMax: cfg.vida, dano: cfg.dano, alerta: 0,
+      tipo, alturaCaixa: ch, dir: 1, x0: x, vida: cfg.vida, vidaMax: cfg.vida, dano: cfg.dano, alerta: 0,
       tiro: 1.5, pulo: rand(0.5, 2), soco: 0, esperaSoco: 1, punho: null, empurrao: 0, tonto: 0, seguidos: 0, ultimoGolpe: -9,
       golpeT: 0, atqT: 0, blocT: 0,   // tempos só para escolher a animação (levou golpe / está atacando / bloqueou)
       // robôs novos
