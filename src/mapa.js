@@ -136,6 +136,29 @@ export function criarMapa(ctx) {
           },
         },
       ]);
+    } else if ((ch === "j" || ch === "k") && sala.trancado !== undefined && jogo.coletados.includes(`${id}:${sala.trancado}`)) {
+      celulas[l][c] = " "; // o tesouro daqui já foi pego: sem portão e sem interruptor
+    } else if (ch === "j") {
+      // portão: fica fechado até pisar no interruptor (letra k) da sala
+      (ctx.portoes = ctx.portoes || []).push(add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "portao", {
+        lin: l, col: c,
+        draw() {
+          drawRect({ pos: vec2(2, 0), width: T - 4, height: T, color: rgb(70, 78, 92) });
+          for (let i = 0; i < 3; i++) drawRect({ pos: vec2(5 + i * 9, 2), width: 4, height: T - 4, color: rgb(170, 180, 200) });
+          drawRect({ pos: vec2(2, 6), width: T - 4, height: 3, color: rgb(120, 130, 150) });
+          drawRect({ pos: vec2(2, T - 10), width: T - 4, height: 3, color: rgb(120, 130, 150) });
+        },
+      }]));
+    } else if (ch === "k") {
+      // interruptor: ao pisar, abre os portões (letra j) da sala
+      add([pos(x, y), area({ shape: new Rect(vec2(2, 14), T - 4, T - 14) }), "interruptor", {
+        ligado: false,
+        draw() {
+          drawRect({ pos: vec2(4, T - 8), width: T - 8, height: 8, color: rgb(90, 95, 110) });
+          drawRect({ pos: vec2(10, T - 8 - (this.ligado ? 4 : 10)), width: 12, height: this.ligado ? 4 : 10, color: this.ligado ? rgb(80, 220, 110) : rgb(235, 70, 70) });
+          if (!this.ligado) drawCircle({ pos: vec2(16, T - 22 - Math.abs(Math.sin(time() * 4)) * 3), radius: 4, color: rgb(255, 240, 120) });
+        },
+      }]);
     } else if (ch === "i") {
       add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "gelo", {
         draw() {

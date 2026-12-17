@@ -1,9 +1,9 @@
 // Service worker: deixa o jogo funcionar sem internet.
 // IMPORTANTE: troque o número da versão a cada publicação, senão o celular fica com a versão antiga.
-const CACHE = "moleques-v57";
+const CACHE = "moleques-v58";
 const ARQUIVOS = [
   "./", "index.html", "src/main.js", "src/motor.js", "src/assets.js", "src/config.js", "src/estado.js", "src/entrada.js", "src/interface.js", "src/telacheia.js", "src/opcoes.js", "src/arte.js",
-  "src/efeitos.js", "src/objetos.js", "src/inimigos.js", "src/jogador.js", "src/mapa.js", "src/hud.js", "src/cenas.js", "src/sons.js", "src/mundo.js", "src/terreno.js", "src/preview.js", "manifest.json", "lib/kaplay.mjs",
+  "src/efeitos.js", "src/objetos.js", "src/inimigos.js", "src/jogador.js", "src/mapa.js", "src/hud.js", "src/cenas.js", "src/sons.js", "src/mundo.js", "src/terreno.js", "src/arcos.js", "src/preview.js", "manifest.json", "lib/kaplay.mjs",
   "assets/icon-192.png", "assets/icon-512.png",
   "assets/abertura/titulo_fundo.jpg", "assets/abertura/escolha_fundo.jpg", "assets/abertura/retrato_rottweiler.png", "assets/abertura/retrato_beagle.png", "assets/abertura/retrato_pastor.png",
   "assets/apple-touch-icon.png",

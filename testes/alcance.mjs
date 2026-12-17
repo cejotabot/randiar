@@ -11,7 +11,7 @@ const IDS = Object.keys(SALAS);
 
 function preparar(id, hab) {
   const s = SALAS[id], mapa = s.mapa, H = mapa.length, W = mapa[0].length;
-  const solido = (r, c) => r >= 0 && r < H && c >= 0 && c < W && ("=bfi<>m".includes(mapa[r][c]) || (mapa[r][c] === "x" && !hab.superMordida)); // ("y" = bloco fraco: a mordida normal quebra, então conta como aberto)
+  const solido = (r, c) => r >= 0 && r < H && c >= 0 && c < W && (("=bfi<>m" + (process.env.J_SOLIDO ? "j" : "")).includes(mapa[r][c]) || (mapa[r][c] === "x" && !hab.superMordida)); // ("y" = bloco fraco: a mordida normal quebra, então conta como aberto)
   const perigo = (r, c) => r >= 0 && r < H && c >= 0 && c < W && (mapa[r][c] === "^" || mapa[r][c] === "L");
   // alvos
   const alvos = []; const grupos = {};

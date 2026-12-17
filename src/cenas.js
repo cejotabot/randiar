@@ -6,6 +6,7 @@ import { aviso, dica, ui, pausarJogo } from "./interface.js";
 import { limparEntrada } from "./entrada.js";
 import { aparecerDevagar, criarClima, criarVento, criarEscuro } from "./efeitos.js";
 import { criarMapa } from "./mapa.js";
+import { colocarArcos } from "./arcos.js";
 import { criarJogador } from "./jogador.js";
 import { criarHud } from "./hud.js";
 import { pegarItem, criarSacola } from "./objetos.js";
@@ -58,6 +59,7 @@ scene("sala", ({ id, entrada }) => {
   };
 
   criarMapa(ctx);
+  colocarArcos(ctx);
   criarJogador(ctx);
   criarClima(sala.clima);
   criarVento(ctx);
@@ -92,6 +94,7 @@ scene("sala", ({ id, entrada }) => {
     [!!sala.vento, "vento", "Vento!", "Empurra você no ar. Folhas voando avisam a rajada"],
     [!!sala.escuro, "escuro", "Escuro!", "Procure as tochas. Um lampião ajudaria muito..."],
     [/[wz]/.test(letras), "serra", "Serra em trilho!", "Vai e volta: espere ela passar e corra"],
+    [letras.includes("k") && !(sala.trancado !== undefined && jogo.coletados.includes(`${id}:${sala.trancado}`)), "interruptor", "Interruptor!", "Pise no botão vermelho para abrir os portões da sala"],
     [letras.includes("u"), "agua", "Água!", "PULA = braçada para cima. Olhe a barra azul: o fôlego acaba"],
   ];
   const nova = dicas.find(([tem, k]) => tem && !jogo.coletados.includes("dica:" + k));

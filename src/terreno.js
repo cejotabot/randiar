@@ -3,7 +3,7 @@
 import { T, CAIXA_H } from "./config.js";
 
 export const AR_BASE = 7, AR_FOLEGO = 20; // segundos de fôlego (com o poder Fôlego dura mais)
-export const SOLIDOS = "=bxyfi<>m"; // tudo que o cachorro pisa (pedra, ponte, rachadas, chão que cai, gelo, esteira, mola)
+export const SOLIDOS = "=bxyfi<>mj"; // tudo que o cachorro pisa (pedra, ponte, rachadas, chão que cai, gelo, esteira, mola, portão)
 export const ESTEIRA_VEL = 70;
 export const MOLA_FORCA = 1.5;       // quantas vezes o pulo normal
 export const GELO_ACEL = 420, GELO_FREIO = 150;

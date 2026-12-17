@@ -632,6 +632,27 @@ export function criarJogador(ctx) {
     tocar("porta");
     go("sala", { id: porta.destino.para, entrada: porta.destino.entrada });
   });
+  jogador.onCollide("interruptor", (sw) => {
+    if (sw.ligado) return;
+    sw.ligado = true;
+    tocar("poder"); shake(4);
+    for (const g of ctx.portoes || []) { if (!g.exists()) continue; ctx.celulas[g.lin][g.col] = " "; faiscas(g.pos.x + T / 2, g.pos.y + T / 2, [190, 200, 220], 8); destroy(g); }
+    aviso("Clique!", "Algo se abriu nesta sala", 2500);
+  });
+  // moedas em arco (guia dos pulos): vale 1; pegar todas dá um bônus e elas não voltam mais
+  jogador.onCollide("moedafixa", (m) => {
+    if (m.pega) return; m.pega = true;
+    jogo.moedas += 1; jogo.coletados.push(`arcos:${id}:${m.idx}`);
+    p.moedaSeq = time() - (p.moedaUlt || -9) < 0.7 ? Math.min(7, (p.moedaSeq || 0) + 1) : 0; p.moedaUlt = time();
+    tocar("moeda", p.moedaSeq);
+    faiscas(m.pos.x, m.pos.y, [255, 230, 90], 4);
+    destroy(m);
+    const a = ctx.arcos;
+    if (a && ++a.pegos >= a.total) {
+      jogo.coletados.push("arcos:" + id); jogo.moedas += 5;
+      tocar("poder"); aviso("Arco perfeito!", "+5 moedas", 2500);
+    }
+  });
   jogador.onCollide("item", (it) => { p.festaT = 1.2; ctx.pegarItem(it); }); // pegou item: comemora
   jogador.onCollide("sacola", (s) => {
     jogo.moedas += s.moedas; jogo.sacola = null; destroy(s);
