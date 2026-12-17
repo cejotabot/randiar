@@ -1,5 +1,5 @@
 // MONTAR A SALA: lê o desenho em letras (mundo.js) e cria chão, espinhos, inimigos, itens, portas...
-import { T } from "./config.js";
+import { T, LARGURA } from "./config.js";
 import { jogo, sessao } from "./estado.js";
 import { criarInimigo } from "./inimigos.js";
 import { criarItem, criarCasinha, criarLoja } from "./objetos.js";
@@ -39,7 +39,9 @@ export function criarMapa(ctx) {
       pos(c0 * T, l * T), area({ shape: new Rect(vec2(0, 0), n * T, T) }), body({ isStatic: true }), "chao",
       {
         draw() {
-          for (let i = 0; i < n; i++) {
+          // só desenha os quadradinhos que aparecem na tela (salas largas têm centenas)
+          const cm = ctx.cam, a = cm ? Math.max(0, Math.floor((cm.x - LARGURA / 2 - c0 * T) / T) - 1) : 0, b = cm ? Math.min(n, Math.ceil((cm.x + LARGURA / 2 - c0 * T) / T) + 1) : n;
+          for (let i = a; i < b; i++) {
             const v = (c0 + i + l) % 2 ? 8 : 0; // xadrez bem suave
             drawRect({ pos: vec2(i * T, 0), width: T, height: T, color: rgb(pr - v, pg - v, pb - v) });
             if (grama[i]) drawRect({ pos: vec2(i * T, 0), width: T, height: 7, color: rgb(...estilo.grama) });
@@ -258,7 +260,8 @@ export function criarMapa(ctx) {
         const h = this.nivel * altura * T, top = (H - 1) * T - h;
         if (h > 1) {
           drawRect({ pos: vec2(0, top), width: W * T, height: h, color: rgb(255, 100, 20), opacity: 0.88 });
-          for (let x = 0; x < W * T; x += 24) drawCircle({ pos: vec2(x + 12, top + 2 * Math.sin(time() * 3 + x)), radius: 9, color: rgb(255, 170, 50), opacity: 0.9 });
+          const cm = ctx.cam, xa = cm ? Math.max(0, Math.floor((cm.x - LARGURA / 2) / 24) * 24) : 0, xb = cm ? Math.min(W * T, cm.x + LARGURA / 2 + 24) : W * T;
+          for (let x = xa; x < xb; x += 24) drawCircle({ pos: vec2(x + 12, top + 2 * Math.sin(time() * 3 + x)), radius: 9, color: rgb(255, 170, 50), opacity: 0.9 });
         } else if (this.aviso) {
           for (let x = 0; x < W * T; x += 40) drawCircle({ pos: vec2(x + 10, (H - 1) * T - 3 - 3 * Math.abs(Math.sin(time() * 8 + x))), radius: 4, color: rgb(255, 150, 40), opacity: 0.9 }); // borbulha antes de subir
         }

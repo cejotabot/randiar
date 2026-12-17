@@ -2,6 +2,29 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <link rel="modulepreload" href="lib/kaplay.mjs">
+  <link rel="modulepreload" href="src/arte.js">
+  <link rel="modulepreload" href="src/assets.js">
+  <link rel="modulepreload" href="src/cenas.js">
+  <link rel="modulepreload" href="src/config.js">
+  <link rel="modulepreload" href="src/efeitos.js">
+  <link rel="modulepreload" href="src/entrada.js">
+  <link rel="modulepreload" href="src/estado.js">
+  <link rel="modulepreload" href="src/hud.js">
+  <link rel="modulepreload" href="src/inimigos.js">
+  <link rel="modulepreload" href="src/interface.js">
+  <link rel="modulepreload" href="src/jogador.js">
+  <link rel="modulepreload" href="src/main.js">
+  <link rel="modulepreload" href="src/mapa.js">
+  <link rel="modulepreload" href="src/motor.js">
+  <link rel="modulepreload" href="src/mundo.js">
+  <link rel="modulepreload" href="src/objetos.js">
+  <link rel="modulepreload" href="src/opcoes.js">
+  <link rel="modulepreload" href="src/sons.js">
+  <link rel="modulepreload" href="src/telacheia.js">
+  <link rel="modulepreload" href="src/terreno.js">
+  <link rel="preload" as="image" href="assets/abertura/titulo_fundo.jpg">
+  <link rel="preload" as="image" href="assets/arte/logo_randiar.webp">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#101820">
   <link rel="manifest" href="manifest.json">
@@ -139,7 +162,7 @@
     #abertura h1 img { filter: drop-shadow(0 8px 14px rgba(0,0,0,.65)); }
     #abertura h1 span { display: block; font-size: .55em; color: #fff; text-shadow: 0 3px 0 #1d3a52; letter-spacing: 6px; }
     #abertura p { position: absolute; bottom: 3.5vh; margin: 0; font: 900 clamp(15px, 3.4vh, 22px) sans-serif; letter-spacing: 3px; color: #fff;
-      text-shadow: 0 2px 6px #000, 0 0 14px #ffd23c88; animation: pisca 1.2s infinite 1.2s; opacity: 0; }
+      text-shadow: 0 2px 6px #000, 0 0 14px #ffd23c88; animation: pisca 1.2s infinite .7s; opacity: 0; }
     .brasa { position: absolute; bottom: -10px; width: 6px; height: 6px; border-radius: 50%; background: #ffb43c; box-shadow: 0 0 8px 2px #ff8a1ecc;
       animation: sobeBrasa 6s linear infinite; opacity: 0; z-index: 1; }
     @keyframes sobeBrasa { 0% { transform: translate(0,0); opacity: 0; } 10% { opacity: .9; } 100% { transform: translate(var(--dx, 30px), -80vh); opacity: 0; } }
@@ -224,7 +247,7 @@
   </div>
 
   <div id="abertura">
-    <h1>RANDIAR</h1>
+    <h1><img src="assets/arte/logo_randiar.webp" alt="RANDIAR" style="max-width:80vw;max-height:48vh"></h1>
     <p>TOQUE PARA COMEÇAR</p>
     <i class="brasa" style="left:8%;--dx:40px;animation-delay:0s;animation-duration:6s"></i><i class="brasa" style="left:18%;--dx:-30px;animation-delay:1.5s;animation-duration:7s"></i><i class="brasa" style="left:29%;--dx:50px;animation-delay:3s;animation-duration:5.5s"></i><i class="brasa" style="left:41%;--dx:-40px;animation-delay:0.8s;animation-duration:6.5s"></i><i class="brasa" style="left:53%;--dx:30px;animation-delay:2.2s;animation-duration:7s"></i><i class="brasa" style="left:64%;--dx:-50px;animation-delay:4s;animation-duration:6s"></i><i class="brasa" style="left:75%;--dx:40px;animation-delay:1s;animation-duration:5.8s"></i><i class="brasa" style="left:86%;--dx:-30px;animation-delay:3.4s;animation-duration:6.8s"></i><i class="brasa" style="left:94%;--dx:20px;animation-delay:2.6s;animation-duration:6.2s"></i>
     <div id="corrida">

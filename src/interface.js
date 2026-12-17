@@ -20,7 +20,7 @@ export const ui = {
 // Ícone de um item: o desenho novo (se já foi entregue) ou o emoji de reserva
 function iconeItem(id, emoji, altura = 36) {
   const arte = ARTE_ITEM[id];
-  if (arte && ARTE[arte]) return `<img src="assets/arte/${arte}.png" alt="" style="height:${altura}px;width:auto;vertical-align:middle">`;
+  if (arte && ARTE[arte]) return `<img src="assets/arte/${arte}.${ARTE[arte].ext || "png"}" alt="" style="height:${altura}px;width:auto;vertical-align:middle">`;
   return `<span style="font-size:${Math.round(altura * 0.85)}px;width:${altura + 8}px;text-align:center;display:inline-block">${emoji}</span>`;
 }
 

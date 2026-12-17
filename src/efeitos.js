@@ -2,6 +2,7 @@
 import { LARGURA, ALTURA } from "./config.js";
 import { opcoes } from "./opcoes.js";
 import { ARTE } from "./arte.js";
+import { ESCURO_CAIXA } from "./assets.js";
 
 // efeitos antigos que já têm desenho novo (se o arquivo foi entregue)
 const TROCA_ARTE = { explosao_robo: "fx_explosao", faisca_acerto: "fx_faisca_acerto", brilho_cura: "fx_cura" };
@@ -153,19 +154,15 @@ export function criarEscuro(ctx, jogo) {
       if (!j || !cam) return;
       raio += (alvoRaio() - raio) * Math.min(1, dt() * 3);
       const cx = j.pos.x - (cam.x - LARGURA / 2), cy = j.pos.y - (cam.y - ALTURA / 2);
-      // anéis feitos de pedacinhos (sem sobrepor, para não aparecer pontilhado): a borda da luz escurece aos poucos
-      const SEG = 36, N = 8, L = 9, escuro = 0.94;
-      const anel = (r0, r1, op) => {
-        for (let k = 0; k < SEG; k++) {
-          const a0 = (k / SEG) * Math.PI * 2, a1 = ((k + 1) / SEG) * Math.PI * 2;
-          drawPolygon({ pts: [
-            vec2(cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0), vec2(cx + Math.cos(a0) * r1, cy + Math.sin(a0) * r1),
-            vec2(cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1), vec2(cx + Math.cos(a1) * r0, cy + Math.sin(a1) * r0),
-          ], color: rgb(0, 0, 8), opacity: op });
-        }
-      };
-      for (let i = 0; i < N; i++) { const f = (i + 1) / N; anel(raio + i * L, raio + (i + 1) * L + 0.5, escuro * f * f); }
-      anel(raio + N * L, 1700, escuro);
+      // a luz é uma imagem de degradê (criada em assets.js) esticada; o resto da tela é preenchido com 4 retângulos escuros
+      const S = raio * ESCURO_CAIXA, escuro = 0.94, cor = rgb(0, 0, 8);
+      if (!getSprite("escuro-luz")) return;
+      drawSprite({ sprite: "escuro-luz", pos: vec2(cx - S, cy - S), width: S * 2, height: S * 2 });
+      const x0 = Math.max(0, cx - S + 1), x1 = Math.min(LARGURA, cx + S - 1), y0 = Math.max(0, cy - S + 1), y1 = Math.min(ALTURA, cy + S - 1);   // (1 px de sobra: sem linha na emenda)
+      if (y0 > 0) drawRect({ pos: vec2(0, 0), width: LARGURA, height: y0, color: cor, opacity: escuro });
+      if (y1 < ALTURA) drawRect({ pos: vec2(0, y1), width: LARGURA, height: ALTURA - y1, color: cor, opacity: escuro });
+      if (x0 > 0) drawRect({ pos: vec2(0, y0), width: x0, height: y1 - y0, color: cor, opacity: escuro });
+      if (x1 < LARGURA) drawRect({ pos: vec2(x1, y0), width: LARGURA - x1, height: y1 - y0, color: cor, opacity: escuro });
     },
   }]);
 }

@@ -8,7 +8,7 @@
 //   efeitos.js  faíscas e animações                              sons.js      sons feitos por código
 //   opcoes.js   tamanho dos botões, canhoto, vibração           mundo.js    as 12 salas desenhadas com letras
 import "./motor.js";   // (precisa ser o primeiro: liga o Kaplay)
-import "./assets.js";
+import { carregarChefe } from "./assets.js";
 import "./cenas.js";
 import { jogo, salvar, carregar, desligarSave, prepararPreview, sessao } from "./estado.js";
 import { SALAS } from "./mundo.js";
@@ -18,8 +18,38 @@ import { $ } from "./entrada.js";
 import { ligarInterface, abrirMenu, ui } from "./interface.js";
 import { ligarBotoesTelaCheia, entrarTelaCheia } from "./telacheia.js";
 import { carregarOpcoes } from "./opcoes.js";
-import { JEITOS } from "./config.js";
+import { JEITOS, CHEFES } from "./config.js";
 import { ARTE } from "./arte.js";
+
+// ---------- CHEFÕES SOB DEMANDA ----------
+// Os desenhos dos chefões são grandes. Em vez de carregar os 10 na partida, cada um chega quando o jogador entra
+// no mundo dele (em segundo plano). Se mesmo assim ele chegar na sala do chefão antes, mostra "Carregando" por um instante.
+{
+  const folhaDoMundo = {};
+  let pronto = false;
+  const folhaDe = (id) => (SALAS[id]?.chefe && CHEFES[SALAS[id].chefe] ? CHEFES[SALAS[id].chefe].folha : null);
+  const irOriginal = globalThis.go;
+  if (typeof irOriginal === "function") {
+    globalThis.go = function (nome, ...resto) {
+      if (nome === "sala" && resto[0] && SALAS[resto[0].id]) {
+        const id = resto[0].id;
+        if (!pronto) { pronto = true; for (const s of Object.values(SALAS)) if (s.chefe && CHEFES[s.chefe]) folhaDoMundo[s.regiao] = CHEFES[s.chefe].folha; }
+        const proximo = folhaDoMundo[SALAS[id].regiao];
+        if (proximo) carregarChefe(proximo);                       // adianta o chefão deste mundo
+        const espera = folhaDe(id) && carregarChefe(folhaDe(id));
+        if (espera) {
+          const aviso = document.createElement("div");
+          aviso.textContent = "Carregando o chefão...";
+          aviso.style.cssText = "position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:25;padding:12px 22px;border-radius:12px;background:#000c;color:#ffd23c;font:bold 20px sans-serif";
+          document.body.appendChild(aviso);
+          espera.then(() => { aviso.remove(); irOriginal(nome, ...resto); });
+          return;
+        }
+      }
+      return irOriginal(nome, ...resto);
+    };
+  }
+}
 
 // ao sair do jogo (trocar de aba/app): salva e pausa
 // para depurar no navegador (F12): window.moleques.jogo, window.moleques.ui
@@ -32,15 +62,10 @@ document.addEventListener("visibilitychange", () => {
 });
 carregar();
 carregarOpcoes();
-// logo novo (se já foi entregue): troca o título de texto da abertura
-if (ARTE.logo_randiar) {
-  const t = document.querySelector?.("#abertura h1");
-  if (t) t.innerHTML = `<img src="assets/arte/logo_randiar.png" alt="RANDIAR" style="max-width:80vw;max-height:48vh">`;
-}
 ligarInterface();
 ligarBotoesTelaCheia();
 
-// ---------- ABERTURA (curta: uns 5 segundos, ou toque para pular) ----------
+// ---------- ABERTURA (curta: uns 2,5 segundos, ou toque para pular) ----------
 let abrindo = true;
 function terminarAbertura() {
   if (!abrindo) return;
@@ -54,7 +79,7 @@ document.addEventListener("keydown", terminarAbertura);
 // o relógio da abertura só começa quando o cenário do título já apareceu (em aparelho lento não corta a abertura)
 {
   let contando = false;
-  const contar = () => { if (contando) return; contando = true; setTimeout(terminarAbertura, 4800); };
+  const contar = () => { if (contando) return; contando = true; setTimeout(terminarAbertura, 2400); };
   if (typeof Image === "undefined") contar();
   else {
     const fundo = new Image();

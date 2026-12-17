@@ -224,9 +224,15 @@ def main():
                 im, info = processar_folha(caminho, nome, n)
             else:
                 im, info = processar_icone(caminho, nome)
-            ext_out = info.get("ext", "png")
+            if info.get("ext") != "jpg":
+                info["ext"] = "webp"                      # desenhos com transparência saem em WebP (4x menores que PNG)
+            ext_out = info["ext"]
             if not teste:
-                im.save(os.path.join(SAIDA, f"{nome}.{ext_out}"), **({"quality": 84} if ext_out == "jpg" else {}))
+                opcoes = {"quality": 84} if ext_out == "jpg" else {"quality": 90, "alpha_quality": 100, "method": 4} if ext_out == "webp" else {}
+                im.save(os.path.join(SAIDA, f"{nome}.{ext_out}"), **opcoes)
+                for velho in ("png",):                    # tira a versão antiga, para não sobrar arquivo repetido
+                    v = os.path.join(SAIDA, f"{nome}.{velho}")
+                    if os.path.exists(v): os.remove(v)
             manifesto[nome] = info
             feitos += 1
             print(f"  ok  {nome}  ({info['n']} quadro(s), {info['w']}x{info['h']})")

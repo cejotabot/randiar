@@ -219,3 +219,10 @@ Achados da avaliação independente (ainda por fazer):
 - Abertura: cenário com zoom lento, logo grande, brasas subindo, cachorros correndo no gramado, "TOQUE PARA COMEÇAR" brilhando; dura ~5 s depois que o cenário carrega (antes o relógio podia acabar antes da imagem aparecer em aparelho lento).
 - Escolha do personagem: acampamento à noite com fogueira, cartas com retrato, entram subindo e levantam ao passar o mouse/toque.
 - Conferido no Firefox em 1280x720 e 844x390 (tamanho de celular deitado).
+
+## Lote 26 — velocidade (meta: abertura rápida, jogo sem lag)
+- **Peso da partida: ~21 MB → ~4 MB.** Todos os desenhos de `assets/arte` e as folhas dos cachorros viraram WebP (4x menores, mesma aparência). `tools/processar_arte.py` já gera WebP e apaga o PNG velho.
+- **Chefões sob demanda:** as 10 folhas (11 MB em PNG) não carregam mais na partida. Cada uma chega em segundo plano quando o jogador entra no mundo dele; se ele chegar antes na sala do chefão, aparece "Carregando o chefão..." por um instante (`carregarChefe` em `assets.js`, ligado ao `go` em `main.js`).
+- **Abertura rápida:** ~2,4 s (antes 3,2 s e, em aparelho lento, podia acabar antes da imagem aparecer). Logo e cenário vêm direto no HTML com pré-carga; os módulos do jogo carregam em paralelo (`modulepreload`).
+- **Menos trabalho por quadro:** o escuro (caverna/torre) era ~330 polígonos por quadro; agora é uma imagem de degradê pré-desenhada + 4 retângulos. O chão e a lava só desenham o que aparece na tela.
+- Medido no Firefox sem GPU (lento de propósito): caverna escura 22 → 30 quadros/s; floresta ~26, montanha ~30, vulcão ~32 (uma cena vazia já faz só 46 nesse computador). Robô jogou 3 salas do preview depois das mudanças sem erro.
