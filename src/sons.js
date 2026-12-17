@@ -16,7 +16,7 @@ export function iniciarSom() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) { ctx = new AC(); carregarEfeitos(); }
-  liberarMusica();
+  liberarMusica(ctx);
   }
   if (ctx && ctx.state === "suspended") ctx.resume();
 }
@@ -24,10 +24,10 @@ export function iniciarSom() {
 // ---------- EFEITOS EM ARQUIVO ----------
 // nome do som -> volume (0 a 1). `camada: true` toca junto com o som feito por código.
 const EFEITOS = {
-  moeda: { vol: 0.5, tom: true }, mordida: { vol: 0.6 }, superMordida: { vol: 0.7 }, acerto: { vol: 0.5 },
-  bloqueado: { vol: 0.5 }, dano: { vol: 0.6 }, inimigoMorre: { vol: 0.5 }, item: { vol: 0.5 }, poder: { vol: 0.5 },
+  moeda: { vol: 0.5, tom: true }, mordida: { vol: 0.6 }, superMordida: { vol: 0.4 }, acerto: { vol: 0.5 },
+  bloqueado: { vol: 0.5 }, dano: { vol: 0.4 }, inimigoMorre: { vol: 0.2 }, item: { vol: 0.5 }, poder: { vol: 0.5 },
   cura: { vol: 0.5 }, comprar: { vol: 0.5 }, negado: { vol: 0.5 }, clique: { vol: 0.5 }, porta: { vol: 0.4 },
-  tiro: { vol: 0.35 }, soco: { vol: 0.7 }, onda: { vol: 0.7 }, chefe: { vol: 0.7 }, deslizar: { vol: 0.4 },
+  tiro: { vol: 0.35 }, soco: { vol: 0.4 }, onda: { vol: 0.4 }, chefe: { vol: 0.4 }, deslizar: { vol: 0.4 },
 };
 const buffers = {};
 function carregarEfeitos() {
@@ -108,7 +108,7 @@ const SONS = {
   bloqueado: () => tom({ freq: 900, fim: 700, dur: 0.07, tipo: "triangle", vol: 0.14 }),
   moeda: (g = 0) => { const k = Math.pow(2, g / 12 * 2); tom({ freq: 988 * k, dur: 0.07, vol: 0.09 }); tom({ freq: 1319 * k, dur: 0.14, vol: 0.09, atraso: 0.07 }); },
   dano: () => { tom({ freq: 330, fim: 70, dur: 0.3, tipo: "sawtooth", vol: 0.16 }); chiado({ dur: 0.15, vol: 0.1 }); },
-  inimigoMorre: () => { chiado({ dur: 0.3, vol: 0.18, freq: 3000 }); tom({ freq: 300, fim: 50, dur: 0.3, tipo: "square", vol: 0.1 }); },
+  inimigoMorre: () => { chiado({ dur: 0.3, vol: 0.08, freq: 3000 }); tom({ freq: 300, fim: 50, dur: 0.3, tipo: "square", vol: 0.05 }); },
   item: () => [523, 659, 784, 1046].forEach((f, i) => tom({ freq: f, dur: 0.14, vol: 0.1, atraso: i * 0.09 })),
   poder: () => [392, 523, 659, 784, 1046, 1319].forEach((f, i) => tom({ freq: f, dur: 0.2, tipo: "triangle", vol: 0.13, atraso: i * 0.1 })),
   dash: () => { chiado({ dur: 0.18, vol: 0.12, freq: 6000 }); tom({ freq: 200, fim: 500, dur: 0.15, tipo: "triangle", vol: 0.08 }); },
