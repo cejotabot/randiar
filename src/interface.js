@@ -115,7 +115,7 @@ function atualizarAbaItens() {
     }).join("")
     : "";
   // lista dos chefões: onde estão (o mundo) e se já foram vencidos; a sala exata só aparece depois de visitada
-  const NOME_MUNDO = { floresta: "Floresta", caverna: "Caverna", montanha: "Montanha", cidade: "Cidade", fabrica: "Fábrica", ferrovelho: "Ferro-velho", deserto: "Deserto", vulcao: "Vulcão", base: "Base", torre: "Torre" };
+  const NOME_MUNDO = { floresta: "Floresta", caverna: "Caverna", montanha: "Montanha", cidade: "Cidade", fabrica: "Fábrica", ferrovelho: "Ferro-velho", deserto: "Deserto", vulcao: "Vulcão", base: "Base", torre: "Torre", cripta: "Cripta" };
   const salasChefao = Object.keys(SALAS).filter((id) => SALAS[id].chefe && !SALAS[id].chefe.startsWith("mini_"));
   const vencidos = salasChefao.filter((id) => jogo.derrotados.includes(id)).length;
   const chefoes = `<h3 style="margin:10px 0 4px">Chefões (${vencidos}/${salasChefao.length})</h3><div class="grade">` + salasChefao.map((id) => {

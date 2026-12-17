@@ -634,11 +634,12 @@ export function criarJogador(ctx) {
     go("sala", { id: porta.destino.para, entrada: porta.destino.entrada });
   });
   // barreira rosa: diz qual chefão precisa cair para ela abrir (só o chefão da sala indicada vale, guardiões não)
-  const NOME_MUNDO = { floresta: "Floresta", caverna: "Caverna", montanha: "Montanha", cidade: "Cidade", fabrica: "Fábrica", ferrovelho: "Ferro-velho", deserto: "Deserto", vulcao: "Vulcão", base: "Base", torre: "Torre" };
+  const NOME_MUNDO = { floresta: "Floresta", caverna: "Caverna", montanha: "Montanha", cidade: "Cidade", fabrica: "Fábrica", ferrovelho: "Ferro-velho", deserto: "Deserto", vulcao: "Vulcão", base: "Base", torre: "Torre", cripta: "Cripta" };
   let avisoBarreira = 0;
   jogador.onCollide("barreira", (b) => {
-    if (time() - avisoBarreira < 4) return;
+    if (time() - avisoBarreira < 3) return;
     avisoBarreira = time();
+    tocar("negado");
     const alvo = ctx.sala.trancas && Object.values(ctx.sala.trancas).find((id) => !jogo.derrotados.includes(id));
     const sala = alvo && SALAS[alvo];
     aviso("Barreira fechada", sala ? `Vença o chefão: ${sala.nome} (${NOME_MUNDO[sala.regiao] || sala.regiao})` : "Vença o chefão deste mundo para abrir", 3500);
@@ -704,7 +705,6 @@ export function criarJogador(ctx) {
   jogador.onCollide("soco", (s) => { if (machucar(s.dano, s.pos.x) && Math.random() < s.chance) adoecer(s.doenca); });
   jogador.onCollide("onda", (o) => { destroy(o); machucar(1, o.pos.x); });
   jogador.onCollide("lava", () => cair());
-  jogador.onCollide("barreira", () => { if (time() - (p.barreiraT || -9) > 3) { p.barreiraT = time(); tocar("negado"); aviso("Barreira!", "Derrote o chefão para passar", 2500); } });
 
   return jogador;
 }

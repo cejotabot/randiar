@@ -36,10 +36,11 @@ function parar(faixa) {
   try { faixa.fonte.stop(t + 1.3); } catch (e) { /* já parou */ }
 }
 
-function tocarMundo() {
+function tocarMundo(tentativa = 0) {
   if (!ctx || !mundo || (atual && atual.nome === mundo)) return;
   const nome = mundo;
   carregar(nome).then((b) => {
+    if (!b && mundo === nome && tentativa < 4) { setTimeout(() => tocarMundo(tentativa + 1), 6000); return; }   // rede ruim: tenta de novo
     if (!b || mundo !== nome || (atual && atual.nome === nome)) return;   // o jogador já foi para outro mundo
     parar(atual);
     const fonte = ctx.createBufferSource();
@@ -47,7 +48,7 @@ function tocarMundo() {
     fonte.loop = true;
     const ganho = ctx.createGain();
     ganho.gain.setValueAtTime(0, ctx.currentTime);
-    ganho.gain.linearRampToValueAtTime(ligada ? VOLUME : 0, ctx.currentTime + 1.8);
+    ganho.gain.linearRampToValueAtTime(ligada && !escondido ? VOLUME : 0, ctx.currentTime + 1.8);
     fonte.connect(ganho).connect(ctx.destination);
     fonte.start();
     atual = { nome, fonte, ganho };
@@ -74,11 +75,16 @@ export function musicaLigada(valor) {
   const t = ctx.currentTime;
   atual.ganho.gain.cancelScheduledValues(t);
   atual.ganho.gain.setValueAtTime(atual.ganho.gain.value, t);
-  atual.ganho.gain.linearRampToValueAtTime(valor ? VOLUME : 0, t + 0.4);
+  atual.ganho.gain.linearRampToValueAtTime(valor && !escondido ? VOLUME : 0, t + 0.4);
 }
 
-// Ao sair do app, o áudio dorme; ao voltar, acorda
+// Ao sair do app a música cala (sem mexer no motor de áudio: suspender e retomar o motor deixava o som mudo em alguns celulares)
+let escondido = false;
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
-  if (!ctx) return;
-  if (document.hidden) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {});
+  escondido = document.hidden;
+  if (!atual || !ctx) return;
+  const t = ctx.currentTime;
+  atual.ganho.gain.cancelScheduledValues(t);
+  atual.ganho.gain.setValueAtTime(atual.ganho.gain.value, t);
+  atual.ganho.gain.linearRampToValueAtTime(escondido || !ligada ? 0 : VOLUME, t + (escondido ? 0.1 : 0.8));
 });

@@ -15,10 +15,22 @@ let ligado = true;   // som ligado ou desligado (menu de pausa)
 export function iniciarSom() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) { ctx = new AC(); carregarEfeitos(); }
-  liberarMusica(ctx);
+    if (AC) { ctx = new AC(); carregarEfeitos(); liberarMusica(ctx); }
+    // iPhone: tocar mesmo com o botão lateral no silencioso (iOS 17+)
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* tudo bem */ }
   }
-  if (ctx && ctx.state === "suspended") ctx.resume();
+  acordar();
+}
+
+// Se o navegador pôs o áudio para dormir ("suspended", ou "interrupted" no iPhone), acorda de novo
+function acordar() {
+  if (ctx && ctx.state !== "running" && ctx.state !== "closed") { try { ctx.resume().catch(() => {}); } catch (e) { /* tudo bem */ } }
+}
+
+// No iPhone o áudio só acorda com toque solto (touchend/click), então também tentamos nesses momentos
+if (typeof document !== "undefined") {
+  document.addEventListener("touchend", acordar, { passive: true });
+  document.addEventListener("click", acordar);
 }
 
 // ---------- EFEITOS EM ARQUIVO ----------
@@ -129,5 +141,6 @@ const SONS = {
 
 export function tocar(nome, grau = 0) {
   if (!ligado || !ctx) return;
+  acordar();
   try { if (EFEITOS[nome] && tocarArquivo(nome, grau)) return; SONS[nome]?.(grau); } catch (e) { /* som nunca pode quebrar o jogo */ }
 }

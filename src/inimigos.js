@@ -5,6 +5,7 @@
 import { ROBOS, CHEFES, LARGURA, T } from "./config.js";
 import { ARTE } from "./arte.js";
 import { jogo, salvar } from "./estado.js";
+import { SALAS } from "./mundo.js";
 import { tocar } from "./sons.js";
 import { aviso } from "./interface.js";
 import { faiscas, animar, efeito, numeroFlutuante } from "./efeitos.js";
@@ -60,7 +61,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
   // empurroK = força do empurrão (a 3ª mordida e a super mordida empurram mais)
   // ehSuper = foi a super mordida (o escudo não aguenta)
   e.tomarDano = (dano = 1, empurroK = 1, ehSuper = false) => {
-    if (e.invul > 0 || e.escondido) return; // o chefão tem um respiro entre os golpes; o escavador enterrado não leva golpe
+    if (e.vida <= 0 || e.invul > 0 || e.escondido) return; // (já morreu: não conta de novo) o chefão tem um respiro entre os golpes; o escavador enterrado não leva golpe
     // robô-escudo: de frente a mordida não pega (ataque por trás, com o dash, ou use a super mordida)
     if (tipo === "escudo" && !ehSuper && Math.sign(ctx.jogador.pos.x - e.pos.x) === e.olhar) {
       tocar("negado");
@@ -92,6 +93,8 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     if (tipo === "chefe" && !e.fase2 && e.vida > 0 && e.vida <= e.vidaMax / 2) furia();
     else if (tipo === "chefe" && e.fase2 && !e.fase3 && !cfg.mini && e.vida > 0 && e.vida <= e.vidaMax / 3) frenesi();
     if (e.vida <= 0) {
+      // chefão: a vitória é guardada ANTES de qualquer efeito, para nada impedir a barreira de abrir
+      if (tipo === "chefe" && !jogo.derrotados.includes(ctx.id)) { jogo.derrotados.push(ctx.id); salvar(); }
       soltarMoedas(ctx, e.pos.x, e.pos.y, cfg.moedas);
       if (Math.random() < cfg.coracao) soltarCoracao(ctx, e.pos.x, e.pos.y);
       faiscas(e.pos.x, e.pos.y, [255, 170, 60], 14);
@@ -239,7 +242,9 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     barreiras.forEach((b) => { faiscas(b.pos.x + T / 2, b.pos.y + b.height / 2, [255, 120, 200], 18); destroy(b); });
     if (!jogo.coletados.includes(ctx.id + ":chefe")) criarItem(ctx, { osso: true }, ctx.id + ":chefe", clamp(e.pos.x, 48, ctx.largura - 48), e.pos.y - 24);
     salvar();
-    aviso("Chefão derrotado!", barreiras.length ? "A barreira se abriu! Pegue o osso dourado" : "Pegue o osso dourado", 3500);
+    // algumas barreiras ficam em OUTRA sala (ex.: a da Mina Esquecida): avisa onde voltar
+    const outra = Object.values(SALAS).find((s) => s.trancas && Object.values(s.trancas).includes(ctx.id));
+    aviso("Chefão derrotado!", barreiras.length ? "A barreira se abriu! Pegue o osso dourado" : outra ? `Pegue o osso dourado. A barreira da sala "${outra.nome}" abriu` : "Pegue o osso dourado", 3800);
   }
   if (tipo === "chefe") {
     e.onGround(() => {
