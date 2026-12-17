@@ -7,6 +7,7 @@ import { limparEntrada } from "./entrada.js";
 import { aparecerDevagar, criarClima, criarVento, criarEscuro } from "./efeitos.js";
 import { criarMapa } from "./mapa.js";
 import { colocarArcos } from "./arcos.js";
+import { iniciarDesafio } from "./desafio.js";
 import { criarJogador } from "./jogador.js";
 import { criarHud } from "./hud.js";
 import { pegarItem, criarSacola } from "./objetos.js";
@@ -61,6 +62,7 @@ scene("sala", ({ id, entrada }) => {
   criarMapa(ctx);
   colocarArcos(ctx);
   criarJogador(ctx);
+  iniciarDesafio(ctx);
   criarClima(sala.clima);
   criarVento(ctx);
   criarEscuro(ctx, jogo);

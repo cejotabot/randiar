@@ -260,7 +260,11 @@ export function criarMapa(ctx) {
       const info = (sala.itens || [])[numItem];
       const idItem = `${id}:${numItem}`;
       numItem++;
-      if (info && !jogo.coletados.includes(idItem)) criarItem(ctx, info, idItem, x + T / 2, y + T / 2);
+      if (info && !jogo.coletados.includes(idItem)) {
+        // sala secreta: o tesouro só aparece depois do desafio de ondas (veja desafio.js)
+        if (sala.secreta && !jogo.coletados.includes("desafio:" + id)) (ctx.itensOcultos = ctx.itensOcultos || []).push({ info, idItem, x: x + T / 2, y: y + T / 2 });
+        else criarItem(ctx, info, idItem, x + T / 2, y + T / 2);
+      }
     } else if (ch === "H") {
       ctx.marcas.H = { c, l };
       criarCasinha(ctx, x, y + T);

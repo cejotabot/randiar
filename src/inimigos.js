@@ -30,7 +30,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       y0: 0, olhar: 1, viraT: 0, gosmaT: 2, rolando: 0, preparo: 0, descanso: 0, dirRolo: 1,
       escondido: tipo === "escavador", surgirT: 0,
       // só do chefão
-      invul: 0, fase2: false, ativo: false, tiroChefe: 3, salto: 4, noAr: false, noArDesde: 0,
+      invul: 0, fase2: false, fase3: false, ativo: false, tiroChefe: 3, salto: 4, noAr: false, noArDesde: 0,
       cargaT: 0, cargaCD: 4, dirCarga: 1, bombaT: 3, invocaT: 5,
       // barrinha de vida (só para quem aguenta mais de 1 golpe e já levou dano)
       draw() {
@@ -90,6 +90,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     const lado = Math.sign(e.pos.x - ctx.jogador.pos.x) || 1;
     e.empurrao = lado * (tipo === "chefe" ? 30 : tipo === "bruto" ? 90 : 200) * empurroK;
     if (tipo === "chefe" && !e.fase2 && e.vida > 0 && e.vida <= e.vidaMax / 2) furia();
+    else if (tipo === "chefe" && e.fase2 && !e.fase3 && !cfg.mini && e.vida > 0 && e.vida <= e.vidaMax / 3) frenesi();
     if (e.vida <= 0) {
       soltarMoedas(ctx, e.pos.x, e.pos.y, cfg.moedas);
       if (Math.random() < cfg.coracao) soltarCoracao(ctx, e.pos.x, e.pos.y);
@@ -124,6 +125,16 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     shake(10);
     aviso("O chefão ficou furioso!", "Ele aprendeu um golpe novo!", 2800);
   }
+  // 3ª fase (último terço da vida): FRENESI. Mais rápido, golpes mais seguidos, tiros em leque dobrado e uma onda de choque na entrada
+  function frenesi() {
+    e.fase3 = true;
+    corBase = rgb(255, 70, 70);
+    visual.color = corBase;
+    tocar("chefe"); shake(12);
+    e.invul = 0.8;
+    aviso("FRENESI!", "Ele está no limite: golpes bem mais rápidos", 2500);
+    if (!cfg.voa && e.isGrounded()) { e.jump(420); e.noAr = true; e.noArDesde = time(); }
+  }
   // aviso antes de um golpe grande: o chefão fica parado, pisca em branco e aparece um "!" (dá tempo de se preparar)
   function avisar(fn, seg = 0.5) {
     if (e.avisando || !e.exists()) return;
@@ -143,7 +154,8 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
   function tiros() {
     const t = AT.tiros || {};
     tocar("tiro"); e.atqT = 0.5;
-    for (const vy of t.vys || [-45, 0, 45]) {
+    const base = t.vys || [-45, 0, 45];
+    for (const vy of e.fase3 ? [...base, ...base.map((v) => v + 22)] : base) {
       const bala = add([
         rect(t.w || 14, t.h || 7), pos(e.pos.x + e.dir * 50, e.pos.y - (cfg.voa ? 0 : 10)), anchor("center"),
         color(...(t.cor || [255, 80, 60])), area(), "bala", { dano: 1, doenca: "virus", chance: 0.15 },
@@ -379,28 +391,29 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       else {
         const f = e.fase2 ? 1 : 0; // calmo (0) ou furioso (1)
         e.dir = Math.sign(dx) || e.dir;
-        vel = cfg.vel * (e.fase2 ? 1.7 : 1);
+        vel = cfg.vel * (e.fase3 ? 2.1 : e.fase2 ? 1.7 : 1);
+        const cd = (lista) => lista[f] * (e.fase3 ? 0.62 : 1);   // tempo entre golpes (menor no frenesi)
         if (Math.abs(dx) < (cfg.parar ?? 70) || e.avisando) vel = 0;
         if (cfg.voa) e.pos.y = e.y0 + Math.sin(time() * 1.6) * 10;   // paira no ar
         if (AT.tiros) {
           e.tiroChefe -= dt();
-          if (e.tiroChefe <= 0 && !e.avisando && Math.abs(dx) > (AT.tiros.minDx ?? 150)) { e.tiroChefe = AT.tiros.cada[f]; avisar(tiros, 0.35); }
+          if (e.tiroChefe <= 0 && !e.avisando && Math.abs(dx) > (AT.tiros.minDx ?? 150)) { e.tiroChefe = cd(AT.tiros.cada); avisar(tiros, 0.35); }
         }
         if (AT.salto) {
           e.salto -= dt();
           if (e.salto <= 0 && !e.avisando && e.isGrounded() && Math.abs(dx) > 100) {
-            e.salto = AT.salto.cada[f];
+            e.salto = cd(AT.salto.cada);
             avisar(() => { if (!e.isGrounded()) return; e.jump(520); e.noAr = true; e.noArDesde = time(); }, 0.45);
           }
         }
         if (AT.bombas) {
           e.bombaT -= dt();
-          if (e.bombaT <= 0 && !e.avisando) { e.bombaT = AT.bombas.cada[f]; avisar(() => chuvaDeBombas(AT.bombas), 0.4); }
+          if (e.bombaT <= 0 && !e.avisando) { e.bombaT = cd(AT.bombas.cada); avisar(() => chuvaDeBombas(AT.bombas), 0.4); }
         }
         if (AT.invoca) {
           e.invocaT -= dt();
           if (e.invocaT <= 0) {
-            e.invocaT = AT.invoca.cada[f];
+            e.invocaT = cd(AT.invoca.cada);
             if (get("inimigo").filter((o) => o.tipo === AT.invoca.tipo).length < AT.invoca.max) {
               const lado = e.pos.x > ctx.largura / 2 ? -1 : 1, yC = (ctx.H - 1) * T;
               const nv = criarInimigo(ctx, AT.invoca.tipo, clamp(e.pos.x + lado * 110, 64, ctx.largura - 64), AT.invoca.tipo === "drone" ? yC - 90 : yC);
@@ -415,7 +428,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
             e.cargaT -= dt(); vel = AT.carga.vel; e.dir = e.dirCarga; e.atqT = 0.2;
             if (ctx.solidoEm(e.pos.x + e.dir * (cw / 2 + 6), e.pos.y)) e.cargaT = 0; // bateu na parede
           } else if (e.cargaCD <= 0 && !e.avisando && e.isGrounded() && Math.abs(dx) > 140) {
-            e.cargaCD = AT.carga.cada[f];
+            e.cargaCD = cd(AT.carga.cada);
             avisar(() => { e.cargaT = AT.carga.dur; e.dirCarga = Math.sign(ctx.jogador.pos.x - e.pos.x) || e.dir; tocar("onda"); shake(3); }, 0.55);
           }
         }

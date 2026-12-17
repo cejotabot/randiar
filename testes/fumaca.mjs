@@ -357,6 +357,35 @@ for (const [idSala, sl] of Object.entries(SALAS)) {
     if (!G.get("coracao").length) throw new Error("não soltou o coração");
   });
 }
+// sala secreta: o tesouro só aparece depois de vencer as 3 ondas
+passo("desafio da sala secreta", () => {
+  const jogo = G.moleques.jogo;
+  jogo.coletados = jogo.coletados.filter((x) => x !== "desafio:floresta_segredo" && !x.startsWith("floresta_segredo:"));
+  G.go("sala", { id: "floresta_segredo", entrada: "1" }); E.tick(10);
+  if (G.get("item").length) throw new Error("o tesouro apareceu antes do desafio");
+  let ondas = 0;
+  for (let i = 0; i < 30 && !G.get("item").length; i++) {
+    E.tick(120);
+    const vivos = G.get("inimigo"); if (vivos.length) ondas++;
+    vivos.forEach((e) => e.tomarDano(99, 1, true));
+  }
+  E.tick(30);
+  if (!G.get("item").length) throw new Error("o tesouro não apareceu depois das ondas");
+  if (!jogo.coletados.includes("desafio:floresta_segredo")) throw new Error("não registrou o desafio");
+});
+// frenesi: no último terço de vida o chefão muda de fase sem erro
+passo("frenesi do chefão", () => {
+  const jogo = G.moleques.jogo;
+  const id = Object.keys(SALAS).find((k) => SALAS[k].chefe === "lenhador");
+  jogo.derrotados = jogo.derrotados.filter((x) => x !== id);
+  G.go("sala", { id, entrada: "1" }); E.tick(10);
+  const j = G.get("jogador")[0]; const c = G.get("inimigo").find((o) => o.tipo === "chefe");
+  j.pos.x = c.pos.x - 200; E.tick(60);
+  while (c.exists() && c.vida > c.vidaMax / 3 + 0.5) { c.invul = 0; c.tomarDano(1); E.tick(2); }
+  E.tick(40);
+  if (c.exists() && !c.fase3) throw new Error("não entrou em frenesi");
+  E.tick(600);
+});
 passo("chefão final", () => {
   const jogo = G.moleques.jogo;
   const id = Object.keys(SALAS).find((k) => SALAS[k].final);
