@@ -204,6 +204,17 @@ export const CHEFES = {
     ataques: { soco: true, salto: { cada: [4.5, 3], dupla: true }, tiros: { vys: LEQUE5, cada: [3, 2], vel: 210 }, carga: { cada: [6, 4], vel: 300, dur: 0.6 }, invoca: { tipo: "bruto", cada: [16, 11], max: 1 } } },
 };
 
+// GUARDIÕES (mini-chefes): o mesmo desenho do chefão do mundo, menor e mais fraco, no meio do caminho.
+// Ao vencer: solta moedas e um coração (sem barreira e sem osso). Veja `mini` em venceu() (inimigos.js).
+for (const k of Object.keys(CHEFES)) {
+  if (k === "bruto" || k === "rei") continue;
+  const b = CHEFES[k];
+  CHEFES["mini_" + k] = { ...b, mini: true, nome: "GUARDIÃO", dica: "Ele guarda o caminho. Vença para ganhar um coração!",
+    vida: Math.max(5, Math.round(b.vida * 0.4)), alt: Math.round(b.alt * 0.75), caixa: [Math.round(b.caixa[0] * 0.75), Math.round(b.caixa[1] * 0.75)],
+    moedas: Math.round(b.moedas * 0.4) };
+}
+
+
 // ---------- REGIÕES (cores e fundos) ----------
 export const ESTILOS = {
   floresta: { fundo: "fundo-floresta", pedra: [96, 84, 58], grama: [96, 170, 60], escuro: 0.15 },

@@ -10,7 +10,7 @@
 //   H  casinha de cachorro (descansar e salvar)   V  loja
 //   (chefões) a sala tem `chefe: "nome"` (veja CHEFES em config.js) e `trancas: { "2": "id_da_sala" }` (saída fechada até o chefão dessa sala cair).
 //   `final: true` = o chefão dessa sala acaba o jogo.  `secreta: true` = sala escondida (atrás de parede rachada: y = qualquer mordida, x = super mordida).
-//   Terrenos: i gelo (escorrega) | > < esteira | m mola | f chão que cai | a areia (devagar) | v espinho com ritmo | o tocha | w serra para os lados, z serra para cima e baixo | k interruptor, j portão (abre ao pisar no k) | u água (fôlego!)
+//   Terrenos: i gelo (escorrega) | > < esteira | m mola | f chão que cai | a areia (devagar) | v espinho com ritmo | o tocha | w serra para os lados, z serra para cima e baixo | k interruptor, j portão (abre ao pisar no k) | k interruptor, j portão (abre ao pisar no k) | u água (fôlego!)
 //   (opcional) `corrente: -45` (empurra na água)  `fuga: { vel, espera }` (parede de lava que persegue)  e  `mare: { ciclo, altura }` (lava que sobe e desce)
 //   (opcional) `trancado: N` = o tesouro N da sala está atrás de portões (j); quem já pegou esse tesouro não vê portões nem interruptor (k)
 //   (opcional) `vento: { forca, ciclo, alterna, constante, dir }` (empurra no ar)  e  `escuro: true` (só se vê em volta do cachorro; o Lampião ajuda)
@@ -88,7 +88,7 @@ export const SALAS = {
     itens: [{ poder: "puloDuplo" }, { osso: true }],
   },
   ruinas: {
-    nome: "Ruinas Altas", regiao: "floresta", origem: [88, 0],
+    nome: "Ruinas Altas", regiao: "floresta", chefe: "mini_lenhador", origem: [88, 0],
     mapa: [
       "========================333=====================",
       "=                                              =",
@@ -99,7 +99,7 @@ export const SALAS = {
       "=                   ffff                       =",
       "=                                              =",
       "1                                              2",
-      "1  H    E         S       vvv        E   B     2",
+      "1  H    E          C      vvv        E   B     2",
       "============   ===============   ===============",
     ],
     portas: { "1": { para: "trilha", entrada: "2" }, "2": { para: "bosque", entrada: "1" }, "3": { para: "copas", entrada: "3" } },
@@ -447,7 +447,7 @@ export const SALAS = {
     itens: [{ osso: true }, { fragmento: true }],
   },
   deserto1: {
-    nome: "Deserto de Sucata", regiao: "deserto", origem: [896, 22],
+    nome: "Deserto de Sucata", regiao: "deserto", chefe: "mini_escorpiao", origem: [896, 22],
     mapa: [
       "========================================",
       "=                                      =",
@@ -458,7 +458,7 @@ export const SALAS = {
       "=                                      =",
       "=       =====             fffff        =",
       "1                                      2",
-      "1  k  aaaaaaE     S     Gaaaaaaaa ^^   2",
+      "1  k  aaaaaaE    C      Gaaaaaaaa ^^   2",
       "========================================",
     ],
     portas: { "1": { para: "ferrovelho_chefe", entrada: "2" }, "2": { para: "deserto2", entrada: "1" } },
@@ -697,7 +697,7 @@ export const SALAS = {
     itens: [{ osso: true }],
   },
   cidade5: {
-    nome: "Cidade Devastada", regiao: "cidade", origem: [300, 22],
+    nome: "Cidade Devastada", regiao: "cidade", chefe: "mini_aranha", origem: [300, 22],
     mapa: [
       "====================================================",
       "=                                                  =",
@@ -708,7 +708,7 @@ export const SALAS = {
       "=          I                                       =",
       "=         ====     w    ======   ======            =",
       "1                                                  2",
-      "1        S  H    R   E     S     ^^      E         2",
+      "1      C    H    R   E     S     ^^      E         2",
       "======================>>>>>========<<<<<============",
     ],
     portas: { "1": { para: "cidade4", entrada: "2" }, "2": { para: "cidade_chefe", entrada: "1" } },
@@ -769,7 +769,7 @@ export const SALAS = {
     itens: [{ itens: { superRacao: 1, energia: 1 } }],
   },
   fabrica5: {
-    nome: "Fabrica de Robos", regiao: "fabrica", origem: [552, 22],
+    nome: "Fabrica de Robos", regiao: "fabrica", chefe: "mini_cerebro", origem: [552, 22],
     mapa: [
       "====================================================",
       "=                                                  =",
@@ -780,7 +780,7 @@ export const SALAS = {
       "=                                                  =",
       "=        ======        ======    ======            =",
       "1                                                  2",
-      "1          H     T    R     R w E    ^^  P         2",
+      "1          H       C  R     R w E    ^^  P         2",
       "======>>>>>=========================================",
     ],
     portas: { "1": { para: "fabrica4", entrada: "2" }, "2": { para: "fabrica_chefe", entrada: "1" } },
@@ -1155,7 +1155,7 @@ export const SALAS = {
     itens: [{ osso: true }],
   },
   torre5: {
-    nome: "Torre Final", regiao: "torre", clima: "neblina", origem: [1820, 22],
+    nome: "Torre Final", regiao: "torre", clima: "neblina", chefe: "mini_general", origem: [1820, 22],
     mapa: [
       "====================================================",
       "=                                                  =",
@@ -1166,7 +1166,7 @@ export const SALAS = {
       "=                     I                            =",
       "=           iiii    =====        iiii    w         =",
       "1                                                  2",
-      "1        vvv  H      vvv    T   T    ^^  G         2",
+      "1        vvv  H      vvv      C      ^^  G         2",
       "================iiiiii==============================",
     ],
     portas: { "1": { para: "torre4", entrada: "2" }, "2": { para: "torre_chefe", entrada: "1" } },

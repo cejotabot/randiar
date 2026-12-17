@@ -27,7 +27,7 @@ for (const [id, s] of Object.entries(SALAS)) {
     if (!SALAS[ate] || !SALAS[ate].chefe) erro(id, "tranca", d, "espera o chefão de", ate, "que não existe");
     if (!s.portas[d]) erro(id, "tranca em porta que não existe:", d);
   }
-  if (!s.final && s.chefe && s.portas["2"] && !(s.trancas && s.trancas["2"] === id)) erro(id, "chefão sem a saída trancada");
+  if (!s.final && s.chefe && !s.chefe.startsWith("mini_") && s.portas["2"] && !(s.trancas && s.trancas["2"] === id)) erro(id, "chefão sem a saída trancada");
 
   // saídas
   const digitos = new Set([...s.mapa.join("")].filter((x) => x >= "1" && x <= "9"));

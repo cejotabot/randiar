@@ -209,6 +209,12 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     const ultimo = !!ctx.sala.final; // só o chefão da torre acaba o jogo
     shake(16);
     tocar("vitoria");
+    if (cfg.mini) { // guardião (mini-chefe): só moedas e um coração, sem barreira nem osso
+      soltarCoracao(ctx, e.pos.x, e.pos.y);
+      salvar();
+      aviso("Guardião derrotado!", "Pegue o coração e as moedas", 3000);
+      return;
+    }
     if (ultimo) {
       ctx.saindo = true; // nada mais pode acontecer na sala (portas, dano, queda) até a tela final
       salvar();

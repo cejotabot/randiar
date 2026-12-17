@@ -320,7 +320,7 @@ passo("sacola e ajuda (modo difícil)", () => {
 });
 // todos os chefões: lutam (ataques sem erro), caem, abrem a saída; só o da torre acaba o jogo
 for (const [idSala, sl] of Object.entries(SALAS)) {
-  if (!sl.chefe || sl.final) continue;
+  if (!sl.chefe || sl.final || sl.chefe.startsWith("mini_")) continue;
   passo("chefão " + sl.chefe, () => {
     const jogo = G.moleques.jogo;
     jogo.derrotados = jogo.derrotados.filter((x) => x !== idSala);
@@ -337,6 +337,24 @@ for (const [idSala, sl] of Object.entries(SALAS)) {
     if (!jogo.derrotados.includes(idSala)) throw new Error("não marcou como derrotado");
     if (G.get("barreira").length) throw new Error("a barreira não abriu");
     if (!G.get("item").some((it) => it.idItem === idSala + ":chefe")) throw new Error("não soltou o osso dourado");
+  });
+}
+// guardiões (mini-chefes): lutam, caem, soltam coração; não trancam nada nem acabam o jogo
+for (const [idSala, sl] of Object.entries(SALAS)) {
+  if (!sl.chefe || !sl.chefe.startsWith("mini_")) continue;
+  passo("guardião " + idSala, () => {
+    const jogo = G.moleques.jogo;
+    jogo.derrotados = jogo.derrotados.filter((x) => x !== idSala);
+    G.go("sala", { id: idSala, entrada: "1" }); E.tick(10);
+    const j = G.get("jogador")[0]; const c = G.get("inimigo").find((o) => o.tipo === "chefe");
+    if (!c) throw new Error("sem guardião");
+    j.pos.x = c.pos.x - 200; E.tick(600);
+    for (let i = 0; i < 20 && c.exists(); i++) { c.tomarDano(1); E.tick(20); }
+    E.tick(100);
+    if (c.exists()) throw new Error("o guardião não caiu");
+    if (E.atual() !== "sala") throw new Error("foi para " + E.atual());
+    if (!jogo.derrotados.includes(idSala)) throw new Error("não marcou como derrotado");
+    if (!G.get("coracao").length) throw new Error("não soltou o coração");
   });
 }
 passo("chefão final", () => {
