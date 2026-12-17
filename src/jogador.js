@@ -11,6 +11,7 @@ import {
 } from "./config.js";
 import { jogo, usando, sessao, salvar, temMelhoria } from "./estado.js";
 import { tocar } from "./sons.js";
+import { SALAS } from "./mundo.js";
 import { aviso, dica, vibrar, ui } from "./interface.js";
 import { toque, pegou, soltou } from "./entrada.js";
 import { faiscas, poeira, efeito, numeroFlutuante } from "./efeitos.js";
@@ -631,6 +632,16 @@ export function criarJogador(ctx) {
     ctx.saindo = true;
     tocar("porta");
     go("sala", { id: porta.destino.para, entrada: porta.destino.entrada });
+  });
+  // barreira rosa: diz qual chefão precisa cair para ela abrir (só o chefão da sala indicada vale, guardiões não)
+  const NOME_MUNDO = { floresta: "Floresta", caverna: "Caverna", montanha: "Montanha", cidade: "Cidade", fabrica: "Fábrica", ferrovelho: "Ferro-velho", deserto: "Deserto", vulcao: "Vulcão", base: "Base", torre: "Torre" };
+  let avisoBarreira = 0;
+  jogador.onCollide("barreira", (b) => {
+    if (time() - avisoBarreira < 4) return;
+    avisoBarreira = time();
+    const alvo = ctx.sala.trancas && Object.values(ctx.sala.trancas).find((id) => !jogo.derrotados.includes(id));
+    const sala = alvo && SALAS[alvo];
+    aviso("Barreira fechada", sala ? `Vença o chefão: ${sala.nome} (${NOME_MUNDO[sala.regiao] || sala.regiao})` : "Vença o chefão deste mundo para abrir", 3500);
   });
   jogador.onCollide("interruptor", (sw) => {
     if (sw.ligado) return;
