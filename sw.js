@@ -1,9 +1,9 @@
 // Service worker: deixa o jogo funcionar sem internet.
 // IMPORTANTE: troque o número da versão a cada publicação, senão o celular fica com a versão antiga.
-const CACHE = "moleques-v66";
+const CACHE = "moleques-v68";
 const ARQUIVOS = [
   "./", "index.html", "src/main.js", "src/motor.js", "src/assets.js", "src/config.js", "src/estado.js", "src/entrada.js", "src/interface.js", "src/telacheia.js", "src/opcoes.js", "src/arte.js",
-  "src/efeitos.js", "src/objetos.js", "src/inimigos.js", "src/jogador.js", "src/mapa.js", "src/hud.js", "src/cenas.js", "src/sons.js", "src/musica.js", "src/mundo.js", "src/terreno.js", "src/arcos.js", "src/desafio.js", "src/preview.js", "manifest.json", "lib/kaplay.mjs",
+  "src/efeitos.js", "src/objetos.js", "src/inimigos.js", "src/jogador.js", "src/mapa.js", "src/hud.js", "src/cenas.js", "src/sons.js", "src/musica.js", "src/fases.js", "src/mapamundi.js", "src/mundo.js", "src/terreno.js", "src/arcos.js", "src/desafio.js", "src/preview.js", "manifest.json", "lib/kaplay.mjs",
   "assets/sons/acerto.mp3", "assets/sons/bloqueado.mp3", "assets/sons/chefe.mp3", "assets/sons/clique.mp3", "assets/sons/comprar.mp3", "assets/sons/cura.mp3", "assets/sons/dano.mp3", "assets/sons/deslizar.mp3", "assets/sons/inimigoMorre.mp3", "assets/sons/item.mp3", "assets/sons/moeda.mp3", "assets/sons/mordida.mp3", "assets/sons/negado.mp3", "assets/sons/onda.mp3", "assets/sons/poder.mp3", "assets/sons/porta.mp3", "assets/sons/soco.mp3", "assets/sons/superMordida.mp3", "assets/sons/tiro.mp3",
   "assets/icon-192.png", "assets/icon-512.png",
   "assets/abertura/titulo_fundo.jpg", "assets/abertura/escolha_fundo.jpg", "assets/abertura/retrato_rottweiler.png", "assets/abertura/retrato_beagle.png", "assets/abertura/retrato_pastor.png",

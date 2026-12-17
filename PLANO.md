@@ -246,3 +246,14 @@ Ordem: 1 sensação, 2 motivo para explorar, 3 surpresa em cada sala, 4 chefões
 - Créditos e links em `CREDITOS.md`; scripts `tools/preparar_sons.sh` e `tools/preparar_musica.sh`.
 - Conferido no Firefox: os 19 efeitos decodificam; a música do mundo carrega e troca de mundo; sem erros no console. **Não ouvi nada** (sem caixa de som): o volume e a escolha das faixas precisam ser julgados no celular.
 - **Olhar no celular:** a música está baixinha o bastante? Algum efeito alto ou estranho (ex.: explosão do robô)? A faixa combina com o mundo? Alguma faixa dá "pulinho" feio ao repetir? Se quiser trocar uma faixa, é só pôr outro MP3 com o mesmo nome em `assets/musica/`.
+
+## Lote 29 — MODO FASES (estilo Super Mario) — passo 1: Floresta (2026-12-17)
+Decisões do usuário: **vidas sim**, **mundos abrem um por vez**, **poderes vêm dos chefões**. O modo Aventura continua igual, ao lado.
+- Depois de escolher o cachorro, aparece "FASES (novo!)" ou "AVENTURA". `?fases` no endereço vai direto para o modo Fases. Os dois modos têm saves separados (`moleques-save-2` e `moleques-save-fases`).
+- **Mapa-múndi** (`src/mapamundi.js`): 10 mundos num caminho; joystick escolhe, MORDE entra, X volta, ou toca no ponto. Cada mundo tem seu mapinha de fases. Mundos sem fases ainda aparecem "em breve".
+- **Fases** (`src/fases.js`, lista `FASES`): cada fase é uma sequência das MESMAS salas do jogo (campos `salas`, `inicio`, `fim`). Termina na bandeira (saída marcada) ou, na última, ao derrotar o chefão. Portas para fora da fase ficam fechadas ("Por aqui não").
+- **Floresta (feita):** 1-1 Clareira (vila, secreta, trilha), 1-2 Copas das Árvores (ruínas, copas, ponte), 1-3 Poço das Raízes, 1-B Bosque do Lenhador (chefão, dá o **DASH**).
+- **Vidas:** 5. Desmaiar = −1 vida e recomeça a fase (da casinha, se descansou numa da fase). Zerou: volta ao mapa com 5 vidas. 100 moedas = +1 vida. Cair no buraco continua só tirando coração.
+- **Poderes:** o modo Fases começa com mordida no ar, pulo duplo e mordida para cima (`KIT_FASES` em config.js); os itens de poder somem das salas; cada chefão dá um poder (campo `premio` da fase do chefão). Barreiras rosas não existem nesse modo.
+- **Como acrescentar um mundo:** (1) escolher as salas e a ordem; (2) acrescentar as fases em `FASES` (a última com `chefe: true` e `premio`); (3) conferir que as salas são passáveis só com os poderes já ganhos nos chefões anteriores. Ordem proposta de poderes: lenhador→dash, bruto→mordidaBaixo, zepelim→escorregada, aranha→superMordida, cérebro→lampião, guindaste→garras de parede, escorpião→fôlego; golem, general e rei dão vida extra (a confirmar com cada mundo).
+- Teste: passo "modo Fases" em `testes/fumaca.mjs`. Falta: arte própria do mapa-múndi (hoje usa os fundos dos mundos), bandeira de fim de fase desenhada pelo GPT, e converter os outros 9 mundos.

@@ -1,5 +1,6 @@
 // INTERFACE (em HTML, por cima do jogo): avisos, menu de pausa (mapa, itens, opções) e loja.
-import { jogo, salvar, apagarSave, reiniciarJogo } from "./estado.js";
+import { jogo, sessao, salvar, apagarSave, reiniciarJogo } from "./estado.js";
+import { faseAtual } from "./fases.js";
 import { CHEFES, PODERES, PRECOS, DIFICULDADES, ORDEM_DIFICULDADE, ESCUDO_DUR, IMA_DUR, ARTE_ITEM, AMULETOS, MAX_AMULETOS, MELHORIAS, OSSO_LOJA_PRECO, VIDA_INICIAL } from "./config.js";
 import { opcoes, mudarOpcao, textoOpcao } from "./opcoes.js";
 import { ARTE } from "./arte.js";
@@ -61,6 +62,7 @@ export function abrirMenu() {
   desenharMapa();
   $("btnSom").textContent = "Som: " + (somLigado() ? "ligado" : "desligado");
   textosOpcoes();
+  $("pMapa").style.display = sessao.modo === "fases" && faseAtual() ? "block" : "none";   // "Voltar ao mapa": só dentro de uma fase
   $("menu").classList.add("aberto");
 }
 export function fecharMenu() {
@@ -388,6 +390,14 @@ export function ligarInterface() {
   for (const b of document.querySelectorAll("[data-opcao]")) {
     b.addEventListener("click", () => { mudarOpcao(b.dataset.opcao); textosOpcoes(); tocar("clique"); });
   }
+  $("btnMapa").addEventListener("click", () => {   // modo Fases: desiste da fase e volta ao mapa (sem perder vida)
+    const f = faseAtual();
+    if (!f) return;
+    fecharMenu();
+    sessao.fase = null;
+    salvar();
+    go("mapa", { nivel: "fases", mundo: f.mundo });
+  });
   $("btnReiniciar").addEventListener("click", () => {
     if (confirm("Recomeçar do zero? Você perde tudo que conseguiu.")) {
       reiniciarJogo();   // (antes de apagar: o salvamento automático ao recarregar não pode trazer o save velho de volta)

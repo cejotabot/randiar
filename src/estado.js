@@ -1,8 +1,11 @@
 // ESTADO: tudo que o jogo "lembra" (vida, moedas, poderes...) e o salvar/carregar.
-import { PERSONAGENS, VIDA_INICIAL, DIFICULDADES, AMULETOS, MAX_AMULETOS, MELHORIAS } from "./config.js";
+import { PERSONAGENS, VIDA_INICIAL, VIDAS_FASES, KIT_FASES, DIFICULDADES, AMULETOS, MAX_AMULETOS, MELHORIAS } from "./config.js";
 import { SALAS } from "./mundo.js";
 
-export const CHAVE_SAVE = "moleques-save-2";
+// Dois jogos separados: "aventura" (o mundo grande) e "fases" (estilo Mario, com mapa-múndi). Cada um tem o seu save.
+const CHAVES = { aventura: "moleques-save-2", fases: "moleques-save-fases" };
+export const CHAVE_SAVE = CHAVES.aventura;
+const chaveSave = () => CHAVES[sessao.modo] || CHAVES.aventura;
 
 export function novoJogo(personagem = "rottweiler") {
   return {
@@ -30,12 +33,13 @@ export function novoJogo(personagem = "rottweiler") {
     cofre: 0,               // moedas guardadas no cofre da casinha (não se perdem ao desmaiar)
     sacola: null,           // moedas perdidas ao desmaiar no modo difícil: { sala, x, y, moedas }
     amuletos: { tem: [], usa: [] },   // amuletos comprados e os equipados (máximo MAX_AMULETOS)
+    fases: { vidas: VIDAS_FASES, concluidas: [], kit: false, ultima: null, proxVida: 100 },   // só do modo Fases
     dificuldade: "normal",  // "facil", "normal", "dificil" ou "treino" (veja DIFICULDADES em config.js)
   };
 }
 
 // coisas só desta sessão (não vão para o save)
-export const sessao = { mortes: {}, ajuda: false, preview: false, respawn: null }; // preview = modo ?preview (veja src/preview.js)
+export const sessao = { mortes: {}, ajuda: false, preview: false, respawn: null, modo: "aventura", fase: null };   // modo: "aventura" ou "fases"; fase: id da fase em andamento // preview = modo ?preview (veja src/preview.js)
 
 // a melhoria foi comprada?
 export const temMelhoria = (id) => jogo.melhorias.includes(id);
@@ -67,20 +71,24 @@ function poderesPegos(coletados) {
 
 export function salvar() {
   if (semSalvar) return;
-  try { localStorage.setItem(CHAVE_SAVE, JSON.stringify(jogo)); } catch (e) { /* sem espaço, tudo bem */ }
+  try { localStorage.setItem(chaveSave(), JSON.stringify(jogo)); } catch (e) { /* sem espaço, tudo bem */ }
 }
 export function apagarSave() {
-  try { localStorage.removeItem(CHAVE_SAVE); } catch (e) { /* tudo bem */ }
+  try { localStorage.removeItem(chaveSave()); } catch (e) { /* tudo bem */ }
 }
 export function carregar() {
   try {
-    const s = JSON.parse(localStorage.getItem(CHAVE_SAVE));
+    const s = JSON.parse(localStorage.getItem(chaveSave()));
     if (!s) return;
     const base = novoJogo();
     Object.assign(jogo, base, s);
     const pegos = poderesPegos(jogo.coletados);
     jogo.habilidades = { ...base.habilidades };
-    for (const k in base.habilidades) jogo.habilidades[k] = !!(s.habilidades && s.habilidades[k] && pegos[k]);
+    // (modo Fases: os poderes vêm dos chefões, não de itens pegos pelo mapa)
+    for (const k in base.habilidades) jogo.habilidades[k] = !!(s.habilidades && s.habilidades[k] && (sessao.modo === "fases" || pegos[k]));
+    const fs = s.fases || {};
+    jogo.fases = { ...base.fases, ...fs, concluidas: Array.isArray(fs.concluidas) ? fs.concluidas : [] };
+    if (!Number.isFinite(jogo.fases.vidas) || jogo.fases.vidas < 1) jogo.fases.vidas = VIDAS_FASES;
     jogo.itens = { ...base.itens, ...s.itens };
     if (s.facil && !s.dificuldade) jogo.dificuldade = "facil";   // saves antigos tinham só "modo fácil"
     if (!DIFICULDADES[jogo.dificuldade]) jogo.dificuldade = "normal";
@@ -103,6 +111,17 @@ export function carregar() {
     if (!Number.isFinite(jogo.vida) || jogo.vida < 1) jogo.vida = jogo.vidaMax;
     jogo.vida = Math.min(jogo.vida, jogo.vidaMax);
   } catch (e) { /* sem save, tudo bem */ }
+}
+
+// Começa (ou continua) o modo Fases com o cachorro escolhido
+export function iniciarModoFases(personagem) {
+  sessao.modo = "fases"; sessao.fase = null;
+  reiniciarJogo(personagem);
+  carregar();
+  jogo.personagem = personagem;
+  if (!jogo.fases.kit) { jogo.fases.kit = true; for (const k of KIT_FASES) jogo.habilidades[k] = true; }
+  jogo.casinha = null;
+  salvar();
 }
 
 // MODO PREVIEW (?preview no endereço): todos os poderes, nada é salvo, e ao morrer volta um instante antes (veja jogador.js)

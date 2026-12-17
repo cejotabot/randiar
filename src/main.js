@@ -10,7 +10,8 @@
 import "./motor.js";   // (precisa ser o primeiro: liga o Kaplay)
 import { carregarChefe } from "./assets.js";
 import "./cenas.js";
-import { jogo, salvar, carregar, desligarSave, prepararPreview, sessao } from "./estado.js";
+import "./mapamundi.js";
+import { jogo, salvar, carregar, desligarSave, prepararPreview, iniciarModoFases, sessao } from "./estado.js";
 import { SALAS } from "./mundo.js";
 import { SALAS_PREVIEW, PRIMEIRA_PREVIEW } from "./preview.js";
 import { iniciarSom } from "./sons.js";
@@ -128,12 +129,24 @@ for (const carta of document.querySelectorAll(".carta")) {
     iniciarSom();
     jogo.personagem = carta.dataset.nome;
     salvar();
-    document.body.classList.add("jogando"); // esconde a escolha e mostra os botões de toque
-    entrarTelaCheia(); // (se o aparelho deixar)
-    if (imagensProntas) comecar();
-    else comecarQuandoPronto = comecar;
+    // ?auto, ?teste e ?preview vão direto para a Aventura; ?fases vai direto para o modo Fases; senão pergunta
+    if (location.search.includes("fases")) return iniciar("fases");
+    if (location.search.includes("auto") || location.search.includes("teste") || MODO_PREVIEW) return iniciar("aventura");
+    $("modo").classList.add("aberto");
   });
 }
+function iniciar(modo) {
+  $("modo").classList.remove("aberto");
+  const personagem = jogo.personagem;
+  if (modo === "fases") iniciarModoFases(personagem);
+  document.body.classList.add("jogando"); // esconde a escolha e mostra os botões de toque
+  entrarTelaCheia(); // (se o aparelho deixar)
+  const ir = modo === "fases" ? () => go("mapa", { nivel: "mundo" }) : comecar;
+  if (imagensProntas) ir();
+  else comecarQuandoPronto = ir;
+}
+$("modoFases").addEventListener("click", () => { iniciarSom(); iniciar("fases"); });
+$("modoAventura").addEventListener("click", () => { iniciarSom(); iniciar("aventura"); });
 
 // para testar sem clicar: ?auto no endereço já começa o jogo (e pula a abertura)
 if (location.search.includes("auto")) {

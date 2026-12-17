@@ -63,7 +63,9 @@ G.loadSprite = () => {}; G.setGravity = () => {}; G.camPos = () => {}; G.setCamP
 G.dt = () => 0.016; G.time = () => relogio;
 G.rand = (a, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
 G.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-for (const f of ["drawRect", "drawTriangle", "drawCircle", "drawLine", "drawText"]) G[f] = () => {};
+for (const f of ["drawRect", "drawTriangle", "drawCircle", "drawLine", "drawText", "drawSprite", "drawPolygon"]) G[f] = () => {};
+G.onClick = () => {}; G.onTouchStart = () => {}; G.mousePos = () => new V(0, 0);
+G.onUpdate = (f) => montar([]).onUpdate(f);   // (onUpdate "solto" da cena: o mapa-múndi usa)
 // componentes
 G.pos = (x, y) => ({ pos: x instanceof V ? x : new V(x, y), move(a, b) { this.pos = this.pos.add(a * 0.016, (b ?? 0) * 0.016); } });
 G.anchor = () => ({}); G.z = () => ({}); G.fixed = () => ({}); G.opacity = (v) => ({ opacity: v });
@@ -90,6 +92,7 @@ G.__estado = { reg, cenas, esperas: () => esperas, tick(n = 1) {
 await import("./src/main.js");
 await new Promise((r) => setTimeout(r, 20));
 const E = G.__estado;
+G.__fases = await import("./src/fases.js");
 const TECLA = { esq: "ArrowLeft", dir: "ArrowRight", cima: "ArrowUp", baixo: "ArrowDown", pulo: " ", morder: "z", dash: "c", item: "e" };
 const clique = (id, tipo = "pointerdown") => {
   const t = TECLA[id]; if (!t) return (E.els[id]?._h[tipo] || []).forEach((f) => f({ preventDefault() {}, pointerId: 1 }));
@@ -103,7 +106,7 @@ const cartas = []; // pega os elementos que o jogo escutou
 for (const k of Object.keys(E.els)) if (k.startsWith("carta-")) cartas.push(E.els[k]);
 // o jogo registra os listeners nas cartas devolvidas na 1a chamada; refaz a lista igual
 const cartasJogo = [...Object.values(E.els)].filter((e) => e.dataset?.nome);
-passo("iniciar", () => { for (const c of cartasJogo) if (c._h.click) { c._h.click[0](); break; } });
+passo("iniciar", () => { for (const c of cartasJogo) if (c._h.click) { c._h.click[0](); break; } (E.els.modoAventura._h.click || [])[0](); });
 await new Promise((r) => setTimeout(r, 20));
 passo("cena", () => { if (E.atual() !== "sala") throw new Error("não entrou na sala: " + E.atual()); });
 passo("frames 1", () => E.tick(120));
@@ -399,5 +402,64 @@ passo("chefão final", () => {
   if (E.atual() !== "fim") throw new Error("não foi para o fim: " + E.atual());
 });
 passo("fim", () => { E.tick(100); (E.hooks.pointerdown || []).forEach((f) => f()); (E.hooks.keydown || []).forEach((f) => f({ key: "x", preventDefault() {} })); E.tick(5); });
+
+// ---- MODO FASES (mapa-múndi, fases com bandeira, vidas, poder do chefão) ----
+passo("modo Fases", () => {
+  const { jogo, sessao } = G.moleques.estado;
+  const { FASES, mundoLiberado, faseLiberada } = G.__fases;
+  for (const k of Object.keys(store)) delete store[k];
+  (E.els.modoFases._h.click || [])[0](); E.tick(5);
+  if (sessao.modo !== "fases") throw new Error("não entrou no modo Fases");
+  if (E.atual() !== "mapa") throw new Error("não abriu o mapa-múndi: " + E.atual());
+  if (!jogo.habilidades.puloDuplo || jogo.habilidades.dash) throw new Error("poderes iniciais errados");
+  if (!mundoLiberado("floresta") || mundoLiberado("caverna")) throw new Error("mundos liberados errados");
+  if (!faseLiberada(FASES[0]) || faseLiberada(FASES[1])) throw new Error("fases liberadas erradas");
+  E.tick(20);
+  clique("dir"); E.tick(3); clique("dir", "pointerup"); E.tick(3);            // mexe a escolha
+  clique("esq"); E.tick(3); clique("esq", "pointerup"); E.tick(3);
+  clique("morder"); E.tick(3); clique("morder", "pointerup"); E.tick(3);       // entra na Floresta
+  clique("morder"); E.tick(3); clique("morder", "pointerup"); E.tick(5);       // entra na fase 1-1
+  if (E.atual() !== "sala" || sessao.fase !== "f1-1") throw new Error("não entrou na fase 1-1: " + E.atual() + " " + sessao.fase);
+  if (G.get("barreira").length) throw new Error("barreira no modo Fases");
+  // ---- chega na bandeira
+  G.go("sala", { id: "trilha", entrada: "1" }); E.tick(5);
+  const j = G.get("jogador")[0];
+  const fora = G.get("porta").find((o) => o.digito === "3");                   // para o poço: fora da fase 1-1
+  E.emitir(j, "porta", fora); E.tick(5);
+  if (E.atual() !== "sala" || G.moleques.jogo.sala !== "trilha") throw new Error("a porta de fora da fase abriu");
+  E.tick(30);                                                                   // (a porta do chão faz cair: a sala recarrega)
+  const j2 = G.get("jogador")[0], saida = G.get("porta").find((o) => o.digito === "2");
+  E.tick(90);
+  E.emitir(j2, "porta", saida); E.tick(120);
+  if (E.atual() !== "fase_fim" || !jogo.fases.concluidas.includes("f1-1")) throw new Error("não terminou a fase 1-1: " + E.atual());
+  E.tick(100); clique("morder"); E.tick(3); clique("morder", "pointerup"); E.tick(5);
+  if (E.atual() !== "mapa" || !faseLiberada(FASES[1])) throw new Error("não voltou ao mapa com a fase 1-2 aberta");
+  // ---- perde vidas
+  G.go("sala", { id: "ruinas", entrada: "1" }); sessao.fase = "f1-2"; E.tick(90);
+  const v0 = jogo.fases.vidas;
+  E.emitir(G.get("jogador")[0], "inimigo", { dano: 99, pos: { x: 0, y: 0 } }); E.tick(120);
+  if (jogo.fases.vidas !== v0 - 1) throw new Error("não perdeu uma vida: " + jogo.fases.vidas);
+  if (E.atual() !== "sala" || G.moleques.jogo.sala !== "ruinas") throw new Error("não recomeçou a fase");
+  jogo.fases.vidas = 1; E.tick(90);
+  E.emitir(G.get("jogador")[0], "inimigo", { dano: 99, pos: { x: 0, y: 0 } }); E.tick(160);
+  if (E.atual() !== "mapa" || jogo.fases.vidas < 2) throw new Error("fim das vidas não voltou ao mapa: " + E.atual() + " " + jogo.fases.vidas);
+  // ---- chefão da floresta: dá o dash e abre a Caverna
+  jogo.fases.concluidas.push("f1-2", "f1-3");
+  clique("morder"); E.tick(3); clique("morder", "pointerup"); E.tick(3);
+  G.go("sala", { id: "bosque", entrada: "1" }); sessao.fase = "f1-b"; jogo.derrotados = []; E.tick(60);
+  const c = G.get("inimigo").find((o) => o.tipo === "chefe"); if (!c) throw new Error("sem chefão");
+  c.tomarDano(99, 1, true); E.tick(300);
+  if (E.atual() !== "fase_fim") throw new Error("chefão não terminou a fase: " + E.atual());
+  if (!jogo.habilidades.dash) throw new Error("o chefão não deu o dash");
+  if (!mundoLiberado("caverna")) throw new Error("a Caverna não abriu");
+  E.tick(100); clique("morder"); E.tick(3); clique("morder", "pointerup"); E.tick(5);
+  if (E.atual() !== "mapa") throw new Error("não voltou ao mapa-múndi: " + E.atual());
+  // ---- menu: voltar ao mapa de dentro de uma fase
+  G.go("sala", { id: "vila", entrada: "@" }); sessao.fase = "f1-1"; E.tick(5);
+  (E.els.pausa._h.click || [])[0](); E.tick(2);
+  (E.els.btnMapa._h.click || [])[0](); E.tick(3);
+  if (E.atual() !== "mapa") throw new Error("o botão Voltar ao mapa não funcionou");
+  console.log("modo Fases: mapa, fase 1-1, porta fechada, bandeira, vidas, chefão com dash e menu conferidos");
+});
 console.log(falhas.length ? "FALHAS:\n" + falhas.join("\n") : "TUDO RODOU SEM ERRO");
 process.exit(falhas.length ? 1 : 0);

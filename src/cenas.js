@@ -2,6 +2,7 @@
 import { LARGURA, ALTURA, ESTILOS, T } from "./config.js";
 import { jogo, salvar, reiniciarJogo, sessao, prepararPreview } from "./estado.js";
 import { SALAS } from "./mundo.js";
+import { faseAtual } from "./fases.js";
 import { musicaDoMundo } from "./musica.js";
 import { aviso, dica, ui, pausarJogo } from "./interface.js";
 import { limparEntrada } from "./entrada.js";
@@ -79,7 +80,10 @@ scene("sala", ({ id, entrada }) => {
   }
   if (ui.menuAberto || ui.lojaAberta) pausarJogo(true); // (menu aberto durante a troca de sala: a sala nova nasce pausada)
   // dicas de quem está começando (só aparecem uma vez)
-  if (sessao.preview && id === "pv_floresta") aviso("PREVIEW", "10 mundos, 10 chefões. Todos os poderes. Se morrer, volta um instante antes.", 6000);
+  const fase = sessao.modo === "fases" ? faseAtual() : null;
+  if (fase && id === fase.inicio.sala && entrada === fase.inicio.entrada) {   // (só na chegada à fase, não ao voltar por uma porta)
+    aviso(fase.chefe ? "CHEFAO!" : `Fase: ${fase.nome}`, fase.chefe ? "Derrote o chefão para terminar a fase" : "Chegue até a bandeira", 3500);
+  } else if (sessao.preview && id === "pv_floresta") aviso("PREVIEW", "10 mundos, 10 chefões. Todos os poderes. Se morrer, volta um instante antes.", 6000);
   else if (id === "vila" && !jogo.coletados.includes("dica:inicio")) {
     jogo.coletados.push("dica:inicio");
     aviso("Bem-vindo!", "Joystick = andar  |  bola grande pula  |  □ morde  |  ○ dash  |  ✕ agacha  |  Perto da casinha ou da loja: joystick para CIMA", 7000);

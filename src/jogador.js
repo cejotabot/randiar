@@ -12,6 +12,7 @@ import {
 import { jogo, usando, sessao, salvar, temMelhoria } from "./estado.js";
 import { tocar } from "./sons.js";
 import { SALAS } from "./mundo.js";
+import { faseAtual, completarFase, perderVida } from "./fases.js";
 import { aviso, dica, vibrar, ui } from "./interface.js";
 import { toque, pegou, soltou } from "./entrada.js";
 import { faiscas, poeira, efeito, numeroFlutuante } from "./efeitos.js";
@@ -318,6 +319,7 @@ export function criarJogador(ctx) {
     jogo.vida = jogo.vidaMax;
     jogo.doenca = null; jogo.doencaT = 0;
     p.desmaiado = true;
+    if (sessao.modo === "fases" && faseAtual()) return desmaiarNaFase();
     // 3 desmaios na mesma sala: o jogo dá uma ajudinha (escudo) na volta
     sessao.mortes[id] = (sessao.mortes[id] || 0) + 1;
     if (sessao.mortes[id] >= 3) { sessao.mortes[id] = 0; sessao.ajuda = true; }
@@ -333,6 +335,20 @@ export function criarJogador(ctx) {
     const alvo = jogo.casinha ? { id: jogo.casinha.sala, entrada: "H" } : { id: "vila", entrada: "@" };
     aviso("Você desmaiou...", "Voltando para a casinha");
     wait(0.9, () => go("sala", alvo));
+  }
+  // modo Fases: perde 1 VIDA e recomeça a fase (da casinha, se descansou numa da fase). Acabaram as vidas: volta ao mapa.
+  function desmaiarNaFase() {
+    const f = faseAtual();
+    tocar("dano");
+    const acabou = perderVida();
+    if (acabou) {
+      aviso("Acabaram as vidas!", "Você volta ao mapa com 5 vidas novas", 2800);
+      wait(1.6, () => { sessao.fase = null; go("mapa", { nivel: "fases", mundo: f.mundo }); });
+      return;
+    }
+    aviso("Você desmaiou...", `Vidas: ${jogo.fases.vidas}`, 1800);
+    const alvo = jogo.casinha && f.salas.includes(jogo.casinha.sala) ? { id: jogo.casinha.sala, entrada: "H" } : { id: f.inicio.sala, entrada: f.inicio.entrada };
+    wait(1.0, () => go("sala", alvo));
   }
   // caiu num buraco ou na lava: perde 1 de vida e volta para a entrada da sala
   function cair() {
@@ -629,6 +645,22 @@ export function criarJogador(ctx) {
   // ---------- EVENTOS ----------
   jogador.onCollide("porta", (porta) => {
     if (ctx.saindo) return;
+    if (sessao.modo === "fases") { // modo Fases: a saída da fase termina a fase; portas para fora da fase ficam fechadas
+      const f = faseAtual();
+      if (f && !f.chefe && f.fim.sala === id && f.fim.porta === porta.digito) {
+        ctx.saindo = true;
+        tocar("vitoria");
+        const r = completarFase();
+        aviso("Fase completa!", f.nome, 1800);
+        wait(1.2, () => go("fase_fim", { id: f.id, primeira: r.primeira }));
+        return;
+      }
+      if (f && !f.salas.includes(porta.destino.para)) {
+        if (porta.pos.y >= (ctx.H - 1) * T) { cair(); return; }   // buraco-porta no chão (ex.: Trilha): é só um buraco, cair custa 1 coração
+        if (time() - (p.portaFechadaT || -9) > 3) { p.portaFechadaT = time(); tocar("negado"); aviso("Por aqui não", f.chefe ? "Derrote o chefão para terminar a fase" : "Siga em frente até a bandeira", 2200); }
+        return;
+      }
+    }
     ctx.saindo = true;
     tocar("porta");
     go("sala", { id: porta.destino.para, entrada: porta.destino.entrada });

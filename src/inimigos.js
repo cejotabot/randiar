@@ -4,8 +4,9 @@
 // O "corpo" (que bate nas coisas) é separado do "visual" (o desenho, que balança).
 import { ROBOS, CHEFES, LARGURA, T } from "./config.js";
 import { ARTE } from "./arte.js";
-import { jogo, salvar } from "./estado.js";
+import { jogo, sessao, salvar } from "./estado.js";
 import { SALAS } from "./mundo.js";
+import { faseAtual, completarFase } from "./fases.js";
 import { tocar } from "./sons.js";
 import { aviso } from "./interface.js";
 import { faiscas, animar, efeito, numeroFlutuante } from "./efeitos.js";
@@ -228,6 +229,13 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       soltarCoracao(ctx, e.pos.x, e.pos.y);
       salvar();
       aviso("Guardião derrotado!", "Pegue o coração e as moedas", 3000);
+      return;
+    }
+    if (sessao.modo === "fases" && faseAtual() && faseAtual().chefe) { // modo Fases: o chefão cair termina a fase (e dá o poder do chefão)
+      ctx.saindo = true;
+      const r = completarFase();
+      aviso("Chefão derrotado!", r && r.primeira && r.fase.premio ? `Poder novo: ${r.fase.premio.nome}!` : "", 3000);
+      wait(3.0, () => go("fase_fim", { id: r.fase.id, primeira: r.primeira }));
       return;
     }
     if (ultimo) {

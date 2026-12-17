@@ -7,6 +7,8 @@
   <link rel="modulepreload" href="src/arcos.js">
   <link rel="modulepreload" href="src/desafio.js">
   <link rel="modulepreload" href="src/musica.js">
+  <link rel="modulepreload" href="src/fases.js">
+  <link rel="modulepreload" href="src/mapamundi.js">
   <link rel="modulepreload" href="src/assets.js">
   <link rel="modulepreload" href="src/cenas.js">
   <link rel="modulepreload" href="src/config.js">
@@ -228,6 +230,7 @@
         <canvas id="mapaCanvas" width="600" height="260"></canvas></div>
       <div class="aba" id="aba-itens"></div>
       <div class="aba" id="aba-opcoes">
+        <p id="pMapa" style="display:none"><button class="botao" id="btnMapa">🗺 Voltar ao mapa</button></p>
         <p><button class="botao" id="btnSom">Som: ligado</button></p>
         <p><button class="botao" id="btnDificuldade">Dificuldade: normal</button></p>
         <p><button class="botao cinza" data-opcao="tamanho"></button> <button class="botao cinza" data-opcao="canhoto"></button></p>
@@ -236,6 +239,15 @@
         <p><button class="botaoTelaCheia botao" id="telaCheia2">⛶ Tela cheia</button></p>
         <p><button class="botao perigo" id="btnReiniciar">Recomeçar do zero</button></p>
       </div>
+    </div>
+  </div>
+
+  <!-- escolha do modo (depois de escolher o cachorro) -->
+  <div class="overlay" id="modo">
+    <div class="painel" style="text-align:center;max-width:560px">
+      <h2 style="margin:0 0 10px">Como você quer jogar?</h2>
+      <p><button class="botao" id="modoFases" style="font-size:20px;padding:14px 18px">🗺 FASES <small style="display:block;font-weight:normal;font-size:13px">Mapa-múndi, fases com bandeira e vidas. NOVO!</small></button></p>
+      <p><button class="botao cinza" id="modoAventura" style="font-size:18px;padding:12px 18px">🏔 AVENTURA <small style="display:block;font-weight:normal;font-size:13px">O mundo grande para explorar do jeito antigo</small></button></p>
     </div>
   </div>
 

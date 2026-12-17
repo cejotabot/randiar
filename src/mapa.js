@@ -1,6 +1,7 @@
 // MONTAR A SALA: lê o desenho em letras (mundo.js) e cria chão, espinhos, inimigos, itens, portas...
 import { T, LARGURA } from "./config.js";
 import { jogo, sessao } from "./estado.js";
+import { faseAtual } from "./fases.js";
 import { criarInimigo } from "./inimigos.js";
 import { criarItem, criarCasinha, criarLoja } from "./objetos.js";
 import { SOLIDOS, ritmoEspinho } from "./terreno.js";
@@ -260,7 +261,7 @@ export function criarMapa(ctx) {
       const info = (sala.itens || [])[numItem];
       const idItem = `${id}:${numItem}`;
       numItem++;
-      if (info && !jogo.coletados.includes(idItem)) {
+      if (info && !jogo.coletados.includes(idItem) && !(sessao.modo === "fases" && info.poder)) {   // (modo Fases: poder só vem do chefão)
         // sala secreta: o tesouro só aparece depois do desafio de ondas (veja desafio.js)
         if (sala.secreta && !jogo.coletados.includes("desafio:" + id)) (ctx.itensOcultos = ctx.itensOcultos || []).push({ info, idItem, x: x + T / 2, y: y + T / 2 });
         else criarItem(ctx, info, idItem, x + T / 2, y + T / 2);
@@ -331,7 +332,7 @@ export function criarMapa(ctx) {
   // barreiras: uma saída trancada até um chefão ser derrotado (`trancas: { "2": "sala_do_chefe" }`)
   for (const [d, ate] of Object.entries(sala.trancas || {})) {
     const g = ctx.grupos[d];
-    if (!g || jogo.derrotados.includes(ate)) continue;
+    if (!g || jogo.derrotados.includes(ate) || sessao.modo === "fases") continue;   // (no modo Fases não há barreira: o chefão é o fim da fase)
     const col = g.c0 === 0 ? g.c1 + 4 : g.c0 - 3; // um pouco antes da porta (o cachorro nasce junto dela)
     add([
       pos(col * T, T), area({ shape: new Rect(vec2(0, 0), T / 2, (H - 2) * T) }), body({ isStatic: true }), "chao", "barreira",
@@ -350,7 +351,18 @@ export function criarMapa(ctx) {
     const extra = g.l1 === H - 1 ? T * 3 : 0; // saída de baixo: o sensor continua para fora da sala (não dá para "furar" ele caindo)
     add([
       pos(g.c0 * T, g.l0 * T), area({ shape: new Rect(vec2(0, 0), (g.c1 - g.c0 + 1) * T, (g.l1 - g.l0 + 1) * T + extra) }),
-      "porta", { destino },
+      "porta", { destino, digito: ch },
     ]);
+    // modo Fases: a saída que termina a fase ganha uma bandeira
+    const f = sessao.modo === "fases" ? faseAtual() : null;
+    if (f && !f.chefe && f.fim.sala === ctx.id && f.fim.porta === ch) {
+      const cx = ((g.c0 + g.c1 + 1) / 2) * T, base = (g.l1 + 1) * T, topo = Math.max(8, g.l0 * T - T);
+      add([pos(cx, base), z(6), { draw() {
+        const h = base - topo, bate = Math.sin(time() * 4) * 3;
+        drawRect({ pos: vec2(-2, -h), width: 4, height: h, color: rgb(235, 235, 235) });
+        drawPolygon({ pts: [vec2(2, -h), vec2(34 + bate, -h + 12), vec2(2, -h + 24)], color: rgb(255, 210, 60) });
+        drawCircle({ pos: vec2(0, -h), radius: 5, color: rgb(255, 255, 255) });
+      } }]);
+    }
   }
 }
