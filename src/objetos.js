@@ -1,7 +1,8 @@
 // OBJETOS DA SALA: moedas, corações, itens especiais, casinha e loja.
 // Todas as funções recebem `ctx`, o "pacote" da sala atual (veja sala.js).
 import { T, PODERES, VIDA_INICIAL, FOME_SUPER, AMULETOS, MAX_AMULETOS, MELHORIAS } from "./config.js";
-import { jogo, salvar, usando } from "./estado.js";
+import { jogo, salvar, usando, tesourosDaRegiao } from "./estado.js";
+import { SALAS } from "./mundo.js";
 import { tocar } from "./sons.js";
 import { aviso, abrirLoja } from "./interface.js";
 import { faiscas, efeito } from "./efeitos.js";
@@ -93,6 +94,13 @@ export function pegarItem(ctx, it) {
   const { info, idItem } = it;
   destroy(it);
   jogo.coletados.push(idItem);
+  // pegou o último tesouro do mundo: prêmio (moedas + vida cheia)
+  const reg = ctx.sala.regiao, marca = "mundo:" + reg;
+  const t = tesourosDaRegiao(reg, SALAS);
+  if (t.total > 0 && t.pegos >= t.total && !jogo.coletados.includes(marca)) {
+    jogo.coletados.push(marca);
+    wait(1.2, () => { jogo.moedas += 100; jogo.vida = jogo.vidaMax; tocar("poder"); aviso("Mundo completo!", "Todos os tesouros! +100 moedas e vida cheia", 5000); });
+  }
   if (info.poder) {
     jogo.habilidades[info.poder] = true;
     tocar("poder");

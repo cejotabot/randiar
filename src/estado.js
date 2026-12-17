@@ -114,3 +114,17 @@ export function prepararPreview() {
   jogo.itens = { racao: 5, vacina: 3, carne: 3, superRacao: 2, energia: 2, escudo: 2, ima: 1 };
   jogo.fome = 100; jogo.casinha = null; jogo.sacola = null;
 }
+
+// ---------- TESOUROS DO MUNDO ----------
+// Tesouro = item especial escondido nas salas (fragmento de coração, osso, poder, amuleto, melhoria, carne rara).
+// Os itens de consumo (ração, vacina...) não contam. Devolve quantos já foram pegos e quantos existem na região.
+const ehTesouro = (i) => i && (i.fragmento || i.osso || i.poder || i.amuleto || i.melhoria || i.carneRara);
+const cacheTesouros = {};
+export function tesourosDaRegiao(regiao, salas) {
+  const c = cacheTesouros[regiao] || (cacheTesouros[regiao] = { n: -1, ids: [] });
+  if (c.n !== Object.keys(salas).length) {
+    c.n = Object.keys(salas).length; c.ids = [];
+    for (const [id, sala] of Object.entries(salas)) if (sala.regiao === regiao) (sala.itens || []).forEach((it, k) => { if (ehTesouro(it)) c.ids.push(`${id}:${k}`); });
+  }
+  return { total: c.ids.length, pegos: c.ids.filter((x) => jogo.coletados.includes(x)).length };
+}

@@ -320,9 +320,10 @@ export function criarJogador(ctx) {
     // 3 desmaios na mesma sala: o jogo dá uma ajudinha (escudo) na volta
     sessao.mortes[id] = (sessao.mortes[id] || 0) + 1;
     if (sessao.mortes[id] >= 3) { sessao.mortes[id] = 0; sessao.ajuda = true; }
-    // modo difícil: perde metade das moedas, que ficam numa sacola onde caiu
-    if (jogo.dificuldade === "dificil" && jogo.moedas > 1) {
-      const perdeu = Math.floor(jogo.moedas / 2);
+    // modo normal: perde 1/4 das moedas; difícil: metade. Elas ficam numa sacola onde caiu (volte lá para pegar de volta)
+    const parte = jogo.dificuldade === "dificil" ? 2 : jogo.dificuldade === "normal" ? 4 : 0;
+    if (parte && jogo.moedas > 3) {
+      const perdeu = Math.floor(jogo.moedas / parte);
       const lugar = p.ultimoChao || { x: jogador.pos.x, y: jogador.pos.y };
       jogo.moedas -= perdeu;
       jogo.sacola = { sala: id, x: lugar.x, y: lugar.y + 4, moedas: perdeu };

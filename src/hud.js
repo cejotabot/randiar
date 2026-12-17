@@ -1,5 +1,6 @@
 // HUD: vidas, barra de fome, moedas, itens e doença. Fica parado na tela.
-import { jogo } from "./estado.js";
+import { jogo, tesourosDaRegiao } from "./estado.js";
+import { SALAS } from "./mundo.js";
 import { FOME_SUPER } from "./config.js";
 import { ui } from "./interface.js";
 
@@ -26,7 +27,13 @@ export function criarHud() {
     barraFome.width = jogo.fome;
     const ar = ui.ar === undefined ? -1 : ui.ar;
     barraAr.opacity = fundoAr.opacity = ar >= 0 ? 1 : 0; barraAr.width = Math.max(0.01, ar * 100);
-    textoMoedas.text = `Moedas: ${jogo.moedas}`;
+    if (ui.tesN !== jogo.coletados.length || ui.tesSala !== jogo.sala) {          // recalcula só quando algo mudou
+      ui.tesN = jogo.coletados.length; ui.tesSala = jogo.sala;
+      const reg = SALAS[jogo.sala]?.regiao;
+      ui.tesouros = reg ? tesourosDaRegiao(reg, SALAS) : { total: 0, pegos: 0 };
+    }
+    const tes = ui.tesouros && ui.tesouros.total > 0 ? `   Tesouros: ${ui.tesouros.pegos}/${ui.tesouros.total}` : "";
+    textoMoedas.text = `Moedas: ${jogo.moedas}${tes}`;
     const it = jogo.itens;
     const extras = [["Super", it.superRacao], ["Agua", it.energia], ["Escudo", it.escudo], ["Ima", it.ima]].filter(([, n]) => n > 0);
     textoItens.text = `Racao ${it.racao}  Vacina ${it.vacina}  Carne ${it.carne}` + extras.map(([nome, n]) => `  ${nome} ${n}`).join("");

@@ -230,3 +230,4 @@ Achados da avaliação independente (ainda por fazer):
 ## Lote 27 — jogo mais divertido (inspirado em Mario e Hollow Knight)
 Ordem: 1 sensação, 2 motivo para explorar, 3 surpresa em cada sala, 4 chefões marcantes.
 - **Lote 27.1 (feito):** pisão (cair em cima do robô: 1 de dano e quique, como no Mario; proteção de 0,3 s depois); som da moeda sobe de tom a cada moeda seguida (até 8 degraus). Já existiam: congelar ao acertar, tremer a tela, mordida para baixo que quica, robô tonto, combo de 3.
+- **Lote 27.2 (feito):** contador "Tesouros: 2/8" no HUD (por mundo; conta fragmento, osso, poder, amuleto, melhoria e carne rara); ao pegar o último tesouro do mundo: "Mundo completo!" (+100 moedas e vida cheia, uma vez por mundo). Sombra da morte: no modo Normal, ao desmaiar, 1/4 das moedas fica numa sacola onde caiu (Difícil: metade; Fácil e Treino: nada); basta voltar lá para pegar.
