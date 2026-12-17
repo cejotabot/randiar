@@ -1,6 +1,6 @@
 // INTERFACE (em HTML, por cima do jogo): avisos, menu de pausa (mapa, itens, opções) e loja.
 import { jogo, salvar, apagarSave, reiniciarJogo } from "./estado.js";
-import { PODERES, PRECOS, DIFICULDADES, ORDEM_DIFICULDADE, ESCUDO_DUR, IMA_DUR, ARTE_ITEM, AMULETOS, MAX_AMULETOS, MELHORIAS, OSSO_LOJA_PRECO, VIDA_INICIAL } from "./config.js";
+import { CHEFES, PODERES, PRECOS, DIFICULDADES, ORDEM_DIFICULDADE, ESCUDO_DUR, IMA_DUR, ARTE_ITEM, AMULETOS, MAX_AMULETOS, MELHORIAS, OSSO_LOJA_PRECO, VIDA_INICIAL } from "./config.js";
 import { opcoes, mudarOpcao, textoOpcao } from "./opcoes.js";
 import { ARTE } from "./arte.js";
 import { SALAS } from "./mundo.js";
@@ -114,6 +114,14 @@ function atualizarAbaItens() {
        <button class="botao ${on ? "" : "cinza"}" data-amuleto="${k}">${on ? "Tirar" : "Equipar"}</button></div>`;
     }).join("")
     : "";
+  // lista dos chefões: onde estão (o mundo) e se já foram vencidos; a sala exata só aparece depois de visitada
+  const NOME_MUNDO = { floresta: "Floresta", caverna: "Caverna", montanha: "Montanha", cidade: "Cidade", fabrica: "Fábrica", ferrovelho: "Ferro-velho", deserto: "Deserto", vulcao: "Vulcão", base: "Base", torre: "Torre" };
+  const salasChefao = Object.keys(SALAS).filter((id) => SALAS[id].chefe && !SALAS[id].chefe.startsWith("mini_"));
+  const vencidos = salasChefao.filter((id) => jogo.derrotados.includes(id)).length;
+  const chefoes = `<h3 style="margin:10px 0 4px">Chefões (${vencidos}/${salasChefao.length})</h3><div class="grade">` + salasChefao.map((id) => {
+    const sala = SALAS[id], cfg = CHEFES[sala.chefe], feito = jogo.derrotados.includes(id), visto = jogo.visitadas.includes(id);
+    return `<div>${feito ? "✅" : visto ? "⚔" : "❓"} ${visto || feito ? cfg.nome : "???"}<br><span style="font-size:12px;color:#c8d4e0">${NOME_MUNDO[sala.regiao] || sala.regiao}${feito ? " · vencido" : visto ? ` · ${sala.nome}` : ""}</span></div>`;
+  }).join("") + "</div>";
   $("aba-itens").innerHTML =
     `<div class="grade">
       <div>❤ Vida: ${jogo.vida}/${jogo.vidaMax}</div><div>🪙 Moedas: ${jogo.moedas}</div>
@@ -121,7 +129,7 @@ function atualizarAbaItens() {
       <div>🥫 Ração: ${jogo.itens.racao}</div><div>💉 Vacina: ${jogo.itens.vacina}</div>
       <div>🥩 Carne: ${jogo.itens.carne}</div><div>🍖 Fome: ${Math.round(jogo.fome)}%</div>
       <div>💔 Fragmentos: ${jogo.fragmentos}/4</div><div>🗺 Salas vistas: ${jogo.visitadas.length}/${Object.keys(SALAS).length}</div>
-    </div>${extras}${cofre}${amuletos}<h3 style="margin:10px 0 4px">Poderes</h3><div class="grade">${poderes}</div>
+    </div>${extras}${chefoes}${cofre}${amuletos}<h3 style="margin:10px 0 4px">Poderes</h3><div class="grade">${poderes}</div>
     <p style="font-size:13px;color:#c8d4e0">Super ração, água, escudo e ímã: use pelos botões "Usar" acima. Botão ITEM (triângulo): usa a vacina se estiver doente, senão a ração (se faltar vida), senão a carne.</p>`;
   for (const b of document.querySelectorAll("[data-cofre]")) {
     b.addEventListener("click", () => {
