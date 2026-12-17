@@ -8,7 +8,8 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAMINHO = os.path.join(RAIZ, "src", "mundo.js")
 js_ = "import('./src/mundo.js').then(m=>console.log(JSON.stringify(m.SALAS)))"
 S = json.loads(subprocess.check_output(["node", "-e", js_], cwd=RAIZ, text=True), object_pairs_hook=dict)
-if any(s.get("chefe", "").startswith("mini_") for s in S.values()): raise SystemExit("já decorado (5): nada a fazer")
+FEITOS = {s["regiao"] for s in S.values() if s.get("chefe", "").startswith("mini_")}
+if len(FEITOS) >= 10: raise SystemExit("já decorado (5): nada a fazer")
 
 def G(sid): return [list(r) for r in S[sid]["mapa"]]
 def P(sid, g): S[sid]["mapa"] = ["".join(r) for r in g]
@@ -17,7 +18,9 @@ def P(sid, g): S[sid]["mapa"] = ["".join(r) for r in g]
 
 BOSS = {s["regiao"]: s["chefe"] for s in S.values() if s.get("chefe") and not s["chefe"].startswith("mini_")}
 SUBST = {"bruto": "guindaste", "rei": "general"}       # chefões sem versão mini
-POS = {}
+import sys
+RUN = int(sys.argv[1]) if len(sys.argv) > 1 else 7
+POS = {r: None for r in FEITOS}
 # prefere salas do meio do mundo (3 ou 4); depois as outras
 ORDEM = sorted(S, key=lambda k: (0 if k[-1] in "34" else 1, list(S).index(k)))
 for sid in ORDEM:
@@ -30,11 +33,11 @@ for sid in ORDEM:
     # trecho de 10 quadradinhos seguidos livres (sem perigo nem porta) no chão
     achou = None
     for c0 in range(3, W - 13):
-        if all(c in livres for c in range(c0, c0 + 7)) and not any(g[ll][x].isdigit() or g[ll][x] in "^Lwzvkj@HV" for ll in range(chao - 3, H) for x in range(c0 - 2, c0 + 9)):
+        if all(c in livres for c in range(c0, c0 + RUN)) and not any(g[ll][x].isdigit() or g[ll][x] in "^Lwzvkj@HV" for ll in range(chao - 3, H) for x in range(c0 - 2, c0 + RUN + 2)):
             achou = c0; break
     if achou is None: continue
-    meio = achou + 4
-    for c in range(achou, achou + 7): g[chao][c] = " "
+    meio = achou + RUN // 2
+    for c in range(achou, achou + RUN): g[chao][c] = " "
     g[chao][meio] = "C"
     chave = BOSS.get(s["regiao"]); chave = SUBST.get(chave, chave)
     S[sid]["chefe"] = "mini_" + chave

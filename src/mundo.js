@@ -10,7 +10,7 @@
 //   H  casinha de cachorro (descansar e salvar)   V  loja
 //   (chefões) a sala tem `chefe: "nome"` (veja CHEFES em config.js) e `trancas: { "2": "id_da_sala" }` (saída fechada até o chefão dessa sala cair).
 //   `final: true` = o chefão dessa sala acaba o jogo.  `secreta: true` = sala escondida (atrás de parede rachada: y = qualquer mordida, x = super mordida).
-//   Terrenos: i gelo (escorrega) | > < esteira | m mola | f chão que cai | a areia (devagar) | v espinho com ritmo | o tocha | w serra para os lados, z serra para cima e baixo | k interruptor, j portão (abre ao pisar no k) | k interruptor, j portão (abre ao pisar no k) | u água (fôlego!)
+//   Terrenos: i gelo (escorrega) | > < esteira | m mola | f chão que cai | a areia (devagar) | v espinho com ritmo | o tocha | w serra para os lados, z serra para cima e baixo | k interruptor, j portão (abre ao pisar no k) | k interruptor, j portão (abre ao pisar no k) | k interruptor, j portão (abre ao pisar no k) | u água (fôlego!)
 //   (opcional) `corrente: -45` (empurra na água)  `fuga: { vel, espera }` (parede de lava que persegue)  e  `mare: { ciclo, altura }` (lava que sobe e desce)
 //   (opcional) `trancado: N` = o tesouro N da sala está atrás de portões (j); quem já pegou esse tesouro não vê portões nem interruptor (k)
 //   (opcional) `vento: { forca, ciclo, alterna, constante, dir }` (empurra no ar)  e  `escuro: true` (só se vê em volta do cachorro; o Lampião ajuda)
@@ -205,7 +205,7 @@ export const SALAS = {
     itens: [{ poder: "mordidaBaixo" }],
   },
   caverna2: {
-    nome: "Caverna de Cristais", regiao: "caverna", origem: [384, 0],
+    nome: "Caverna de Cristais", regiao: "caverna", chefe: "mini_guindaste", origem: [384, 0],
     mapa: [
       "========================================================",
       "=                                                      =",
@@ -216,7 +216,7 @@ export const SALAS = {
       "=                                           =======    =",
       "=                                           =======    =",
       "1                                           =======    2",
-      "1  I        E ^^         S  ^^   vvv  B  E          II 2",
+      "1  I        E ^^         S  ^^   vvv     C          II 2",
       "=======LLL=======LLL==========LLL=======================",
     ],
     portas: { "1": { para: "caverna1", entrada: "2" }, "2": { para: "santuario", entrada: "1" } },
@@ -842,7 +842,7 @@ export const SALAS = {
     itens: [{ itens: { escudo: 1, ima: 1 } }],
   },
   ferrovelho5: {
-    nome: "Ferro-Velho Toxico", regiao: "ferrovelho", clima: "chuva", origem: [808, 22],
+    nome: "Ferro-Velho Toxico", regiao: "ferrovelho", clima: "chuva", chefe: "mini_guindaste", origem: [808, 22],
     mapa: [
       "================================================",
       "=                                              =",
@@ -853,7 +853,7 @@ export const SALAS = {
       "=                                              =",
       "=          ======  =====      =====            =",
       "1                                              2",
-      "1       H     U    E    U    U   G  ^^         2",
+      "1       H     U    E       C     G  ^^         2",
       "================================================",
     ],
     portas: { "1": { para: "ferrovelho4", entrada: "2" }, "2": { para: "ferrovelho_chefe", entrada: "1" } },
@@ -1063,7 +1063,7 @@ export const SALAS = {
     itens: [{ itens: { superRacao: 2 } }],
   },
   base5: {
-    nome: "Base dos Robos", regiao: "base", origem: [1572, 22],
+    nome: "Base dos Robos", regiao: "base", chefe: "mini_general", origem: [1572, 22],
     mapa: [
       "========================================",
       "=                                      =",
@@ -1074,7 +1074,7 @@ export const SALAS = {
       "=          I      I                    =",
       "=        =====  =====    ====          =",
       "1                                      2",
-      "1          H     P   E  ^^    E        2",
+      "1     C    H     P   E  ^^    E        2",
       "========================================",
     ],
     portas: { "1": { para: "base4", entrada: "2" }, "2": { para: "base_chefe", entrada: "1" } },
