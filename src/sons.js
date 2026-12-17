@@ -1,9 +1,12 @@
 // ============================================================
 // SONS DO JOGO
-// Todos os sons são criados por código (WebAudio): não tem arquivo para baixar,
-// funciona offline e é leve. Para trocar por sons de verdade depois, é só
-// mexer na função `tocar` e usar `play("arquivo")` do Kaplay.
+// Efeitos: arquivos curtos do Kenney (www.kenney.nl, licença CC0) em assets/sons/*.mp3,
+// carregados depois do primeiro toque. Enquanto não carregam (ou se falhar),
+// valem os sons criados por código (WebAudio), então o jogo nunca fica mudo.
+// Para trocar um som: ponha o arquivo em assets/sons/ com o mesmo nome da lista.
 // ============================================================
+
+import { liberarMusica, musicaLigada } from "./musica.js";
 
 let ctx = null;      // o "motor" de áudio do navegador
 let ligado = true;   // som ligado ou desligado (menu de pausa)
@@ -12,13 +15,45 @@ let ligado = true;   // som ligado ou desligado (menu de pausa)
 export function iniciarSom() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) ctx = new AC();
+    if (AC) { ctx = new AC(); carregarEfeitos(); }
+  liberarMusica();
   }
   if (ctx && ctx.state === "suspended") ctx.resume();
 }
 
+// ---------- EFEITOS EM ARQUIVO ----------
+// nome do som -> volume (0 a 1). `camada: true` toca junto com o som feito por código.
+const EFEITOS = {
+  moeda: { vol: 0.5, tom: true }, mordida: { vol: 0.6 }, superMordida: { vol: 0.7 }, acerto: { vol: 0.5 },
+  bloqueado: { vol: 0.5 }, dano: { vol: 0.6 }, inimigoMorre: { vol: 0.5 }, item: { vol: 0.5 }, poder: { vol: 0.5 },
+  cura: { vol: 0.5 }, comprar: { vol: 0.5 }, negado: { vol: 0.5 }, clique: { vol: 0.5 }, porta: { vol: 0.4 },
+  tiro: { vol: 0.35 }, soco: { vol: 0.7 }, onda: { vol: 0.7 }, chefe: { vol: 0.7 }, deslizar: { vol: 0.4 },
+};
+const buffers = {};
+function carregarEfeitos() {
+  for (const nome of Object.keys(EFEITOS)) {
+    fetch(`assets/sons/${nome}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+      .then((dados) => new Promise((ok, erro) => ctx.decodeAudioData(dados, ok, erro)))   // forma antiga: funciona também no Safari velho
+      .then((b) => { buffers[nome] = b; })
+      .catch(() => { /* sem o arquivo, fica o som feito por código */ });
+  }
+}
+function tocarArquivo(nome, grau) {
+  const b = buffers[nome];
+  if (!b) return false;
+  const fonte = ctx.createBufferSource();
+  fonte.buffer = b;
+  if (EFEITOS[nome].tom) fonte.playbackRate.value = Math.pow(2, grau / 12 * 2);   // moedas em sequência ficam mais agudas
+  const ganho = ctx.createGain();
+  ganho.gain.value = EFEITOS[nome].vol;
+  fonte.connect(ganho).connect(ctx.destination);
+  fonte.start();
+  return true;
+}
+
 export function somLigado(valor) {
-  if (valor !== undefined) ligado = valor;
+  if (valor !== undefined) { ligado = valor; musicaLigada(valor); }
   return ligado;
 }
 
@@ -94,5 +129,5 @@ const SONS = {
 
 export function tocar(nome, grau = 0) {
   if (!ligado || !ctx) return;
-  try { SONS[nome]?.(grau); } catch (e) { /* som nunca pode quebrar o jogo */ }
+  try { if (EFEITOS[nome] && tocarArquivo(nome, grau)) return; SONS[nome]?.(grau); } catch (e) { /* som nunca pode quebrar o jogo */ }
 }

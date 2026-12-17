@@ -2,6 +2,7 @@
 import { LARGURA, ALTURA, ESTILOS, T } from "./config.js";
 import { jogo, salvar, reiniciarJogo, sessao, prepararPreview } from "./estado.js";
 import { SALAS } from "./mundo.js";
+import { musicaDoMundo } from "./musica.js";
 import { aviso, dica, ui, pausarJogo } from "./interface.js";
 import { limparEntrada } from "./entrada.js";
 import { aparecerDevagar, criarClima, criarVento, criarEscuro } from "./efeitos.js";
@@ -18,6 +19,7 @@ import { SOLIDOS } from "./terreno.js";
 scene("sala", ({ id, entrada }) => {
   const sala = SALAS[id];
   const estilo = ESTILOS[sala.regiao];
+  musicaDoMundo(sala.regiao);   // música baixinha do mundo (só troca quando muda de mundo)
   ui.emJogo = true;
   ui.pertoCasinha = false;
   jogo.sala = id;
