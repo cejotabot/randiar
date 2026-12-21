@@ -2,7 +2,7 @@
 // Todos andam de um lado pro outro. Quando um sentinela vê o jogador, ele dá o alarme e
 // todos os robôs da sala correm atrás do jogador por uns segundos.
 // O "corpo" (que bate nas coisas) é separado do "visual" (o desenho, que balança).
-import { ROBOS, CHEFES, LARGURA, T } from "./config.js";
+import { ROBOS, CHEFES, ESCALA_MUNDO, ELITE, LARGURA, T } from "./config.js";
 import { ARTE } from "./arte.js";
 import { jogo, sessao, salvar } from "./estado.js";
 import { SALAS } from "./mundo.js";
@@ -14,7 +14,15 @@ import { soltarMoedas, soltarCoracao, criarItem } from "./objetos.js";
 
 export function criarInimigo(ctx, tipo, x, yChao, variante) {
   // chefão: junta o básico (ROBOS.chefe) com o que é só dele (CHEFES)
-  const cfg = tipo === "chefe" ? { ...ROBOS.chefe, ...(CHEFES[variante] || CHEFES.bruto) } : ROBOS[tipo];
+  let cfg = tipo === "chefe" ? { ...ROBOS.chefe, ...(CHEFES[variante] || CHEFES.bruto) } : ROBOS[tipo];
+  if (tipo !== "chefe") { // robôs comuns: mais vida a cada mundo; elite (variante "elite") = dourado, forte e com coroa
+    const esc = tipo === "bruto" ? Math.min(ESCALA_MUNDO[ctx.sala.regiao] || 1, 2) : (ESCALA_MUNDO[ctx.sala.regiao] || 1);
+    cfg = { ...cfg, vida: Math.max(cfg.vida, Math.round(cfg.vida * esc)) };
+    if (variante === "elite") {
+      cfg = { ...cfg, elite: true, vida: Math.round(cfg.vida * ELITE.vida), dano: Math.max(cfg.dano, ELITE.dano), vel: cfg.vel * ELITE.vel,
+        alt: Math.round(cfg.alt * ELITE.tamanho), caixa: cfg.caixa.map((v) => Math.round(v * ELITE.tamanho)), moedas: cfg.moedas * ELITE.moedas, coracao: Math.max(cfg.coracao, ELITE.coracao), cor: ELITE.cor };
+    }
+  }
   let AT = (tipo === "chefe" && cfg.ataques) ? { ...cfg.ataques } : {};
   const [cw, ch] = cfg.caixa;
   // Se já existe a folha de animação nova deste robô (assets/arte/<nome>_anim.png), usa ela; senão, o desenho parado de sempre.
@@ -36,6 +44,10 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       cargaT: 0, cargaCD: 4, dirCarga: 1, bombaT: 3, invocaT: 5,
       // barrinha de vida (só para quem aguenta mais de 1 golpe e já levou dano)
       draw() {
+        if (cfg.elite) { // coroinha dourada: este robô é de elite
+          const y = -ch / 2 - 22;
+          drawPolygon({ pts: [vec2(-8, y + 8), vec2(-8, y), vec2(-4, y + 4), vec2(0, y - 2), vec2(4, y + 4), vec2(8, y), vec2(8, y + 8)], color: rgb(255, 215, 60) });
+        }
         if (this.vidaMax > 1 && this.vida < this.vidaMax && tipo !== "chefe") {
           drawRect({ pos: vec2(-20, -ch / 2 - 14), width: 40, height: 4, color: rgb(40, 0, 0) });
           drawRect({ pos: vec2(-20, -ch / 2 - 14), width: (40 * this.vida) / this.vidaMax, height: 4, color: rgb(230, 50, 50) });
@@ -43,7 +55,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       },
     },
   ]);
-  let corBase = rgb(...(arte ? [255, 255, 255] : cfg.cor || [255, 255, 255])); // cor normal do desenho (muda quando o chefão fica furioso)
+  let corBase = rgb(...(cfg.elite ? cfg.cor : arte ? [255, 255, 255] : cfg.cor || [255, 255, 255])); // cor normal do desenho (muda quando o chefão fica furioso)
   const visual = e.add([sprite(arte ? "arte-" + nomeFolha : "robo-" + (cfg.imagem || tipo)), scale(k), color(corBase), anchor("bot"), pos(0, ch / 2), rotate(0), opacity(1)]);
   if (arte) visual.play("parado");
   if (tipo === "drone") { e.gravityScale = 0; e.y0 = e.pos.y; }   // o drone voa
@@ -349,12 +361,12 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       vel = 0;
       e.tiro -= dt();
       if (e.tiro <= 0) {
-        e.tiro = 1.8; e.atqT = 0.4;
+        e.tiro = cfg.elite ? 1.2 : 1.8; e.atqT = 0.4;
         tocar("tiro");
         const dirTiro = e.dir;
         const bala = add([
           rect(12, 5), pos(e.pos.x + dirTiro * 26, e.pos.y - 4), anchor("center"),
-          color(255, 80, 60), area(), "bala", { dano: 1, doenca: "ferrugem", chance: 0.3 },
+          color(255, 80, 60), area(), "bala", { dano: e.dano, doenca: "ferrugem", chance: 0.3 },
         ]);
         bala.onUpdate(() => bala.move(dirTiro * 190, 0));
         bala.onCollide("chao", () => destroy(bala));

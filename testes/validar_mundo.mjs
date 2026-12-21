@@ -61,7 +61,7 @@ for (const [id, s] of Object.entries(SALAS)) {
 
   // quem precisa de chão embaixo
   s.mapa.forEach((l, r) => [...l].forEach((x, c) => {
-    if ("ESBCIHV@TRPGUvo".includes(x) && !solido(r + 1, c)) erro(id, `'${x}' sem chão embaixo em linha ${r}, coluna ${c}`);
+    if ("ESBCIHV@TRPGUQNvo".includes(x) && !solido(r + 1, c)) erro(id, `'${x}' sem chão embaixo em linha ${r}, coluna ${c}`);
   }));
 }
 

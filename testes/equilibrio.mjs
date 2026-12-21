@@ -54,6 +54,11 @@ for (const [k, c] of Object.entries(CHEFES)) {
   }
   tabela.push(`${k} ${c.vida}hp (luta real: rott ${real(dps.rott).toFixed(0)}s / beagle ${real(dps.beagle).toFixed(0)}s / pastor ${real(dps.pastor).toFixed(0)}s)`);
 }
+// ---------- ROBÔS COMUNS: a vida só sobe de um mundo para o outro; a elite é bem mais forte ----------
+const { ESCALA_MUNDO, ELITE } = await import("../src/config.js");
+const ORDEM_MUNDOS = ["floresta", "caverna", "montanha", "cidade", "fabrica", "ferrovelho", "deserto", "vulcao", "base", "torre"];
+ORDEM_MUNDOS.forEach((m, i) => { if (!(m in ESCALA_MUNDO)) aviso("ESCALA_MUNDO sem", m); else if (i && ESCALA_MUNDO[m] < ESCALA_MUNDO[ORDEM_MUNDOS[i - 1]]) aviso("ESCALA_MUNDO desce em", m); });
+if (ELITE.vida < 2 || ELITE.dano < 2) aviso("elite fraca demais (vida x" + ELITE.vida + ", dano " + ELITE.dano + ")");
 console.log("CHEFÕES:", tabela.join(" | "));
 console.log(ok ? "EQUILÍBRIO: tudo certo" : "EQUILÍBRIO: veja acima");
 process.exit(ok ? 0 : 1);

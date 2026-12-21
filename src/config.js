@@ -176,6 +176,14 @@ export const ROBOS = {
   sujao: { alt: 46, caixa: [28, 42], vel: 35, vida: 3, dano: 1, moedas: 7, coracao: 0.1, imagem: "soldado", cor: [150, 220, 80] },        // deixa poças de gosma (ferrugem)
 };
 
+// Os robôs comuns ficam mais resistentes a cada mundo (a vida do ROBOS vale para a Floresta). O bruto nunca passa de ×2.
+// (os mundos seguem a ordem do jogo; testes/equilibrio.mjs confere que os números só sobem)
+export const ESCALA_MUNDO = { floresta: 1, caverna: 1.2, montanha: 1.4, cidade: 1.6, fabrica: 1.8, ferrovelho: 2, deserto: 2.2, vulcao: 2.4, base: 2.6, torre: 3, cripta: 3 };
+// ROBÔS DE ELITE (letras Q e N no mapa): o robô de sempre, mas dourado, com coroa, mais forte e que recompensa mais.
+//   Q = capitão (soldado elite: atira mais rápido)   N = blindado (escudo elite)
+export const ELITE = { vida: 2.5, dano: 2, vel: 1.15, tamanho: 1.2, moedas: 3, coracao: 0.5, cor: [255, 215, 110] };
+export const LETRA_ELITE = { Q: "soldado", N: "escudo" };
+
 // ---------- CHEFÕES ----------
 // Um por mundo (a sala do chefão diz qual com `chefe: "nome"` em mundo.js). Tudo que não for dito vale o do ROBOS.chefe.
 //   voa = fica no ar (em px acima do chão)     parar = chega tão perto e para

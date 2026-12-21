@@ -1,5 +1,5 @@
 // MONTAR A SALA: lê o desenho em letras (mundo.js) e cria chão, espinhos, inimigos, itens, portas...
-import { T, LARGURA } from "./config.js";
+import { T, LARGURA, LETRA_ELITE } from "./config.js";
 import { jogo, sessao } from "./estado.js";
 import { faseAtual } from "./fases.js";
 import { criarInimigo } from "./inimigos.js";
@@ -251,6 +251,8 @@ export function criarMapa(ctx) {
       add([rect(T, T - 6), pos(x, y + 6), color(255, 110, 20), area(), "lava"]);
     } else if (LETRA_ROBO[ch]) {
       criarInimigo(ctx, LETRA_ROBO[ch], x + T / 2, y + T);
+    } else if (LETRA_ELITE[ch]) {
+      criarInimigo(ctx, LETRA_ELITE[ch], x + T / 2, y + T, "elite");
     } else if (ch === "C") {
       if (!jogo.derrotados.includes(id)) {
         const boss = criarInimigo(ctx, "chefe", x + T / 2, y + T, sala.chefe);
