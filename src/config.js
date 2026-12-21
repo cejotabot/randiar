@@ -206,13 +206,25 @@ export const CHEFES = {
     ataques: { soco: true, salto: { cada: [4.5, 3], dupla: true }, tiros: { vys: LEQUE5, cada: [3, 2], vel: 210 }, carga: { cada: [6, 4], vel: 300, dur: 0.6 }, invoca: { tipo: "bruto", cada: [16, 11], max: 1 } } },
 };
 
+// ---------- DURAÇÃO DA LUTA DOS CHEFÕES ----------
+// Em vez de escolher a vida "no olho", escolhemos QUANTOS SEGUNDOS de mordida contínua o chefão aguenta (para o beagle,
+// que é o cachorro do meio) e a vida sai da conta. Na luta de verdade o cachorro desvia, pula e espera os avisos, então
+// morde só uns 45% do tempo (UPTIME): luta real ≈ segundos ÷ 0,45. O teste testes/equilibrio.mjs confere os limites.
+export const UPTIME_LUTA = 0.45;
+// dano por segundo de um cachorro mordendo sem parar (dano da mordida = 1 de força + o dano do jeito dele; espera = 0,28 s × jeito)
+export const dpsMordida = (jeito, extraDano = 0, rapida = false) => (1 + jeito.dano + extraDano) / (0.28 * jeito.espera * (rapida ? 0.85 : 1));
+export const LUTA_CHEFAO = { // segundos de mordida contínua (beagle) — sobe a cada mundo; o Bruto-Rei é a luta final
+  lenhador: 9, bruto: 10, zepelim: 10.5, aranha: 11, cerebro: 11.5, guindaste: 12, escorpiao: 12.5, golem: 13, general: 14, rei: 30,
+};
+for (const [k, seg] of Object.entries(LUTA_CHEFAO)) CHEFES[k].vida = Math.round(dpsMordida(JEITOS.beagle) * seg);
+
 // GUARDIÕES (mini-chefes): o mesmo desenho do chefão do mundo, menor e mais fraco, no meio do caminho.
 // Ao vencer: solta moedas e um coração (sem barreira e sem osso). Veja `mini` em venceu() (inimigos.js).
 for (const k of Object.keys(CHEFES)) {
   if (k === "bruto" || k === "rei") continue;
   const b = CHEFES[k];
   CHEFES["mini_" + k] = { ...b, mini: true, nome: "GUARDIÃO", dica: "Ele guarda o caminho. Vença para ganhar um coração!",
-    vida: Math.max(5, Math.round(b.vida * 0.4)), alt: Math.round(b.alt * 0.75), caixa: [Math.round(b.caixa[0] * 0.75), Math.round(b.caixa[1] * 0.75)],
+    vida: Math.max(5, Math.round(b.vida * 0.3)), alt: Math.round(b.alt * 0.75), caixa: [Math.round(b.caixa[0] * 0.75), Math.round(b.caixa[1] * 0.75)],
     moedas: Math.round(b.moedas * 0.4) };
 }
 

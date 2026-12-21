@@ -33,5 +33,27 @@ for (const [id, s] of Object.entries(SALAS)) {
   // espinho com ritmo colado em espinho fixo (dois perigos diferentes no mesmo pulo)
   s.mapa.forEach((linha, r) => { for (let c = 0; c + 3 < W; c++) if ((linha[c] === "v" && "^w".includes(linha[c + 1])) || (linha[c] === "^" && "vw".includes(linha[c + 1]))) aviso(id, "perigos diferentes colados em", r, c); });
 }
+
+// ---------- CHEFÕES: a luta não pode acabar antes de o chefão agir ----------
+// Conta a luta em segundos de mordida contínua (veja LUTA_CHEFAO em config.js). Luta real = contínuo ÷ UPTIME_LUTA (o cachorro desvia e espera os avisos).
+const { CHEFES, JEITOS, UPTIME_LUTA, dpsMordida } = await import("../src/config.js");
+const tabela = [];
+for (const [k, c] of Object.entries(CHEFES)) {
+  if (k.startsWith("mini_")) continue;
+  const final = k === "rei";
+  const dps = { rott: dpsMordida(JEITOS.rottweiler), beagle: dpsMordida(JEITOS.beagle), pastor: dpsMordida(JEITOS.pastor) };
+  const real = (d) => c.vida / d / UPTIME_LUTA;
+  const rapido = c.vida / dpsMordida(JEITOS.rottweiler, 1, true);   // pior caso: rottweiler com carne e mordida rápida, sem errar nada
+  if (rapido < (final ? 10 : 3.5)) aviso(k, `cai em ${rapido.toFixed(1)} s no pior caso (mínimo ${final ? 10 : 3.5} s)`);
+  if (real(dps.rott) < (final ? 45 : 15)) aviso(k, `luta curta demais com o rottweiler: ${real(dps.rott).toFixed(0)} s (mínimo ${final ? 45 : 15} s)`);
+  if (real(dps.pastor) > (final ? 110 : 45)) aviso(k, `luta longa demais com o pastor: ${real(dps.pastor).toFixed(0)} s (máximo ${final ? 110 : 45} s)`);
+  const cadencias = Object.values(c.ataques || {}).filter((a) => a && a.cada).map((a) => a.cada[0]);
+  if (cadencias.length) { // quantas vezes o chefão ataca até cair (rottweiler, o mais rápido)
+    const ataques = real(dps.rott) / Math.min(...cadencias);
+    if (ataques < (final ? 8 : 3)) aviso(k, `ataca só ${ataques.toFixed(1)} vezes antes de cair (mínimo ${final ? 8 : 3})`);
+  }
+  tabela.push(`${k} ${c.vida}hp (luta real: rott ${real(dps.rott).toFixed(0)}s / beagle ${real(dps.beagle).toFixed(0)}s / pastor ${real(dps.pastor).toFixed(0)}s)`);
+}
+console.log("CHEFÕES:", tabela.join(" | "));
 console.log(ok ? "EQUILÍBRIO: tudo certo" : "EQUILÍBRIO: veja acima");
 process.exit(ok ? 0 : 1);

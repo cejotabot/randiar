@@ -260,3 +260,7 @@ Decisões do usuário: **vidas sim**, **mundos abrem um por vez**, **poderes vê
 
 ### 2026-12-21: modo Fases DESLIGADO
 O usuário testou e **não gostou das fases do jeito que ficaram** ("pode deixar como mundo antigo"). O jogo volta a abrir direto na Aventura, sem tela de escolha. O código do modo Fases (`src/fases.js`, `src/mapamundi.js`, ganchos em jogador/inimigos/mapa/hud) continua no projeto, mas só abre com `?fases` no endereço. Não converter os outros mundos sem o usuário pedir. Se for apagar de vez, tirar também `iniciar("fases")` de main.js e os ganchos `sessao.modo === "fases"`.
+
+## Lote 30 — mais difícil e mais divertido (da auditoria gamedev-craft, 2026-12-21)
+Skills instaladas em `.claude/skills/` (não vão para o GitHub). Auditoria: chefões caíam em 2–12 s, robôs comuns de 1 mordida, vida do cachorro até ~37 corações, curva de dificuldade irregular.
+- **Passo 1 (feito) — chefões:** a vida sai de `LUTA_CHEFAO` em config.js (segundos de mordida contínua do beagle). Luta real ≈ segundos ÷ 0,45 (`UPTIME_LUTA`, chute: o cachorro desvia). Vidas: lenhador 38, bruto 42, zepelim 44, aranha 46, cérebro 48, guindaste 50, escorpião 53, golem 55, general 59, rei 126. Lutas reais ~15–37 s (rei ~51–110 s). Guardiões: 30% da vida do chefão. O `testes/equilibrio.mjs` confere limites por cachorro. Avisos e fases (fúria 1/2, frenesi 1/3) mantidos. Os avisos antes dos golpes (0,35–0,55 s) são mais curtos que os 0,9 s sugeridos pela skill; mantidos de propósito para não ficar fácil de novo.
