@@ -113,6 +113,7 @@ passo("frames 1", () => E.tick(120));
 
 // entra em cada sala por cada entrada possível e roda alguns quadros
 const { SALAS } = await import("./src/mundo.js");
+const { GOLPES_NOVOS } = await import("./src/config.js");
 Object.assign(SALAS, (await import("./src/preview.js")).SALAS_PREVIEW); // (as salas do ?preview também rodam)
 for (const [id, s] of Object.entries(SALAS)) {
   const entradas = ["@", "H", ...Object.keys(s.portas)];
@@ -334,6 +335,26 @@ passo("desmaio na luta do chefão: volta para a mesma sala, sem perder moedas", 
   if (!c2 || !G.get("jogador")[0]) throw new Error("não voltou para a sala do chefão");
   jogo.dificuldade = "normal";
 });
+// golpes novos dos chefões (colunas e anel): o aviso dura 0,9 s e o golpe sai logo depois, nunca antes
+for (const [idSala, sl] of Object.entries(SALAS)) {
+  if (!sl.chefe || sl.chefe.startsWith("mini_")) continue;
+  const golpes = [...new Set([...(GOLPES_NOVOS[sl.chefe]?.furia || []), ...(GOLPES_NOVOS[sl.chefe]?.frenesi || [])])];
+  for (const golpe of golpes) passo(`golpe novo "${golpe}" do chefão ${sl.chefe}`, () => {
+    const jogo = G.moleques.jogo;
+    jogo.derrotados = jogo.derrotados.filter((x) => x !== idSala);
+    G.go("sala", { id: idSala, entrada: "1" }); E.tick(10);
+    const j = G.get("jogador")[0], c = G.get("inimigo").find((o) => o.tipo === "chefe");
+    j.pos.x = Math.max(0, c.pos.x - 900); jogo.buffEscudo = 99; // (longe: o chefão fica parado; escudo: nada machuca)
+    G.get("bala").forEach((b) => G.destroy(b));
+    c.disparar(golpe);
+    E.tick(47); // 0,75 s: ainda no aviso
+    if (G.get("bala").length) throw new Error(`${golpe}: saiu antes do fim do aviso`);
+    E.tick(16); // 1,0 s: já saiu
+    const n = G.get("bala").length;
+    if (n < (golpe === "anel" ? 8 : 3)) throw new Error(`${golpe}: não saiu depois do aviso (${n} balas)`);
+    E.tick(60);
+  });
+}
 // todos os chefões: lutam (ataques sem erro), caem, abrem a saída; só o da torre acaba o jogo
 for (const [idSala, sl] of Object.entries(SALAS)) {
   if (!sl.chefe || sl.final || sl.chefe.startsWith("mini_")) continue;
@@ -474,6 +495,7 @@ passo("modo Fases", () => {
   (E.els.pausa._h.click || [])[0](); E.tick(2);
   (E.els.btnMapa._h.click || [])[0](); E.tick(3);
   if (E.atual() !== "mapa") throw new Error("o botão Voltar ao mapa não funcionou");
+  console.log(`golpes novos dos chefões: ${Object.values(GOLPES_NOVOS).reduce((n, g) => n + new Set([...g.furia, ...g.frenesi]).size, 0)} conferidos (aviso 0,9 s, saem só depois)`);
   console.log("modo Fases: mapa, fase 1-1, porta fechada, bandeira, vidas, chefão com dash e menu conferidos");
 });
 console.log(falhas.length ? "FALHAS:\n" + falhas.join("\n") : "TUDO RODOU SEM ERRO");

@@ -176,6 +176,24 @@ export const ROBOS = {
   sujao: { alt: 46, caixa: [28, 42], vel: 35, vida: 3, dano: 1, moedas: 7, coracao: 0.1, imagem: "soldado", cor: [150, 220, 80] },        // deixa poças de gosma (ferrugem)
 };
 
+// GOLPES NOVOS DOS CHEFÕES (uma tabela só): o que cada chefão aprende na FÚRIA (metade da vida) e no FRENESI (último terço).
+//   colunas = 3 marcas no chão perto do cachorro enchem de vermelho e viram pilares (4 no frenesi): ande para fora da marca
+//   anel    = explosão de tiros em todas as direções (8; 12 no frenesi): fique entre dois tiros ou pule
+// O aviso dura AVISO_GOLPE_NOVO segundos e o vermelho enche EXATAMENTE até o quadro do golpe. A vida do chefão não muda.
+export const AVISO_GOLPE_NOVO = 0.9;
+export const GOLPES_NOVOS = {
+  lenhador: { furia: ["colunas"], frenesi: ["anel"] },
+  bruto: { furia: ["anel"], frenesi: ["colunas"] },
+  zepelim: { furia: ["anel"], frenesi: ["colunas"] },
+  aranha: { furia: ["colunas"], frenesi: ["anel"] },
+  cerebro: { furia: ["anel"], frenesi: ["colunas"] },
+  guindaste: { furia: ["colunas"], frenesi: ["anel"] },
+  escorpiao: { furia: ["anel"], frenesi: ["colunas"] },
+  golem: { furia: ["colunas"], frenesi: ["anel"] },
+  general: { furia: ["anel", "colunas"], frenesi: [] },
+  rei: { furia: ["colunas"], frenesi: ["anel"] },
+};
+
 // Os robôs comuns ficam mais resistentes a cada mundo (a vida do ROBOS vale para a Floresta). O bruto nunca passa de ×2.
 // (os mundos seguem a ordem do jogo; testes/equilibrio.mjs confere que os números só sobem)
 export const ESCALA_MUNDO = { floresta: 1, caverna: 1.2, montanha: 1.4, cidade: 1.6, fabrica: 1.8, ferrovelho: 2, deserto: 2.2, vulcao: 2.4, base: 2.6, torre: 3, cripta: 3 };

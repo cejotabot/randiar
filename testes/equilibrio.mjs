@@ -63,6 +63,15 @@ const { BONUS_DANO_MUNDO, FRAGMENTOS_POR_VIDA, CORACAO_DROP } = await import("..
 ORDEM_MUNDOS.forEach((m, i) => { if (i && (BONUS_DANO_MUNDO[m] || 0) < (BONUS_DANO_MUNDO[ORDEM_MUNDOS[i - 1]] || 0)) aviso("BONUS_DANO_MUNDO desce em", m); });
 if ((BONUS_DANO_MUNDO.floresta || 0) !== 0) aviso("a Floresta (primeiro mundo) não pode ter dano extra");
 if (FRAGMENTOS_POR_VIDA < 4 || CORACAO_DROP > 1) aviso("corações 'de graça' generosos demais");
+const { GOLPES_NOVOS, AVISO_GOLPE_NOVO } = await import("../src/config.js");
+if (AVISO_GOLPE_NOVO < 0.9) aviso("aviso dos golpes novos dos chefões menor que 0,9 s");
+for (const k of Object.keys(CHEFES)) {
+  if (k.startsWith("mini_")) continue;
+  const g = GOLPES_NOVOS[k];
+  if (!g) { aviso(k, "sem golpe novo na tabela GOLPES_NOVOS"); continue; }
+  if (!g.furia.length) aviso(k, "não aprende nada na fúria");
+  for (const x of [...g.furia, ...g.frenesi]) if (!["colunas", "anel"].includes(x)) aviso(k, "golpe desconhecido:", x);
+}
 console.log("CHEFÕES:", tabela.join(" | "));
 console.log(ok ? "EQUILÍBRIO: tudo certo" : "EQUILÍBRIO: veja acima");
 process.exit(ok ? 0 : 1);

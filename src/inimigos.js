@@ -2,7 +2,7 @@
 // Todos andam de um lado pro outro. Quando um sentinela vê o jogador, ele dá o alarme e
 // todos os robôs da sala correm atrás do jogador por uns segundos.
 // O "corpo" (que bate nas coisas) é separado do "visual" (o desenho, que balança).
-import { ROBOS, CHEFES, ESCALA_MUNDO, ELITE, CORACAO_DROP, LARGURA, T } from "./config.js";
+import { ROBOS, CHEFES, ESCALA_MUNDO, ELITE, CORACAO_DROP, GOLPES_NOVOS, AVISO_GOLPE_NOVO, LARGURA, T } from "./config.js";
 import { ARTE } from "./arte.js";
 import { jogo, sessao, salvar } from "./estado.js";
 import { SALAS } from "./mundo.js";
@@ -138,6 +138,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     // golpe novo na fase furiosa (só quem ainda não tinha): carga em quem anda; chuva de bombas em quem voa
     if (!AT.carga && !cfg.voa && !cfg.parar && cfg.vel > 0) { AT.carga = { cada: [99, 5.5], vel: 270, dur: 0.6 }; e.cargaCD = 2; }
     else if (!AT.bombas) { AT.bombas = { chuva: true, qtd: 3, cada: [99, 5], espaco: 70 }; e.bombaT = 2.5; }
+    aprender("furia");
     shake(10);
     aviso("O chefão ficou furioso!", "Ele aprendeu um golpe novo!", 2800);
   }
@@ -150,7 +151,75 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     e.invul = 0.8;
     aviso("FRENESI!", "Ele está no limite: golpes bem mais rápidos", 2500);
     if (!cfg.voa && e.isGrounded()) { e.jump(420); e.noAr = true; e.noArDesde = time(); }
+    aprender("frenesi");
   }
+  // golpes novos da tabela GOLPES_NOVOS (config.js): o 1º só vem depois de uns segundos, para dar tempo de ler o aviso
+  function aprender(fase) {
+    if (cfg.mini) return;
+    for (const g of (GOLPES_NOVOS[variante] || {})[fase] || []) {
+      if (!AT[g]) AT[g] = { cada: [99, g === "colunas" ? 6 : 5.5] };
+      e[g + "T"] = fase === "furia" ? 3 : 2;
+    }
+  }
+  // COLUNAS: marcas no chão seguem o cachorro na 1ª metade do aviso, travam na 2ª e viram pilares no quadro exato do golpe
+  function colunas() {
+    if (e.avisando) return;
+    const yC = (ctx.H - 1) * T, seg = AVISO_GOLPE_NOVO, inicio = time(), alt = 96;
+    const offs = e.fase3 ? [-150, -50, 50, 150] : [-100, 0, 100];
+    const marcas = offs.map((off) => {
+      const m = add([pos(clamp(ctx.jogador.pos.x + off, 40, ctx.largura - 40), yC), z(8), {
+        deslocamento: off, inicio,
+        draw() {
+          const f = Math.min(1, (time() - this.inicio) / seg);
+          drawRect({ pos: vec2(-18, -alt), width: 36, height: alt, fill: false, outline: { width: 2, color: rgb(255, 90, 60) }, opacity: 0.5 });
+          drawRect({ pos: vec2(-18, -alt * f), width: 36, height: alt * f, color: rgb(255, 70, 50), opacity: 0.25 + 0.35 * f });
+        },
+      }]);
+      m.onUpdate(() => {
+        if (!e.exists() || ctx.saindo) return destroy(m);
+        if (time() - inicio < seg / 2) m.pos.x = clamp(ctx.jogador.pos.x + m.deslocamento, 40, ctx.largura - 40); // acompanha só a 1ª metade
+      });
+      return m;
+    });
+    avisar(() => {
+      if (ctx.saindo) return;
+      tocar("onda"); shake(5);
+      for (const m of marcas) {
+        const x = m.pos.x; destroy(m);
+        const p = add([rect(36, alt), pos(x, yC), anchor("bot"), color(255, 120, 60), opacity(0.9), area(), z(8), "bala", { dano: 1, doenca: "pane", chance: 0 }]);
+        faiscas(x, yC - 8, [255, 170, 60], 6);
+        wait(0.4, () => p.exists() && destroy(p));
+      }
+    }, seg);
+    e.golpeNovo = "colunas";
+  }
+  // ANEL: um círculo cresce em volta do chefão e, no quadro exato do golpe, saem tiros para todos os lados
+  function anel() {
+    if (e.avisando) return;
+    const seg = AVISO_GOLPE_NOVO, inicio = time(), n = e.fase3 ? 12 : 8;
+    const aro = add([pos(e.pos), z(8), {
+      draw() {
+        const f = Math.min(1, (time() - inicio) / seg);
+        drawCircle({ radius: 20 + 60 * f, fill: false, outline: { width: 2 + 3 * f, color: rgb(255, 90, 60) }, opacity: 0.4 + 0.5 * f });
+      },
+    }]);
+    aro.onUpdate(() => { if (!e.exists() || ctx.saindo) return destroy(aro); aro.pos = vec2(e.pos.x, e.pos.y); });
+    avisar(() => {
+      destroy(aro);
+      if (ctx.saindo) return;
+      tocar("tiro"); shake(4);
+      const giro = e.fase3 ? Math.PI / n : 0;
+      for (let i = 0; i < n; i++) {
+        const ang = giro + (i * 2 * Math.PI) / n, vx = Math.cos(ang) * 150, vy = Math.sin(ang) * 150;
+        const bala = add([circle(7), pos(e.pos.x, e.pos.y), anchor("center"), color(255, 110, 60), area(), "bala", { dano: 1, doenca: "pane", chance: 0 }]);
+        bala.onUpdate(() => bala.move(vx, vy));
+        bala.onCollide("chao", () => destroy(bala));
+        wait(2.2, () => bala.exists() && destroy(bala));
+      }
+    }, seg);
+    e.golpeNovo = "anel";
+  }
+  e.disparar = (nome) => (nome === "colunas" ? colunas() : anel()); // (para os testes)
   // aviso antes de um golpe grande: o chefão fica parado, pisca em branco e aparece um "!" (dá tempo de se preparar)
   function avisar(fn, seg = 0.5) {
     if (e.avisando || !e.exists()) return;
@@ -447,6 +516,8 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
             }
           }
         }
+        if (AT.colunas) { e.colunasT -= dt(); if (e.colunasT <= 0 && !e.avisando && !e.noAr && !(e.cargaT > 0)) { e.colunasT = cd(AT.colunas.cada); colunas(); } }
+        if (AT.anel) { e.anelT -= dt(); if (e.anelT <= 0 && !e.avisando && !e.noAr && !(e.cargaT > 0)) { e.anelT = cd(AT.anel.cada); anel(); } }
         if (AT.carga) {
           e.cargaCD -= dt();
           if (e.cargaT > 0) {
