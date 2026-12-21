@@ -65,6 +65,19 @@ for (const [id, s] of Object.entries(SALAS)) {
   }));
 }
 
+// terreno de cada mundo + arena de chefão limpa + vento só no alto
+const conta = (reg, ch) => Object.entries(SALAS).filter(([i, x]) => x.regiao === reg && !i.startsWith("pv_")).map((e) => e[1]).reduce((n, x) => n + x.mapa.join("").split(ch).length - 1, 0);
+if (conta("vulcao", "L") < 50) erro("vulcão com pouca lava:", conta("vulcao", "L"));
+if (conta("deserto", "a") < 60) erro("deserto com pouca areia:", conta("deserto", "a"));
+if (conta("montanha", "i") < 100) erro("montanha com pouco gelo:", conta("montanha", "i"));
+if (conta("torre", "i") > 0) erro("só a Montanha tem gelo; a Torre ainda tem", conta("torre", "i"));
+for (const [id, s] of Object.entries(SALAS)) {
+  if (s.vento && !s.vento.altoAte && !id.startsWith("pv_")) erro(id, "vento sem altoAte (deve soprar só nas linhas de cima)");
+  if (s.chefe && !id.startsWith("pv_")) s.mapa.forEach((l, r) => [...l].forEach((x, c) => {
+    if (r > 0 && r < s.mapa.length - 1 && c > 0 && c < l.length - 1 && "=bfi<>m".includes(x)) erro(id, "sala de chefão com andaime em", r, c);
+  }));
+}
+
 // todas as salas se alcançam
 const visto = new Set(["vila", "pv_floresta"]), fila = ["vila", "pv_floresta"];
 while (fila.length) for (const d of Object.values(SALAS[fila.pop()].portas)) if (!visto.has(d.para)) { visto.add(d.para); fila.push(d.para); }

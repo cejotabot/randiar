@@ -528,7 +528,8 @@ export function criarJogador(ctx) {
     if (sob && (sob.ch === ">" || sob.ch === "<") && p.dashT <= 0) jogador.move((sob.ch === ">" ? 1 : -1) * ESTEIRA_VEL, 0); // esteira empurra
     // vento: empurra mais no ar do que no chão
     if (ctx.vento) {
-      const v = ventoAgora(ctx.vento, time());
+      const alto = !ctx.vento.altoAte || jogador.pos.y < ctx.vento.altoAte * T; // (altoAte: o vento só sopra nas linhas de cima da sala)
+      const v = alto ? ventoAgora(ctx.vento, time()) : { f: 0, aviso: 0 };
       ctx.ventoAtual = v;
       if (v.f && p.dashT <= 0) jogador.move(v.f * (noChao ? 0.3 : 1), 0);
     }
