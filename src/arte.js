@@ -32,6 +32,13 @@ export const ARTE = {
   "n": 23,
   "w": 150
  },
+ "bobina_anim": {
+  "alt": 128,
+  "ext": "webp",
+  "h": 150,
+  "n": 16,
+  "w": 150
+ },
  "bruto_anim": {
   "alt": 128,
   "ext": "webp",
@@ -220,11 +227,47 @@ export const ARTE = {
   "n": 1,
   "w": 800
  },
+ "fx_aro": {
+  "ext": "webp",
+  "h": 93,
+  "n": 1,
+  "w": 96
+ },
+ "fx_aura": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 89
+ },
+ "fx_bola": {
+  "ext": "webp",
+  "h": 52,
+  "n": 1,
+  "w": 96
+ },
+ "fx_bolha": {
+  "ext": "webp",
+  "h": 93,
+  "n": 1,
+  "w": 96
+ },
+ "fx_choque": {
+  "ext": "webp",
+  "h": 88,
+  "n": 1,
+  "w": 96
+ },
  "fx_combo": {
   "ext": "webp",
   "h": 96,
   "n": 1,
   "w": 88
+ },
+ "fx_coroa": {
+  "ext": "webp",
+  "h": 76,
+  "n": 1,
+  "w": 96
  },
  "fx_cura": {
   "ext": "webp",
@@ -262,6 +305,18 @@ export const ARTE = {
   "n": 1,
   "w": 96
  },
+ "fx_impacto": {
+  "ext": "webp",
+  "h": 67,
+  "n": 1,
+  "w": 96
+ },
+ "fx_marca": {
+  "ext": "webp",
+  "h": 47,
+  "n": 1,
+  "w": 96
+ },
  "fx_mordida": {
   "ext": "webp",
   "h": 96,
@@ -274,11 +329,35 @@ export const ARTE = {
   "n": 1,
   "w": 77
  },
+ "fx_pedra": {
+  "ext": "webp",
+  "h": 83,
+  "n": 1,
+  "w": 96
+ },
+ "fx_pilar": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 91
+ },
+ "fx_pneu": {
+  "ext": "webp",
+  "h": 69,
+  "n": 1,
+  "w": 96
+ },
  "fx_poeira": {
   "ext": "webp",
   "h": 63,
   "n": 1,
   "w": 96
+ },
+ "fx_raio": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 78
  },
  "fx_super_mordida": {
   "ext": "webp",
@@ -297,6 +376,13 @@ export const ARTE = {
   "ext": "webp",
   "h": 150,
   "n": 5,
+  "w": 150
+ },
+ "grilo_anim": {
+  "alt": 128,
+  "ext": "webp",
+  "h": 150,
+  "n": 16,
   "w": 150
  },
  "item_agua_energia": {
@@ -322,6 +408,13 @@ export const ARTE = {
   "h": 85,
   "n": 1,
   "w": 96
+ },
+ "lancador_anim": {
+  "alt": 128,
+  "ext": "webp",
+  "h": 150,
+  "n": 16,
+  "w": 150
  },
  "logo_randiar": {
   "ext": "webp",
@@ -370,6 +463,13 @@ export const ARTE = {
   "w": 150
  },
  "soldado_anim": {
+  "alt": 128,
+  "ext": "webp",
+  "h": 150,
+  "n": 16,
+  "w": 150
+ },
+ "sucateiro_anim": {
   "alt": 128,
   "ext": "webp",
   "h": 150,

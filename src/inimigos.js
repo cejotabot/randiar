@@ -42,11 +42,15 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       // só do chefão
       invul: 0, fase2: false, fase3: false, ativo: false, tiroChefe: 3, salto: 4, noAr: false, noArDesde: 0,
       cargaT: 0, cargaCD: 4, dirCarga: 1, bombaT: 3, invocaT: 5,
+      // robôs novos: grilo (pulaFase 0 anda, 1 agacha, 2 no ar, 3 cansado), lançador, bobina, sucateiro
+      pulaT: rand(1, 2.5), pulaFase: 0, dirSalto: 1, lancaT: rand(1, 2.2), raioT: rand(1.2, 2.4), pneuT: rand(1, 2.4),
       // barrinha de vida (só para quem aguenta mais de 1 golpe e já levou dano)
       draw() {
-        if (cfg.elite) { // coroinha dourada: este robô é de elite
+        if (cfg.elite) { // aura e coroinha dourada: este robô é de elite
           const y = -ch / 2 - 22;
-          drawPolygon({ pts: [vec2(-8, y + 8), vec2(-8, y), vec2(-4, y + 4), vec2(0, y - 2), vec2(4, y + 4), vec2(8, y), vec2(8, y + 8)], color: rgb(255, 215, 60) });
+          if (ARTE.fx_aura) drawSprite({ sprite: "arte-fx_aura", pos: vec2(0, ch / 2 - 2), anchor: "bot", width: cw * 1.9, height: ch * 1.15, opacity: 0.35 + 0.15 * Math.sin(time() * 5) });
+          if (ARTE.fx_coroa) drawSprite({ sprite: "arte-fx_coroa", pos: vec2(0, y + 4), anchor: "center", width: 24, height: 19 });
+          else drawPolygon({ pts: [vec2(-8, y + 8), vec2(-8, y), vec2(-4, y + 4), vec2(0, y - 2), vec2(4, y + 4), vec2(8, y), vec2(8, y + 8)], color: rgb(255, 215, 60) });
         }
         if (this.vidaMax > 1 && this.vida < this.vidaMax && tipo !== "chefe") {
           drawRect({ pos: vec2(-20, -ch / 2 - 14), width: 40, height: 4, color: rgb(40, 0, 0) });
@@ -161,37 +165,82 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       e[g + "T"] = fase === "furia" ? 3 : 2;
     }
   }
+  // desenho de efeito pronto (ARTE.fx_<nome>) se já foi entregue; senão a forma simples que vem em `forma`
+  function fxComp(nome, tam, forma) {
+    const a = ARTE["fx_" + nome];
+    return a ? [sprite("arte-fx_" + nome), scale(tam / Math.max(a.w, a.h)), anchor("center")] : forma;
+  }
+  // MARCA no chão (usada pelas colunas dos chefões e pelo raio da bobina): enche de vermelho até o quadro exato do golpe.
+  // `seguir()` diz onde ela fica; acompanha só a 1ª metade do aviso e trava na 2ª.
+  function criarMarca(yC, seg, seguir, alt = 96, cor = [255, 70, 50]) {
+    const inicio = time();
+    const m = add([pos(seguir(), yC), z(8), {
+      inicio,
+      draw() {
+        const f = Math.min(1, (time() - this.inicio) / seg);
+        if (ARTE.fx_marca) drawSprite({ sprite: "arte-fx_marca", pos: vec2(0, -3), anchor: "center", width: 60, height: 30, opacity: 0.45 + 0.5 * f });
+        drawRect({ pos: vec2(-18, -alt), width: 36, height: alt, fill: false, outline: { width: 2, color: rgb(...cor) }, opacity: 0.5 });
+        drawRect({ pos: vec2(-18, -alt * f), width: 36, height: alt * f, color: rgb(...cor), opacity: 0.25 + 0.35 * f });
+      },
+    }]);
+    m.onUpdate(() => {
+      if (!e.exists() || ctx.saindo) return destroy(m);
+      if (time() - inicio < seg / 2) m.pos.x = seguir();
+    });
+    return m;
+  }
+  // o pilar (ou raio) que sai no lugar da marca: fere por 0,4 s
+  function soltarPilar(m, yC, alt = 96, cor = [255, 120, 60], fx = "pilar") {
+    const x = m.pos.x; destroy(m);
+    const p = add([...fxComp(fx, alt, [rect(36, alt), color(...cor), opacity(0.9)]), pos(x, yC), anchor("bot"), area({ shape: new Rect(vec2(0, -alt / 2), 36, alt) }), z(8), "bala", { dano: 1, doenca: "pane", chance: 0 }]);
+    faiscas(x, yC - 8, cor, 6);
+    efeito(fx === "raio" ? "fx_choque" : "fx_impacto", x, yC - 14, fx === "raio" ? 64 : 72, 0.35);
+    wait(0.4, () => p.exists() && destroy(p));
+  }
   // COLUNAS: marcas no chão seguem o cachorro na 1ª metade do aviso, travam na 2ª e viram pilares no quadro exato do golpe
   function colunas() {
     if (e.avisando) return;
-    const yC = (ctx.H - 1) * T, seg = AVISO_GOLPE_NOVO, inicio = time(), alt = 96;
+    const yC = (ctx.H - 1) * T, seg = AVISO_GOLPE_NOVO;
     const offs = e.fase3 ? [-150, -50, 50, 150] : [-100, 0, 100];
-    const marcas = offs.map((off) => {
-      const m = add([pos(clamp(ctx.jogador.pos.x + off, 40, ctx.largura - 40), yC), z(8), {
-        deslocamento: off, inicio,
-        draw() {
-          const f = Math.min(1, (time() - this.inicio) / seg);
-          drawRect({ pos: vec2(-18, -alt), width: 36, height: alt, fill: false, outline: { width: 2, color: rgb(255, 90, 60) }, opacity: 0.5 });
-          drawRect({ pos: vec2(-18, -alt * f), width: 36, height: alt * f, color: rgb(255, 70, 50), opacity: 0.25 + 0.35 * f });
-        },
-      }]);
-      m.onUpdate(() => {
-        if (!e.exists() || ctx.saindo) return destroy(m);
-        if (time() - inicio < seg / 2) m.pos.x = clamp(ctx.jogador.pos.x + m.deslocamento, 40, ctx.largura - 40); // acompanha só a 1ª metade
-      });
-      return m;
-    });
+    const marcas = offs.map((off) => criarMarca(yC, seg, () => clamp(ctx.jogador.pos.x + off, 40, ctx.largura - 40)));
     avisar(() => {
       if (ctx.saindo) return;
       tocar("onda"); shake(5);
-      for (const m of marcas) {
-        const x = m.pos.x; destroy(m);
-        const p = add([rect(36, alt), pos(x, yC), anchor("bot"), color(255, 120, 60), opacity(0.9), area(), z(8), "bala", { dano: 1, doenca: "pane", chance: 0 }]);
-        faiscas(x, yC - 8, [255, 170, 60], 6);
-        wait(0.4, () => p.exists() && destroy(p));
-      }
+      for (const m of marcas) soltarPilar(m, yC);
     }, seg);
     e.golpeNovo = "colunas";
+  }
+  // ---------- ROBÔS NOVOS ----------
+  // BOBINA (Cidade): marca o chão onde o cachorro está e, 0,7 s depois, cai um raio ali
+  function raioDaBobina() {
+    if (e.avisando) return;
+    const yC = e.pos.y + ch / 2, seg = 0.7;
+    const m = criarMarca(yC, seg, () => clamp(ctx.jogador.pos.x, 40, ctx.largura - 40), 90, [110, 190, 255]);
+    avisar(() => { if (ctx.saindo) return destroy(m); tocar("onda"); soltarPilar(m, yC, 90, [140, 210, 255], "raio"); }, seg);
+  }
+  // LANÇADOR (Montanha): pedra em arco que cai onde o cachorro estava quando ela saiu (dá para andar para o lado)
+  function jogarPedra() {
+    const j = ctx.jogador, d = Math.sign(j.pos.x - e.pos.x) || e.dir, voo = 0.91;
+    const vx = clamp((j.pos.x - e.pos.x) / voo, -300, 300), nasceu = time();
+    const b = add([...fxComp("pedra", 22, [circle(9), color(150, 150, 160), outline(2, rgb(50, 50, 60))]), pos(e.pos.x + d * 14, e.pos.y - ch / 2), anchor("center"), area({ shape: new Rect(vec2(0, 0), 16, 16) }), "bala", { dano: 1, doenca: "pane", chance: 0, vy: -420 }]);
+    tocar("tiro");
+    b.onUpdate(() => {
+      b.vy += 920 * dt(); b.pos.x += vx * dt(); b.pos.y += b.vy * dt();
+      if ((b.vy > 0 && ctx.solidoEm(b.pos.x, b.pos.y + 8)) || (time() - nasceu > 0.15 && ctx.solidoEm(b.pos.x, b.pos.y))) { faiscas(b.pos.x, b.pos.y, [190, 190, 200], 6); tocar("acerto"); destroy(b); }
+    });
+    wait(3, () => b.exists() && destroy(b));
+  }
+  // SUCATEIRO (Ferro-velho): o pneu rola pelo chão, bate na parede e volta uma vez, e some. Pule por cima!
+  function jogarPneu() {
+    let dir = Math.sign(ctx.jogador.pos.x - e.pos.x) || e.dir, batidas = 0;
+    const p = add([...fxComp("pneu", 30, [circle(13), color(35, 35, 40), outline(3, rgb(130, 95, 60))]), rotate(0), pos(e.pos.x + dir * 24, e.pos.y + ch / 2 - 14), anchor("center"), area({ shape: new Rect(vec2(0, 0), 24, 24) }), "bala", { dano: 1, doenca: "ferrugem", chance: 0.2 }]);
+    tocar("tiro");
+    p.onUpdate(() => {
+      p.move(dir * 170, 0); p.angle += dir * 420 * dt();
+      if (ctx.solidoEm(p.pos.x + dir * 15, p.pos.y)) { dir = -dir; if (++batidas > 1) return destroy(p); }
+      if (!ctx.solidoEm(p.pos.x, p.pos.y + 18)) destroy(p); // caiu da beirada
+    });
+    wait(5, () => p.exists() && destroy(p));
   }
   // ANEL: um círculo cresce em volta do chefão e, no quadro exato do golpe, saem tiros para todos os lados
   function anel() {
@@ -200,7 +249,9 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     const aro = add([pos(e.pos), z(8), {
       draw() {
         const f = Math.min(1, (time() - inicio) / seg);
-        drawCircle({ radius: 20 + 60 * f, fill: false, outline: { width: 2 + 3 * f, color: rgb(255, 90, 60) }, opacity: 0.4 + 0.5 * f });
+        const raio = 20 + 60 * f;
+        if (ARTE.fx_aro) drawSprite({ sprite: "arte-fx_aro", pos: vec2(0, 0), anchor: "center", width: raio * 2, height: raio * 2, opacity: 0.4 + 0.55 * f });
+        else drawCircle({ radius: raio, fill: false, outline: { width: 2 + 3 * f, color: rgb(255, 90, 60) }, opacity: 0.4 + 0.5 * f });
       },
     }]);
     aro.onUpdate(() => { if (!e.exists() || ctx.saindo) return destroy(aro); aro.pos = vec2(e.pos.x, e.pos.y); });
@@ -211,7 +262,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       const giro = e.fase3 ? Math.PI / n : 0;
       for (let i = 0; i < n; i++) {
         const ang = giro + (i * 2 * Math.PI) / n, vx = Math.cos(ang) * 150, vy = Math.sin(ang) * 150;
-        const bala = add([circle(7), pos(e.pos.x, e.pos.y), anchor("center"), color(255, 110, 60), area(), "bala", { dano: 1, doenca: "pane", chance: 0 }]);
+        const bala = add([...fxComp("bola", 34, [circle(7), anchor("center"), color(255, 110, 60)]), rotate((ang * 180) / Math.PI), pos(e.pos.x, e.pos.y), area({ shape: new Rect(vec2(0, 0), 14, 14) }), "bala", { dano: 1, doenca: "pane", chance: 0 }]);
         bala.onUpdate(() => bala.move(vx, vy));
         bala.onCollide("chao", () => destroy(bala));
         wait(2.2, () => bala.exists() && destroy(bala));
@@ -474,6 +525,35 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       e.viraT -= dt();
       if (e.viraT <= 0) { e.olhar = Math.sign(dx) || e.olhar; e.viraT = 1.3; }
     }
+    // ---- robôs novos ----
+    if (tipo === "grilo") { // anda, agacha (avisa 0,5 s), salta em arco na direção do cachorro e fica cansado 1,1 s (hora de morder!)
+      e.pulaT -= dt();
+      if (e.pulaFase === 0) {
+        if (e.pulaT <= 0 && e.isGrounded() && Math.abs(dx) < 320 && dy < 140) { e.pulaFase = 1; e.pulaT = 0.5; e.dir = Math.sign(dx) || e.dir; e.atqT = 0.5; }
+      } else if (e.pulaFase === 1) {
+        vel = 0; visual.color = Math.floor(time() * 16) % 2 ? rgb(255, 255, 140) : corBase;
+        if (e.pulaT <= 0) { visual.color = corBase; e.dirSalto = Math.sign(ctx.jogador.pos.x - e.pos.x) || e.dir; if (e.isGrounded()) e.jump(500); e.pulaFase = 2; e.pulaT = 0.25; tocar("pulo"); }
+      } else if (e.pulaFase === 2) {
+        e.dir = e.dirSalto; vel = 250;
+        if (e.pulaT <= 0 && e.isGrounded()) { e.pulaFase = 3; e.pulaT = 1.1; shake(2); faiscas(e.pos.x, e.pos.y + ch / 2, [190, 170, 120], 4); efeito("fx_impacto", e.pos.x, e.pos.y + ch / 2 - 8, 56, 0.3); }
+      } else {
+        vel = 0; visual.color = Math.floor(time() * 6) % 2 ? rgb(190, 190, 200) : corBase; // cansado
+        if (e.pulaT <= 0) { visual.color = corBase; e.pulaFase = 0; e.pulaT = rand(1.6, 2.6); }
+      }
+    }
+    if (tipo === "lancador") {
+      e.lancaT -= dt();
+      if (e.lancaT <= 0 && !e.avisando && Math.abs(dx) > 90 && Math.abs(dx) < 430 && dy < 220) { e.lancaT = 2.8; e.dir = Math.sign(dx) || e.dir; avisar(jogarPedra, 0.6); }
+    }
+    if (tipo === "bobina") {
+      e.raioT -= dt();
+      if (e.raioT <= 0 && !e.avisando && Math.abs(dx) < 380 && dy < 70) { e.raioT = 3.2; e.dir = Math.sign(dx) || e.dir; raioDaBobina(); }
+    }
+    if (tipo === "sucateiro") {
+      e.pneuT -= dt();
+      if (e.pneuT <= 0 && !e.avisando && Math.abs(dx) > 100 && Math.abs(dx) < 420 && dy < 70) { e.pneuT = 3.4; e.dir = Math.sign(dx) || e.dir; avisar(jogarPneu, 0.6); }
+    }
+    if (e.avisando && tipo !== "chefe") vel = 0; // quem está avisando um golpe fica parado
     if (tipo === "sujao") {
       e.gosmaT -= dt();
       if (e.gosmaT <= 0 && e.isGrounded()) { e.gosmaT = 2.8; e.atqT = 0.3; criarGosma(e.pos.x, e.pos.y + ch / 2); }
@@ -560,7 +640,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
 
     if (tipo === "chefe" && e.noAr) vel = Math.max(vel, 90); // no pulo ele se joga para cima do jogador
     // não anda para fora da beirada (plataformas): vira ou, se estiver perseguindo, para
-    if (tipo !== "chefe" && !(tipo === "rolo" && e.rolando > 0) && vel > 0 && e.isGrounded() && !ctx.solidoEm(e.pos.x + e.dir * (cw / 2 + 6), e.pos.y + ch / 2 + 6)) {
+    if (tipo !== "chefe" && !(tipo === "rolo" && e.rolando > 0) && !(tipo === "grilo" && e.pulaFase === 2) && vel > 0 && e.isGrounded() && !ctx.solidoEm(e.pos.x + e.dir * (cw / 2 + 6), e.pos.y + ch / 2 + 6)) {
       if (e.alerta > 0) vel = 0; else e.dir = -e.dir;
     }
     e.move(e.dir * vel, 0);

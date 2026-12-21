@@ -115,7 +115,7 @@ export function animacoesDe(nome, quadros) {
   if (nome.endsWith("_anim2")) return ANIM_CAO2;
   if (nome.startsWith("chefe_")) return ANIM_CHEFE;
   if (nome === "gato_anim") return ANIM_GATO;
-  if (["sentinela", "soldado", "bruto", "drone", "torreta", "rolo", "escudo", "escavador", "sujao"].some((r) => nome === r + "_anim")) {
+  if (["sentinela", "soldado", "bruto", "drone", "torreta", "rolo", "escudo", "escavador", "sujao", "grilo", "lancador", "bobina", "sucateiro"].some((r) => nome === r + "_anim")) {
     return { ...ANIM_ROBO, ...(ANIM_ROBO_EXTRA[nome] || {}) };
   }
   return { todos: { from: 0, to: Math.max(0, quadros - 1), loop: true, speed: 8 } };
@@ -174,7 +174,13 @@ export const ROBOS = {
   escudo: { alt: 48, caixa: [26, 44], vel: 40, vida: 3, dano: 1, moedas: 8, coracao: 0.15, imagem: "soldado", cor: [120, 200, 120] },     // escudo na frente: ataque por trás ou super mordida
   escavador: { alt: 40, caixa: [34, 30], vel: 50, vida: 3, dano: 1, moedas: 7, coracao: 0.1, imagem: "bruto", cor: [190, 140, 90] },       // sai do chão de surpresa
   sujao: { alt: 46, caixa: [28, 42], vel: 35, vida: 3, dano: 1, moedas: 7, coracao: 0.1, imagem: "soldado", cor: [150, 220, 80] },        // deixa poças de gosma (ferrugem)
+  // ----- robôs novos dos 4 mundos que só tinham 4 tipos (letra no mapa: J grilo, M lançador, W bobina, X sucateiro) -----
+  grilo: { alt: 36, caixa: [30, 26], vel: 35, vida: 3, dano: 1, moedas: 6, coracao: 0.1, imagem: "sentinela", cor: [140, 230, 90] },        // Floresta: agacha, salta em arco e fica cansado ao pousar
+  lancador: { alt: 52, caixa: [34, 46], vel: 18, vida: 4, dano: 1, moedas: 9, coracao: 0.15, imagem: "bruto", cor: [150, 175, 215] },      // Montanha: joga pedras em arco (avisa levantando o braço)
+  bobina: { alt: 50, caixa: [26, 46], vel: 0, vida: 4, dano: 1, moedas: 9, coracao: 0.15, imagem: "soldado", cor: [110, 190, 255] },       // Cidade: parada; marca o chão e cai um raio onde o cachorro estava
+  sucateiro: { alt: 48, caixa: [30, 44], vel: 28, vida: 4, dano: 1, moedas: 9, coracao: 0.15, imagem: "bruto", cor: [205, 140, 90] },     // Ferro-velho: arremessa pneus que rolam pelo chão (pule!)
 };
+export const LETRA_ROBO_NOVO = { J: "grilo", M: "lancador", W: "bobina", X: "sucateiro" };
 
 // GOLPES NOVOS DOS CHEFÕES (uma tabela só): o que cada chefão aprende na FÚRIA (metade da vida) e no FRENESI (último terço).
 //   colunas = 3 marcas no chão perto do cachorro enchem de vermelho e viram pilares (4 no frenesi): ande para fora da marca

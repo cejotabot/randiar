@@ -1,5 +1,5 @@
 // MONTAR A SALA: lê o desenho em letras (mundo.js) e cria chão, espinhos, inimigos, itens, portas...
-import { T, LARGURA, LETRA_ELITE } from "./config.js";
+import { T, LARGURA, LETRA_ELITE, LETRA_ROBO_NOVO } from "./config.js";
 import { jogo, sessao } from "./estado.js";
 import { faseAtual } from "./fases.js";
 import { criarInimigo } from "./inimigos.js";
@@ -7,7 +7,7 @@ import { criarItem, criarCasinha, criarLoja } from "./objetos.js";
 import { SOLIDOS, ritmoEspinho } from "./terreno.js";
 
 // letra do mapa -> robô
-const LETRA_ROBO = { E: "soldado", S: "sentinela", B: "bruto", D: "drone", T: "torreta", R: "rolo", P: "escudo", G: "escavador", U: "sujao" };
+const LETRA_ROBO = { E: "soldado", S: "sentinela", B: "bruto", D: "drone", T: "torreta", R: "rolo", P: "escudo", G: "escavador", U: "sujao", ...LETRA_ROBO_NOVO };
 
 export function criarMapa(ctx) {
   const { id, sala, estilo, celulas, W, H } = ctx;

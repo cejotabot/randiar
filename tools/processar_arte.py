@@ -26,6 +26,7 @@ MANIFESTO = os.path.join(RAIZ, "src", "arte.js")
 QUADROS = {
     "sentinela_anim": 16, "soldado_anim": 16, "bruto_anim": 16, "sentinela_pulo": 2,
     "rottweiler_anim2": 23, "beagle_anim2": 23, "pastor_anim2": 23,
+    "grilo_anim": 16, "lancador_anim": 16, "bobina_anim": 16, "sucateiro_anim": 16,
     "drone_anim": 16, "torreta_anim": 16, "rolo_anim": 17, "escudo_anim": 18, "escavador_anim": 20, "sujao_anim": 16,
     "chefe_bruto_anim": 25, "chefe_aranha_anim": 25, "chefe_zepelim_anim": 25, "chefe_cerebro_anim": 25, "chefe_rei_anim": 25,
     "gato_anim": 5, "alavanca_anim": 2, "botao_chao_anim": 2, "lava_anim": 4, "parede_rachada_quebra_anim": 4, "bomba_explosao": 4,

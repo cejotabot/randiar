@@ -72,6 +72,13 @@ for (const k of Object.keys(CHEFES)) {
   if (!g.furia.length) aviso(k, "não aprende nada na fúria");
   for (const x of [...g.furia, ...g.frenesi]) if (!["colunas", "anel"].includes(x)) aviso(k, "golpe desconhecido:", x);
 }
+const { ROBOS, animacoesDe, LETRA_ROBO_NOVO } = await import("../src/config.js");
+for (const t of Object.keys(ROBOS)) { // todo robô com folha de 16 quadros precisa das animações de robô (senão o Kaplay de verdade quebra ao tocar "parado")
+  if (t === "chefe") continue;
+  const a = animacoesDe(t + "_anim", 16);
+  if (!a.parado || !a.atacar || !a.morrer) aviso(t, "sem animações de robô em animacoesDe (config.js)");
+}
+for (const t of Object.values(LETRA_ROBO_NOVO)) if (!ROBOS[t]) aviso("LETRA_ROBO_NOVO aponta para robô que não existe:", t);
 console.log("CHEFÕES:", tabela.join(" | "));
 console.log(ok ? "EQUILÍBRIO: tudo certo" : "EQUILÍBRIO: veja acima");
 process.exit(ok ? 0 : 1);

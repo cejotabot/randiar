@@ -113,7 +113,7 @@ passo("frames 1", () => E.tick(120));
 
 // entra em cada sala por cada entrada possível e roda alguns quadros
 const { SALAS } = await import("./src/mundo.js");
-const { GOLPES_NOVOS } = await import("./src/config.js");
+const { GOLPES_NOVOS, LETRA_ROBO_NOVO } = await import("./src/config.js");
 Object.assign(SALAS, (await import("./src/preview.js")).SALAS_PREVIEW); // (as salas do ?preview também rodam)
 for (const [id, s] of Object.entries(SALAS)) {
   const entradas = ["@", "H", ...Object.keys(s.portas)];
@@ -355,6 +355,25 @@ for (const [idSala, sl] of Object.entries(SALAS)) {
     E.tick(60);
   });
 }
+// robôs novos dos 4 mundos: cada um faz o que promete perto do cachorro (grilo salta; lançador, bobina e sucateiro soltam algo)
+for (const [letra, tipo] of Object.entries(LETRA_ROBO_NOVO)) passo(`robô novo: ${tipo}`, () => {
+  const jogo = G.moleques.jogo;
+  const idSala = Object.keys(SALAS).find((k) => SALAS[k].mapa.some((l) => l.includes(letra)));
+  if (!idSala) throw new Error("nenhuma sala tem a letra " + letra);
+  G.go("sala", { id: idSala, entrada: "1" }); E.tick(10);
+  const r = G.get("inimigo").find((o) => o.tipo === tipo); if (!r) throw new Error("o robô não apareceu");
+  const j = G.get("jogador")[0]; jogo.buffEscudo = 99;
+  let fez = false;
+  for (let i = 0; i < 420 && !fez; i++) {
+    j.pos.x = r.pos.x - 160; j.pos.y = r.pos.y; E.tick(1);
+    // a prova é o relógio do PRÓPRIO robô (ele zera o relógio quando faz o golpe); uma bala qualquer da sala não vale
+    fez = tipo === "grilo" ? r.pulaFase >= 2 : tipo === "lancador" ? r.lancaT > 2 : tipo === "bobina" ? r.raioT > 3 : r.pneuT > 3;
+  }
+  if (!fez) throw new Error("não fez o golpe dele em 7 s perto do cachorro");
+  E.tick(240); // deixa o golpe acabar sem erro
+  r.tomarDano(99, 1, true); E.tick(120);                       // morre (também no meio de um aviso) e nada fica sobrando
+  if (G.get("inimigo").some((o) => o.tipo === tipo && o.exists())) throw new Error("o robô não morreu");
+});
 // todos os chefões: lutam (ataques sem erro), caem, abrem a saída; só o da torre acaba o jogo
 for (const [idSala, sl] of Object.entries(SALAS)) {
   if (!sl.chefe || sl.final || sl.chefe.startsWith("mini_")) continue;
