@@ -43,6 +43,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       invul: 0, fase2: false, fase3: false, ativo: false, tiroChefe: 3, salto: 4, noAr: false, noArDesde: 0,
       cargaT: 0, cargaCD: 4, dirCarga: 1, bombaT: 3, invocaT: 5,
       // robôs novos: grilo (pulaFase 0 anda, 1 agacha, 2 no ar, 3 cansado), lançador, bobina, sucateiro
+      elite: !!cfg.elite, segundoPulo: false,
       pulaT: rand(1, 2.5), pulaFase: 0, dirSalto: 1, lancaT: rand(1, 2.2), raioT: rand(1.2, 2.4), pneuT: rand(1, 2.4),
       // barrinha de vida (só para quem aguenta mais de 1 golpe e já levou dano)
       draw() {
@@ -215,13 +216,15 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
   function raioDaBobina() {
     if (e.avisando) return;
     const yC = e.pos.y + ch / 2, seg = 0.7;
-    const m = criarMarca(yC, seg, () => clamp(ctx.jogador.pos.x, 40, ctx.largura - 40), 90, [110, 190, 255]);
-    avisar(() => { if (ctx.saindo) return destroy(m); tocar("onda"); soltarPilar(m, yC, 90, [140, 210, 255], "raio"); }, seg);
+    const marcas = (cfg.elite ? [-100, 0, 100] : [0]).map((off) => criarMarca(yC, seg, () => clamp(ctx.jogador.pos.x + off, 40, ctx.largura - 40), 90, [110, 190, 255])); // elite: 3 raios
+    avisar(() => { if (ctx.saindo) return marcas.forEach((m) => destroy(m)); tocar("onda"); marcas.forEach((m) => soltarPilar(m, yC, 90, [140, 210, 255], "raio")); }, seg);
   }
   // LANÇADOR (Montanha): pedra em arco que cai onde o cachorro estava quando ela saiu (dá para andar para o lado)
   function jogarPedra() {
     const j = ctx.jogador, d = Math.sign(j.pos.x - e.pos.x) || e.dir, voo = 0.91;
-    const vx = clamp((j.pos.x - e.pos.x) / voo, -300, 300), nasceu = time();
+    const vx0 = clamp((j.pos.x - e.pos.x) / voo, -300, 300), nasceu = time();
+    for (const mult of cfg.elite ? [0.65, 1, 1.35] : [1]) { // elite: 3 pedras, uma curta, uma certeira, uma longa
+    const vx = vx0 * mult;
     const b = add([...fxComp("pedra", 22, [circle(9), color(150, 150, 160), outline(2, rgb(50, 50, 60))]), pos(e.pos.x + d * 14, e.pos.y - ch / 2), anchor("center"), area({ shape: new Rect(vec2(0, 0), 16, 16) }), "bala", { dano: 1, doenca: "pane", chance: 0, vy: -420 }]);
     tocar("tiro");
     b.onUpdate(() => {
@@ -229,10 +232,16 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       if ((b.vy > 0 && ctx.solidoEm(b.pos.x, b.pos.y + 8)) || (time() - nasceu > 0.15 && ctx.solidoEm(b.pos.x, b.pos.y))) { faiscas(b.pos.x, b.pos.y, [190, 190, 200], 6); tocar("acerto"); destroy(b); }
     });
     wait(3, () => b.exists() && destroy(b));
+    }
   }
   // SUCATEIRO (Ferro-velho): o pneu rola pelo chão, bate na parede e volta uma vez, e some. Pule por cima!
-  function jogarPneu() {
-    let dir = Math.sign(ctx.jogador.pos.x - e.pos.x) || e.dir, batidas = 0;
+  function jogarPneus() {
+    const d = Math.sign(ctx.jogador.pos.x - e.pos.x) || e.dir;
+    jogarPneu(d);
+    if (cfg.elite) jogarPneu(-d); // elite: um pneu para cada lado
+  }
+  function jogarPneu(sentido) {
+    let dir = sentido, batidas = 0;
     const p = add([...fxComp("pneu", 30, [circle(13), color(35, 35, 40), outline(3, rgb(130, 95, 60))]), rotate(0), pos(e.pos.x + dir * 24, e.pos.y + ch / 2 - 14), anchor("center"), area({ shape: new Rect(vec2(0, 0), 24, 24) }), "bala", { dano: 1, doenca: "ferrugem", chance: 0.2 }]);
     tocar("tiro");
     p.onUpdate(() => {
@@ -512,11 +521,11 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
         vel = 230; e.dir = e.dirRolo;
         if (ctx.solidoEm(e.pos.x + e.dir * (cw / 2 + 4), e.pos.y)) { e.dirRolo = -e.dirRolo; e.dir = e.dirRolo; }
         if (!arte) visual.angle += e.dir * 900 * dt();
-        if (e.rolando <= 0) { e.descanso = 1.6; visual.angle = 0; }
+        if (e.rolando <= 0) { e.descanso = cfg.elite ? 1.2 : 1.6; visual.angle = 0; }
       } else if (e.preparo > 0) {     // treme antes de rolar (hora de pular!)
         e.preparo -= dt(); vel = 0;
         visual.angle = Math.sin(time() * 60) * 6;
-        if (e.preparo <= 0) { e.rolando = 1.5; e.dirRolo = Math.sign(dx) || e.dir; visual.angle = 0; }
+        if (e.preparo <= 0) { e.rolando = cfg.elite ? 2.3 : 1.5; e.dirRolo = Math.sign(dx) || e.dir; visual.angle = 0; }
       } else if (e.descanso <= 0 && Math.abs(dx) < 260 && dy < 60) {
         e.preparo = 0.5; e.atqT = 0.5; e.dir = Math.sign(dx) || e.dir;
       }
@@ -535,7 +544,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
         if (e.pulaT <= 0) { visual.color = corBase; e.dirSalto = Math.sign(ctx.jogador.pos.x - e.pos.x) || e.dir; if (e.isGrounded()) e.jump(500); e.pulaFase = 2; e.pulaT = 0.25; tocar("pulo"); }
       } else if (e.pulaFase === 2) {
         e.dir = e.dirSalto; vel = 250;
-        if (e.pulaT <= 0 && e.isGrounded()) { e.pulaFase = 3; e.pulaT = 1.1; shake(2); faiscas(e.pos.x, e.pos.y + ch / 2, [190, 170, 120], 4); efeito("fx_impacto", e.pos.x, e.pos.y + ch / 2 - 8, 56, 0.3); }
+        if (e.pulaT <= 0 && e.isGrounded()) { if (cfg.elite && !e.segundoPulo) { e.segundoPulo = true; e.pulaFase = 1; e.pulaT = 0.3; } else { e.segundoPulo = false; e.pulaFase = 3; e.pulaT = 1.1; } shake(2); faiscas(e.pos.x, e.pos.y + ch / 2, [190, 170, 120], 4); efeito("fx_impacto", e.pos.x, e.pos.y + ch / 2 - 8, 56, 0.3); }
       } else {
         vel = 0; visual.color = Math.floor(time() * 6) % 2 ? rgb(190, 190, 200) : corBase; // cansado
         if (e.pulaT <= 0) { visual.color = corBase; e.pulaFase = 0; e.pulaT = rand(1.6, 2.6); }
@@ -551,7 +560,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     }
     if (tipo === "sucateiro") {
       e.pneuT -= dt();
-      if (e.pneuT <= 0 && !e.avisando && Math.abs(dx) > 100 && Math.abs(dx) < 420 && dy < 70) { e.pneuT = 3.4; e.dir = Math.sign(dx) || e.dir; avisar(jogarPneu, 0.6); }
+      if (e.pneuT <= 0 && !e.avisando && Math.abs(dx) > 100 && Math.abs(dx) < 420 && dy < 70) { e.pneuT = 3.4; e.dir = Math.sign(dx) || e.dir; avisar(jogarPneus, 0.6); }
     }
     if (e.avisando && tipo !== "chefe") vel = 0; // quem está avisando um golpe fica parado
     if (tipo === "sujao") {
@@ -628,7 +637,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
           if (!e.punho || !e.punho.exists()) socar();
         }
         if (e.soco <= 0) {
-          e.esperaSoco = 1.8;
+          e.esperaSoco = cfg.elite ? 1.1 : 1.8;
           if (e.punho) destroy(e.punho);
           e.punho = null;
         }

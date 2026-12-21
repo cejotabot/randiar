@@ -79,6 +79,18 @@ for (const t of Object.keys(ROBOS)) { // todo robô com folha de 16 quadros prec
   if (!a.parado || !a.atacar || !a.morrer) aviso(t, "sem animações de robô em animacoesDe (config.js)");
 }
 for (const t of Object.values(LETRA_ROBO_NOVO)) if (!ROBOS[t]) aviso("LETRA_ROBO_NOVO aponta para robô que não existe:", t);
+{ // elites: todo mundo tem pelo menos 1, e nenhum fica na 1ª sala do mundo
+  const { LETRA_ELITE } = await import("../src/config.js");
+  const pLetras = Object.keys(LETRA_ELITE), cont = {}, primeira = {};
+  for (const [id, sl] of Object.entries(SALAS)) {
+    if (!sl.secreta && !sl.chefe && !sl.final && id !== "vila") primeira[sl.regiao] ??= id;
+    const n = sl.mapa.join("").split("").filter((ch) => pLetras.includes(ch)).length;
+    cont[sl.regiao] = (cont[sl.regiao] || 0) + n;
+    if (n && primeira[sl.regiao] === id) aviso(id, "tem elite na 1ª sala do mundo");
+  }
+  for (const m of ORDEM_MUNDOS) if (!cont[m]) aviso(m, "sem nenhum robô de elite");
+  console.log("ELITES por mundo:", ORDEM_MUNDOS.map((m) => m + " " + (cont[m] || 0)).join(", "));
+}
 console.log("CHEFÕES:", tabela.join(" | "));
 console.log(ok ? "EQUILÍBRIO: tudo certo" : "EQUILÍBRIO: veja acima");
 process.exit(ok ? 0 : 1);

@@ -211,7 +211,9 @@ export const CORACAO_DROP = 0.7;
 // ROBÔS DE ELITE (letras Q e N no mapa): o robô de sempre, mas dourado, com coroa, mais forte e que recompensa mais.
 //   Q = capitão (soldado elite: atira mais rápido)   N = blindado (escudo elite)
 export const ELITE = { vida: 2.5, dano: 2, vel: 1.15, tamanho: 1.2, moedas: 3, coracao: 0.5, cor: [255, 215, 110] };
-export const LETRA_ELITE = { Q: "soldado", N: "escudo" };
+// (mais elites: F grilo, A lançador, O bobina, Z sucateiro, K bruto, Y rolo; o elite de cada um faz algo a mais)
+//   grilo elite: 2 saltos seguidos   lançador: 3 pedras   bobina: 3 raios   sucateiro: 2 pneus (um para cada lado)   bruto: soco mais seguido   rolo: rola mais e descansa menos
+export const LETRA_ELITE = { Q: "soldado", N: "escudo", F: "grilo", A: "lancador", O: "bobina", Z: "sucateiro", K: "bruto", Y: "rolo" };
 
 // ---------- CHEFÕES ----------
 // Um por mundo (a sala do chefão diz qual com `chefe: "nome"` em mundo.js). Tudo que não for dito vale o do ROBOS.chefe.

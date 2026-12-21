@@ -113,7 +113,7 @@ passo("frames 1", () => E.tick(120));
 
 // entra em cada sala por cada entrada possível e roda alguns quadros
 const { SALAS } = await import("./src/mundo.js");
-const { GOLPES_NOVOS, LETRA_ROBO_NOVO } = await import("./src/config.js");
+const { GOLPES_NOVOS, LETRA_ROBO_NOVO, LETRA_ELITE, ROBOS } = await import("./src/config.js");
 Object.assign(SALAS, (await import("./src/preview.js")).SALAS_PREVIEW); // (as salas do ?preview também rodam)
 for (const [id, s] of Object.entries(SALAS)) {
   const entradas = ["@", "H", ...Object.keys(s.portas)];
@@ -373,6 +373,31 @@ for (const [letra, tipo] of Object.entries(LETRA_ROBO_NOVO)) passo(`robô novo: 
   E.tick(240); // deixa o golpe acabar sem erro
   r.tomarDano(99, 1, true); E.tick(120);                       // morre (também no meio de um aviso) e nada fica sobrando
   if (G.get("inimigo").some((o) => o.tipo === tipo && o.exists())) throw new Error("o robô não morreu");
+});
+// robôs de elite: existem, são mais fortes e fazem o golpe a mais (2 saltos / 3 pedras / 3 raios / 2 pneus)
+for (const [letra, tipo] of Object.entries(LETRA_ELITE)) passo(`elite ${letra}: ${tipo}`, () => {
+  const jogo = G.moleques.jogo;
+  const idSala = Object.keys(SALAS).find((k) => SALAS[k].mapa.some((l) => l.includes(letra)));
+  if (!idSala) throw new Error("nenhuma sala tem a letra " + letra);
+  G.go("sala", { id: idSala, entrada: Object.keys(SALAS[idSala].portas)[0] }); E.tick(10);
+  const r = G.get("inimigo").find((o) => o.tipo === tipo && o.elite); if (!r) throw new Error("o elite não apareceu");
+  if (r.vidaMax <= ROBOS[tipo].vida * 2 || r.dano < 2) throw new Error(`elite fraco: vida ${r.vidaMax}, dano ${r.dano}`);
+  const esperado = { grilo: 2, lancador: 3, bobina: 3, sucateiro: 2 }[tipo];
+  if (!esperado) return;
+  G.get("inimigo").filter((o) => o !== r).forEach((o) => G.destroy(o)); // sem os outros robôs, só este elite faz golpes
+  const j = G.get("jogador")[0]; jogo.buffEscudo = 99;
+  // prova: o grilo elite salta DUAS vezes coladas (menos de 1,5 s entre os saltos; o comum espera uns 3 s) e os outros soltam
+  // tudo de uma vez (3 pedras, 3 raios, 2 pneus nascem no MESMO quadro; o comum solta 1 por vez)
+  let nascidasJuntas = 0, antesBalas = 0, ultimoSalto = -99, saltosColados = 0, antes = 0;
+  for (let i = 0; i < 700; i++) {
+    j.pos.x = r.pos.x - 160; j.pos.y = r.pos.y; E.tick(1);
+    const n = G.get("bala").length; nascidasJuntas = Math.max(nascidasJuntas, n - antesBalas); antesBalas = n;
+    const no = r.pulaFase === 2 ? 1 : 0;
+    if (no && !antes) { if (G.time() - ultimoSalto < 1.5) saltosColados++; ultimoSalto = G.time(); }
+    antes = no;
+  }
+  const fez = tipo === "grilo" ? saltosColados >= 1 : nascidasJuntas >= esperado;
+  if (!fez) throw new Error(`o elite não fez o golpe a mais (saltos colados ${saltosColados}, nascidas juntas ${nascidasJuntas}, esperado ${esperado})`);
 });
 // todos os chefões: lutam (ataques sem erro), caem, abrem a saída; só o da torre acaba o jogo
 for (const [idSala, sl] of Object.entries(SALAS)) {

@@ -731,7 +731,7 @@ export function criarJogador(ctx) {
       if (e.exists()) numeroFlutuante(e.pos.x, topo - 10, "PISÃO!", [255, 230, 120]);
       return;
     }
-    machucar(e.dano + bonusDano(), e.pos.x);
+    machucar(e.dano + (e.elite ? 0 : bonusDano()), e.pos.x); // (elite já bate com 2: não soma o bônus do mundo, senão seriam 3 corações)
   });
   jogador.onCollide("gosma", () => adoecer("ferrugem")); // poça de gosma do robô sujão
   jogador.onCollideUpdate("espinho", () => machucar(1, jogador.pos.x - jogador.dir));
