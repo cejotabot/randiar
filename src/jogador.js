@@ -7,7 +7,7 @@
 import {
   T, VEL, FORCA_PULO, COYOTE, BUFFER_PULO, DASH_VEL, DASH_DUR, DASH_ESPERA, DESLIZE_VEL, DESLIZE_DUR,
   CAIXA_W, CAIXA_H, CAIXA_BAIXO, ANIM_CAO, ARTE_OLHA_ESQUERDA, FOME_POR_GOLPE, FOME_SUPER, SUPER_SEGURAR, DOENCA_DURACAO, DOENCAS,
-  LARGURA, ALTURA, JEITOS, DIFICULDADES,
+  LARGURA, ALTURA, JEITOS, DIFICULDADES, BONUS_DANO_MUNDO,
 } from "./config.js";
 import { jogo, usando, sessao, salvar, temMelhoria } from "./estado.js";
 import { tocar } from "./sons.js";
@@ -268,6 +268,7 @@ export function criarJogador(ctx) {
   }
 
   // ---------- DANO E MORTE ----------
+  const bonusDano = () => BONUS_DANO_MUNDO[ctx.sala.regiao] || 0; // robôs batem mais forte nos mundos do fim
   // deX = de que lado veio o golpe (o cachorro é empurrado para o lado contrário)
   function machucar(dano = 1, deX = jogador.pos.x) {
     if (p.invencivel > 0 || p.dashT > 0 || ctx.saindo || jogo.buffEscudo > 0) return false;
@@ -323,17 +324,19 @@ export function criarJogador(ctx) {
     // 3 desmaios na mesma sala: o jogo dá uma ajudinha (escudo) na volta
     sessao.mortes[id] = (sessao.mortes[id] || 0) + 1;
     if (sessao.mortes[id] >= 3) { sessao.mortes[id] = 0; sessao.ajuda = true; }
+    // sala de chefão ainda não vencido: a luta agora é longa, então volta para a porta da própria sala (sem perder moedas nem refazer o caminho)
+    const luta = ctx.sala.chefe && !jogo.derrotados.includes(id);
     // modo normal: perde 1/4 das moedas; difícil: metade. Elas ficam numa sacola onde caiu (volte lá para pegar de volta)
     const parte = jogo.dificuldade === "dificil" ? 2 : jogo.dificuldade === "normal" ? 4 : 0;
-    if (parte && jogo.moedas > 3) {
+    if (parte && jogo.moedas > 3 && !luta) {
       const perdeu = Math.floor(jogo.moedas / parte);
       const lugar = p.ultimoChao || { x: jogador.pos.x, y: jogador.pos.y };
       jogo.moedas -= perdeu;
       jogo.sacola = { sala: id, x: lugar.x, y: lugar.y + 4, moedas: perdeu };
     }
     salvar();
-    const alvo = jogo.casinha ? { id: jogo.casinha.sala, entrada: "H" } : { id: "vila", entrada: "@" };
-    aviso("Você desmaiou...", "Voltando para a casinha");
+    const alvo = luta ? { id, entrada } : jogo.casinha ? { id: jogo.casinha.sala, entrada: "H" } : { id: "vila", entrada: "@" };
+    aviso("Você desmaiou...", luta ? "Tente de novo o chefão!" : "Voltando para a casinha");
     wait(0.9, () => go("sala", alvo));
   }
   // modo Fases: perde 1 VIDA e recomeça a fase (da casinha, se descansou numa da fase). Acabaram as vidas: volta ao mapa.
@@ -728,14 +731,14 @@ export function criarJogador(ctx) {
       if (e.exists()) numeroFlutuante(e.pos.x, topo - 10, "PISÃO!", [255, 230, 120]);
       return;
     }
-    machucar(e.dano, e.pos.x);
+    machucar(e.dano + bonusDano(), e.pos.x);
   });
   jogador.onCollide("gosma", () => adoecer("ferrugem")); // poça de gosma do robô sujão
   jogador.onCollideUpdate("espinho", () => machucar(1, jogador.pos.x - jogador.dir));
   jogador.onCollideUpdate("espinho_r", (e) => { if (e.ativo) machucar(1, jogador.pos.x - jogador.dir); }); // espinho com ritmo: só machuca ligado
-  jogador.onCollide("bala", (b) => { destroy(b); if (machucar(b.dano, b.pos.x) && Math.random() < b.chance) adoecer(b.doenca); });
-  jogador.onCollide("soco", (s) => { if (machucar(s.dano, s.pos.x) && Math.random() < s.chance) adoecer(s.doenca); });
-  jogador.onCollide("onda", (o) => { destroy(o); machucar(1, o.pos.x); });
+  jogador.onCollide("bala", (b) => { destroy(b); if (machucar(b.dano + bonusDano(), b.pos.x) && Math.random() < b.chance) adoecer(b.doenca); });
+  jogador.onCollide("soco", (s) => { if (machucar(s.dano + bonusDano(), s.pos.x) && Math.random() < s.chance) adoecer(s.doenca); });
+  jogador.onCollide("onda", (o) => { destroy(o); machucar(1 + bonusDano(), o.pos.x); });
   jogador.onCollide("lava", () => cair());
 
   return jogador;

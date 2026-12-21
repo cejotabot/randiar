@@ -1,7 +1,7 @@
 // INTERFACE (em HTML, por cima do jogo): avisos, menu de pausa (mapa, itens, opções) e loja.
 import { jogo, sessao, salvar, apagarSave, reiniciarJogo } from "./estado.js";
 import { faseAtual } from "./fases.js";
-import { CHEFES, PODERES, PRECOS, DIFICULDADES, ORDEM_DIFICULDADE, ESCUDO_DUR, IMA_DUR, ARTE_ITEM, AMULETOS, MAX_AMULETOS, MELHORIAS, OSSO_LOJA_PRECO, VIDA_INICIAL } from "./config.js";
+import { CHEFES, PODERES, PRECOS, DIFICULDADES, ORDEM_DIFICULDADE, ESCUDO_DUR, IMA_DUR, ARTE_ITEM, AMULETOS, MAX_AMULETOS, MELHORIAS, OSSO_LOJA_PRECO, VIDA_INICIAL, FRAGMENTOS_POR_VIDA } from "./config.js";
 import { opcoes, mudarOpcao, textoOpcao } from "./opcoes.js";
 import { ARTE } from "./arte.js";
 import { SALAS } from "./mundo.js";
@@ -130,7 +130,7 @@ function atualizarAbaItens() {
       <div>💪 Força: ${jogo.forca}</div><div>🦴 Ossos dourados: ${jogo.ossos}</div>
       <div>🥫 Ração: ${jogo.itens.racao}</div><div>💉 Vacina: ${jogo.itens.vacina}</div>
       <div>🥩 Carne: ${jogo.itens.carne}</div><div>🍖 Fome: ${Math.round(jogo.fome)}%</div>
-      <div>💔 Fragmentos: ${jogo.fragmentos}/4</div><div>🗺 Salas vistas: ${jogo.visitadas.length}/${Object.keys(SALAS).length}</div>
+      <div>💔 Fragmentos: ${jogo.fragmentos}/${FRAGMENTOS_POR_VIDA}</div><div>🗺 Salas vistas: ${jogo.visitadas.length}/${Object.keys(SALAS).length}</div>
     </div>${extras}${chefoes}${cofre}${amuletos}<h3 style="margin:10px 0 4px">Poderes</h3><div class="grade">${poderes}</div>
     <p style="font-size:13px;color:#c8d4e0">Super ração, água, escudo e ímã: use pelos botões "Usar" acima. Botão ITEM (triângulo): usa a vacina se estiver doente, senão a ração (se faltar vida), senão a carne.</p>`;
   for (const b of document.querySelectorAll("[data-cofre]")) {

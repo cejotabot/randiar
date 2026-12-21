@@ -179,6 +179,11 @@ export const ROBOS = {
 // Os robôs comuns ficam mais resistentes a cada mundo (a vida do ROBOS vale para a Floresta). O bruto nunca passa de ×2.
 // (os mundos seguem a ordem do jogo; testes/equilibrio.mjs confere que os números só sobem)
 export const ESCALA_MUNDO = { floresta: 1, caverna: 1.2, montanha: 1.4, cidade: 1.6, fabrica: 1.8, ferrovelho: 2, deserto: 2.2, vulcao: 2.4, base: 2.6, torre: 3, cripta: 3 };
+// Dano a mais que os robôs e os chefões dão em cada mundo (espinho, lava e falta de ar continuam em 1). Na dificuldade Fácil o golpe nunca passa de 1.
+export const BONUS_DANO_MUNDO = { deserto: 1, vulcao: 1, base: 1, torre: 1, cripta: 1 };
+// Menos corações "de graça": fragmentos de coração para fechar 1 vida a mais (eram 4) e chance de um robô soltar coração (×0,7)
+export const FRAGMENTOS_POR_VIDA = 6;
+export const CORACAO_DROP = 0.7;
 // ROBÔS DE ELITE (letras Q e N no mapa): o robô de sempre, mas dourado, com coroa, mais forte e que recompensa mais.
 //   Q = capitão (soldado elite: atira mais rápido)   N = blindado (escudo elite)
 export const ELITE = { vida: 2.5, dano: 2, vel: 1.15, tamanho: 1.2, moedas: 3, coracao: 0.5, cor: [255, 215, 110] };

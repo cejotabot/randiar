@@ -2,7 +2,7 @@
 // Todos andam de um lado pro outro. Quando um sentinela vê o jogador, ele dá o alarme e
 // todos os robôs da sala correm atrás do jogador por uns segundos.
 // O "corpo" (que bate nas coisas) é separado do "visual" (o desenho, que balança).
-import { ROBOS, CHEFES, ESCALA_MUNDO, ELITE, LARGURA, T } from "./config.js";
+import { ROBOS, CHEFES, ESCALA_MUNDO, ELITE, CORACAO_DROP, LARGURA, T } from "./config.js";
 import { ARTE } from "./arte.js";
 import { jogo, sessao, salvar } from "./estado.js";
 import { SALAS } from "./mundo.js";
@@ -109,7 +109,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       // chefão: a vitória é guardada ANTES de qualquer efeito, para nada impedir a barreira de abrir
       if (tipo === "chefe" && !jogo.derrotados.includes(ctx.id)) { jogo.derrotados.push(ctx.id); salvar(); }
       soltarMoedas(ctx, e.pos.x, e.pos.y, cfg.moedas);
-      if (Math.random() < cfg.coracao) soltarCoracao(ctx, e.pos.x, e.pos.y);
+      if (Math.random() < cfg.coracao * CORACAO_DROP) soltarCoracao(ctx, e.pos.x, e.pos.y);
       faiscas(e.pos.x, e.pos.y, [255, 170, 60], 14);
       efeito("explosao_robo", e.pos.x, e.pos.y, tipo === "chefe" ? 160 : tipo === "bruto" ? 90 : 60, 0.45);
       tocar("inimigoMorre");

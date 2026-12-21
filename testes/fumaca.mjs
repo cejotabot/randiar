@@ -321,6 +321,19 @@ passo("sacola e ajuda (modo difícil)", () => {
   if (jogo.sacola) throw new Error("não pegou a sacola");
   jogo.dificuldade = "normal";
 });
+passo("desmaio na luta do chefão: volta para a mesma sala, sem perder moedas", () => {
+  const jogo = G.moleques.jogo;
+  const id = Object.keys(SALAS).find((k) => SALAS[k].chefe === "lenhador");
+  jogo.derrotados = jogo.derrotados.filter((x) => x !== id);
+  jogo.dificuldade = "dificil"; jogo.moedas = 100; jogo.amuletos.usa = []; jogo.sacola = null;
+  G.go("sala", { id, entrada: "1" }); E.tick(10);
+  jogo.buffEscudo = 0; const j = G.get("jogador")[0]; E.tick(90);
+  E.emitir(j, "inimigo", { dano: 99, pos: { x: j.pos.x + 5, y: j.pos.y } }); E.tick(80);
+  if (jogo.moedas !== 100 || jogo.sacola) throw new Error("perdeu moedas na luta do chefão");
+  const c2 = G.get("inimigo").find((o) => o.tipo === "chefe");
+  if (!c2 || !G.get("jogador")[0]) throw new Error("não voltou para a sala do chefão");
+  jogo.dificuldade = "normal";
+});
 // todos os chefões: lutam (ataques sem erro), caem, abrem a saída; só o da torre acaba o jogo
 for (const [idSala, sl] of Object.entries(SALAS)) {
   if (!sl.chefe || sl.final || sl.chefe.startsWith("mini_")) continue;

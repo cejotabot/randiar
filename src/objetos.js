@@ -1,6 +1,6 @@
 // OBJETOS DA SALA: moedas, corações, itens especiais, casinha e loja.
 // Todas as funções recebem `ctx`, o "pacote" da sala atual (veja sala.js).
-import { T, PODERES, VIDA_INICIAL, FOME_SUPER, AMULETOS, MAX_AMULETOS, MELHORIAS } from "./config.js";
+import { T, PODERES, VIDA_INICIAL, FOME_SUPER, AMULETOS, MAX_AMULETOS, MELHORIAS, FRAGMENTOS_POR_VIDA } from "./config.js";
 import { jogo, salvar, usando, tesourosDaRegiao } from "./estado.js";
 import { SALAS } from "./mundo.js";
 import { tocar } from "./sons.js";
@@ -118,10 +118,10 @@ export function pegarItem(ctx, it) {
     tocar("poder"); aviso("Melhoria secreta: " + MELHORIAS[info.melhoria].nome + "!", MELHORIAS[info.melhoria].desc, 5000);
   } else if (info.fragmento) {
     jogo.fragmentos++;
-    if (jogo.fragmentos >= 4) {
+    if (jogo.fragmentos >= FRAGMENTOS_POR_VIDA) {
       jogo.fragmentos = 0; jogo.ossos++; jogo.vidaMax = VIDA_INICIAL + jogo.ossos; jogo.vida = jogo.vidaMax;
-      tocar("poder"); aviso("Coração completo!", "4 fragmentos viraram +1 de vida máxima");
-    } else { tocar("item"); aviso("Fragmento de coração!", `${jogo.fragmentos}/4 (com 4 você ganha +1 de vida)`); }
+      tocar("poder"); aviso("Coração completo!", `${FRAGMENTOS_POR_VIDA} fragmentos viraram +1 de vida máxima`);
+    } else { tocar("item"); aviso("Fragmento de coração!", `${jogo.fragmentos}/${FRAGMENTOS_POR_VIDA} (com ${FRAGMENTOS_POR_VIDA} você ganha +1 de vida)`); }
   } else if (info.carneRara) {
     jogo.forca++;
     tocar("item"); aviso("Carne rara!", "Sua mordida ficou mais forte para sempre");
