@@ -129,14 +129,11 @@ for (const carta of document.querySelectorAll(".carta")) {
     iniciarSom();
     jogo.personagem = carta.dataset.nome;
     salvar();
-    // ?auto, ?teste e ?preview vão direto para a Aventura; ?fases vai direto para o modo Fases; senão pergunta
-    if (location.search.includes("fases")) return iniciar("fases");
-    if (location.search.includes("auto") || location.search.includes("teste") || MODO_PREVIEW) return iniciar("aventura");
-    $("modo").classList.add("aberto");
+    // O jogo abre na Aventura (o mundo grande). O modo Fases (mapa-múndi estilo Mario) ficou DESLIGADO: só abre com ?fases no endereço
+    iniciar(location.search.includes("fases") ? "fases" : "aventura");
   });
 }
 function iniciar(modo) {
-  $("modo").classList.remove("aberto");
   const personagem = jogo.personagem;
   if (modo === "fases") iniciarModoFases(personagem);
   document.body.classList.add("jogando"); // esconde a escolha e mostra os botões de toque
@@ -145,8 +142,6 @@ function iniciar(modo) {
   if (imagensProntas) ir();
   else comecarQuandoPronto = ir;
 }
-$("modoFases").addEventListener("click", () => { iniciarSom(); iniciar("fases"); });
-$("modoAventura").addEventListener("click", () => { iniciarSom(); iniciar("aventura"); });
 
 // para testar sem clicar: ?auto no endereço já começa o jogo (e pula a abertura)
 if (location.search.includes("auto")) {

@@ -106,7 +106,7 @@ const cartas = []; // pega os elementos que o jogo escutou
 for (const k of Object.keys(E.els)) if (k.startsWith("carta-")) cartas.push(E.els[k]);
 // o jogo registra os listeners nas cartas devolvidas na 1a chamada; refaz a lista igual
 const cartasJogo = [...Object.values(E.els)].filter((e) => e.dataset?.nome);
-passo("iniciar", () => { for (const c of cartasJogo) if (c._h.click) { c._h.click[0](); break; } (E.els.modoAventura._h.click || [])[0](); });
+passo("iniciar", () => { for (const c of cartasJogo) if (c._h.click) { c._h.click[0](); break; } });
 await new Promise((r) => setTimeout(r, 20));
 passo("cena", () => { if (E.atual() !== "sala") throw new Error("não entrou na sala: " + E.atual()); });
 passo("frames 1", () => E.tick(120));
@@ -408,7 +408,9 @@ passo("modo Fases", () => {
   const { jogo, sessao } = G.moleques.estado;
   const { FASES, mundoLiberado, faseLiberada } = G.__fases;
   for (const k of Object.keys(store)) delete store[k];
-  (E.els.modoFases._h.click || [])[0](); E.tick(5);
+  G.location.search = "?fases";                                               // (o modo Fases só abre com ?fases)
+  for (const c of cartasJogo) if (c._h.click) { c._h.click[0](); break; }
+  E.tick(5);
   if (sessao.modo !== "fases") throw new Error("não entrou no modo Fases");
   if (E.atual() !== "mapa") throw new Error("não abriu o mapa-múndi: " + E.atual());
   if (!jogo.habilidades.puloDuplo || jogo.habilidades.dash) throw new Error("poderes iniciais errados");
