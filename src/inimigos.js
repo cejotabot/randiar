@@ -71,7 +71,12 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
   let corBase = rgb(...(cfg.elite ? cfg.cor : arte ? [255, 255, 255] : cfg.cor || [255, 255, 255])); // cor normal do desenho (muda quando o chefão fica furioso)
   const visual = e.add([sprite(arte ? "arte-" + nomeFolha : "robo-" + (cfg.imagem || tipo)), scale(k), color(corBase), anchor("bot"), pos(0, ch / 2), rotate(0), opacity(1)]);
   if (arte) visual.play("parado");
-  if (tipo === "drone") { e.gravityScale = 0; e.y0 = e.pos.y; }   // o drone voa
+  // poses do GOLPE DE ASSINATURA do chefão (4 quadros: prepara, golpe, continua, recupera): trocam o desenho normal durante o golpe
+  const nomeGolpe = tipo === "chefe" ? nomeFolha.replace(/^chefe_/, "chefe_golpe_").replace(/_anim$/, "") : null;
+  const visualG = nomeGolpe && ARTE[nomeGolpe]
+    ? e.add([sprite("arte-" + nomeGolpe), scale(cfg.alt / ARTE[nomeGolpe].alt), color(255, 255, 255), anchor("bot"), pos(0, ch / 2), opacity(0)]) : null;
+  let golpeVis = false;
+  if (tipo === "drone" || tipo === "peixe") { e.gravityScale = 0; e.y0 = e.pos.y; }   // o drone voa; o peixe-robô nada
   if (tipo === "escavador") visual.opacity = 0;                     // começa enterrado
   if (tipo === "chefe" && cfg.voa) { e.gravityScale = 0; e.pos.y -= cfg.voa; e.y0 = e.pos.y; } // chefão voador
 
@@ -314,6 +319,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     if (e.avisando || ctx.saindo || !e.exists()) return;
     if (nome === "combo") nome = ["machado", "desabamento", "laser", "artilharia", "teia", "lava"][Math.floor(Math.random() * 6)];
     e.golpeNovo = nome;
+    e.golpeVisT = e.golpeVisTotal = nome === "mergulho" ? 2.6 : AVISO_GOLPE_NOVO + 0.7;
     ({ machado, desabamento, mergulhoAviso, teia, laser, garra, emboscada, lava, artilharia }[nome === "mergulho" ? "mergulhoAviso" : nome] || (() => {}))();
   }
   // lança um objeto em arco até (tx, chaoY()) em `voo` segundos; no fim chama `chegou(x)`
@@ -703,6 +709,22 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       e.tiro -= dt();
       if (Math.abs(dx) < 230 && e.tiro <= 0) { e.tiro = 2.2; e.atqT = 0.4; soltarBomba(e.pos.x, e.pos.y + 16); }
     }
+    if (tipo === "peixe") {
+      // peixe-robô: nada só dentro da água; persegue o cachorro que estiver nadando por perto, senão vai e volta
+      const naAguaEm = (px, py) => { const cc = Math.floor(px / T), ll = Math.floor(py / T); return ll >= 0 && ll < ctx.H && cc >= 0 && cc < ctx.W && ctx.celulas[ll][cc] === "u"; };
+      const jNada = naAguaEm(j.pos.x, j.pos.y);
+      const persegue = jNada && Math.abs(dx) < 260 && dy < 130;
+      const v = cfg.vel * (persegue ? 1.7 : 1) * (e.tonto > 0 ? 0 : 1);
+      let vx = 0, vy = 0;
+      if (persegue) { e.dir = Math.sign(dx) || e.dir; vx = Math.abs(dx) > 18 ? e.dir * v : 0; vy = Math.abs(j.pos.y - e.pos.y) > 10 ? Math.sign(j.pos.y - e.pos.y) * v * 0.7 : 0; }
+      else { vx = e.dir * v; vy = (e.y0 + Math.sin(time() * 2 + e.x0) * 10 - e.pos.y) * 2; }
+      const pr = (f) => naAguaEm(e.pos.x + Math.sign(vx) * (cw / 2 + 4), e.pos.y + f);
+      if (vx !== 0 && !pr(0)) { if (persegue) vx = 0; else { e.dir = -e.dir; vx = 0; } }
+      if (vy !== 0 && !naAguaEm(e.pos.x, e.pos.y + Math.sign(vy) * (ch / 2 + 4))) vy = 0;
+      e.move(vx, vy);
+      if (persegue && Math.abs(dx) < 46 && dy < 30 && e.atqT <= 0 && time() - (e.mordeu || -9) > 1.2) { e.mordeu = time(); e.atqT = 0.4; }
+      vel = 0.001;                                   // (só para escolher a animação "andar" e não andar em terra)
+    }
     if (tipo === "torreta") {
       vel = 0; e.dir = Math.sign(dx) || e.dir;
       e.tiro -= dt();
@@ -850,7 +872,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     if (tipo !== "chefe" && !(tipo === "rolo" && e.rolando > 0) && !(tipo === "grilo" && e.pulaFase === 2) && vel > 0 && e.isGrounded() && !ctx.solidoEm(e.pos.x + e.dir * (cw / 2 + 6), e.pos.y + ch / 2 + 6)) {
       if (e.alerta > 0) vel = 0; else e.dir = -e.dir;
     }
-    e.move(e.dir * vel, 0);
+    e.move(tipo === "peixe" ? 0 : e.dir * vel, 0);
     visual.flipX = (tipo === "escudo" ? e.olhar : e.dir) < 0; // os desenhos olham para a direita
     if (arte) {
       // folha de animação nova: escolhe a animação pelo que o robô está fazendo
@@ -864,6 +886,15 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       if (visual.curAnim() !== a) visual.play(a);
     } else if (!(tipo === "rolo" && (e.rolando > 0 || e.preparo > 0))) {
       animar(visual, k, ch / 2, vel > 0, e.isGrounded()); // desenho parado: balança e amassa por código
+    }
+    if (visualG) {
+      e.golpeVisT = Math.max(0, (e.golpeVisT || 0) - dt());
+      const usa = e.golpeVisT > 0 && !e.escondido && e.tonto <= 0 && e.vida > 0;
+      if (usa) {
+        visualG.opacity = 1; visual.opacity = 0; golpeVis = true;
+        visualG.frame = Math.min(3, Math.floor((1 - e.golpeVisT / e.golpeVisTotal) * 4));
+        visualG.flipX = e.dir < 0; visualG.color = visual.color; visualG.pos.x = avanco * e.dir;
+      } else if (golpeVis) { golpeVis = false; visualG.opacity = 0; if (!e.escondido) visual.opacity = 1; }
     }
     visual.pos.x = avanco * e.dir;
     if (e.pos.y > ctx.altura + 200) destroy(e); // caiu num buraco

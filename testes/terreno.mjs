@@ -31,9 +31,10 @@ igual("gelo", chaoSob(ctx, jog(1)).ch, "i");
 igual("esteira direita", chaoSob(ctx, jog(2)).ch, ">");
 igual("esteira esquerda", chaoSob(ctx, jog(3)).ch, "<");
 igual("chão que cai", chaoSob(ctx, jog(4)).ch, "f");
-igual("sólidos", [..."=bxyfi<>m"].every((c) => SOLIDOS.includes(c)) && !SOLIDOS.includes("a") && !SOLIDOS.includes("v"), true);
-const c2 = { H: 3, W: 3, celulas: [[..."   "], [..." a "], [..."==="]] };
+igual("sólidos", [..."=bxyfi<>ma"].every((c) => SOLIDOS.includes(c)) && !SOLIDOS.includes("v") && !SOLIDOS.includes("u"), true);
+const c2 = { H: 3, W: 3, celulas: [[..."   "], [..."   "], [..."=a="]] }; // (areia no chão, não por cima dele)
 igual("areia", naAreia(c2, { pos: { x: 1.5 * T, y: 2 * T - CAIXA_H / 2 } }), true);
+igual("areia no ar não vale", naAreia(c2, { pos: { x: 1.5 * T, y: 0.5 * T } }), false);
 igual("fora da areia", naAreia(c2, { pos: { x: 0.5 * T, y: 2 * T - CAIXA_H / 2 } }), false);
 const c3 = { H: 3, W: 3, celulas: [[..."   "], [..."uuu"], [..."==="]] };
 igual("água", naAgua(c3, { pos: { x: 1.5 * T, y: 1.5 * T } }), true);

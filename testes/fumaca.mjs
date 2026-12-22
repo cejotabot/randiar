@@ -375,6 +375,25 @@ passo("cadernos e código do jogo", () => {
   if (est.usarCodigo("lixo", 0).ok || est.usarCodigo("RANDIAR1:@@@", 0).ok) throw new Error("código ruim aceito");
   est.usarSlot(0); est.apagarSlot(1); est.apagarSlot(2); sess.modo = modo0;
 });
+// peixes-robô: nadam só dentro da água; areia é chão (linha do chão)
+passo("peixes-robô e areia", () => {
+  for (const id of ["cidade2", "fabrica2", "ferrovelho3"]) {
+    G.go("sala", { id, entrada: "1" }); E.tick(3);
+    const fs = G.get("inimigo").filter((o) => o.tipo === "peixe");
+    if (fs.length < 2) throw new Error(id + ": peixes demais poucos: " + fs.length);
+    E.tick(240);
+    const mapa = G.moleques.SALAS[id].mapa;
+    for (const f of fs) {
+      if (!f.exists()) continue;
+      const c = Math.floor(f.pos.x / 32), l = Math.floor(f.pos.y / 32);
+      if (!"up".includes(mapa[l]?.[c] ?? " ")) throw new Error(id + ": peixe saiu da água em " + c + "," + l + " (" + (mapa[l]?.[c] ?? "?") + ")");
+    }
+  }
+  const { SALAS } = G.moleques;
+  for (const [id, s] of Object.entries(SALAS)) s.mapa.forEach((lin, r) => [...lin].forEach((ch, c) => {
+    if (ch === "a" && !"=ax".includes(s.mapa[r + 1]?.[c] ?? "=")) throw new Error(id + ": areia no ar em " + c + "," + r);
+  }));
+});
 // golpes de ASSINATURA de cada chefão: aviso de 0,9 s, depois sai; o rei sorteia ("combo")
 for (const [idSala, sl] of Object.entries(SALAS)) {
   if (!sl.chefe || sl.chefe.startsWith("mini_")) continue;

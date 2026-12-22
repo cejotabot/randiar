@@ -28,7 +28,10 @@ export function carregarChefe(folha) {
   if (!info) return null;
   if (!chefesPedidos.has(folha)) {
     const asset = carregarFolha(folha, info);
-    chefesPedidos.set(folha, asset && typeof asset.then === "function" ? new Promise((ok) => asset.then(ok, ok)).then(() => chefesPedidos.set(folha, null)) : null);
+    const golpe = "chefe_golpe_" + folha.replace(/^chefe_/, "").replace(/_anim$/, ""); // as 4 poses do golpe de assinatura (vêm junto com o chefão)
+    const asset2 = ARTE[golpe] ? carregarFolha(golpe, ARTE[golpe]) : null;
+    const todos = [asset, asset2].filter((a) => a && typeof a.then === "function").map((a) => new Promise((ok) => a.then(ok, ok)));
+    chefesPedidos.set(folha, todos.length ? Promise.all(todos).then(() => chefesPedidos.set(folha, null)) : null);
   }
   return chefesPedidos.get(folha);
 }

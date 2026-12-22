@@ -244,6 +244,76 @@ export const ARTE = {
   "n": 25,
   "w": 150
  },
+ "chefe_golpe_aranha": {
+  "alt": 256,
+  "ext": "webp",
+  "h": 150,
+  "n": 4,
+  "w": 150
+ },
+ "chefe_golpe_bruto": {
+  "alt": 256,
+  "ext": "webp",
+  "h": 150,
+  "n": 4,
+  "w": 150
+ },
+ "chefe_golpe_cerebro": {
+  "alt": 256,
+  "ext": "webp",
+  "h": 150,
+  "n": 4,
+  "w": 150
+ },
+ "chefe_golpe_escorpiao": {
+  "alt": 256,
+  "ext": "webp",
+  "h": 150,
+  "n": 4,
+  "w": 150
+ },
+ "chefe_golpe_general": {
+  "alt": 256,
+  "ext": "webp",
+  "h": 150,
+  "n": 4,
+  "w": 150
+ },
+ "chefe_golpe_golem": {
+  "alt": 256,
+  "ext": "webp",
+  "h": 150,
+  "n": 4,
+  "w": 150
+ },
+ "chefe_golpe_guindaste": {
+  "alt": 256,
+  "ext": "webp",
+  "h": 150,
+  "n": 4,
+  "w": 150
+ },
+ "chefe_golpe_lenhador": {
+  "alt": 256,
+  "ext": "webp",
+  "h": 150,
+  "n": 4,
+  "w": 150
+ },
+ "chefe_golpe_rei": {
+  "alt": 256,
+  "ext": "webp",
+  "h": 150,
+  "n": 4,
+  "w": 150
+ },
+ "chefe_golpe_zepelim": {
+  "alt": 256,
+  "ext": "webp",
+  "h": 150,
+  "n": 4,
+  "w": 150
+ },
  "chefe_guindaste_anim": {
   "alt": 256,
   "ext": "webp",
@@ -578,6 +648,13 @@ export const ARTE = {
   "h": 150,
   "n": 23,
   "w": 150
+ },
+ "peixe_anim": {
+  "alt": 128,
+  "ext": "webp",
+  "h": 75,
+  "n": 16,
+  "w": 75
  },
  "rolo_anim": {
   "alt": 128,

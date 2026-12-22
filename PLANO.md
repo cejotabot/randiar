@@ -289,3 +289,9 @@ Skills instaladas em `.claude/skills/` (não vão para o GitHub). Auditoria: che
 - Cada chefão tem um golpe de assinatura (`ataques.assin` em CHEFES; código no bloco "GOLPES DE ASSINATURA" de `src/inimigos.js`): lenhador = machado que vai e volta; bruto = pedras do teto; zepelim = mergulho; aranha = teia (poças que atrasam); cérebro = laser baixo (pule) e alto no frenesi (abaixe); guindaste = ímã que puxa (dash escapa); escorpião = some e sai onde você estava; golem = bolas de lava e fogo no chão; general = bombardeio em fileira; rei = sorteia um deles. Todos avisam 0,9 s. Tiros em leque repetidos foram tirados de vários chefões.
 - Pisão no chefão: `DANO_PISAO_CHEFAO` = 0,34; 2 pisões em 4 s levantam espinhos nas costas por 3,2 s (pisar machuca). `testes/equilibrio.mjs` confere que só pular leva pelo menos 3x mais tempo que morder.
 - Revisor: marcas respeitam a largura do chefão (não trava na parede), guias do laser somem se o chefão morrer, o ímã para na morte, chefão escondido não soca, pisão não conta nos "3 golpes seguidos".
+
+## Lote 34 — jogos salvos, areia no chão, peixes-robô, poses dos golpes dos chefões
+- **Cadernos**: 3 jogos salvos na tela de escolha (o 1º é o save antigo), "Código do jogo" (texto RANDIAR1:… para levar o save a outro aparelho/Safari→app), botões "Salvar agora" e "Trocar de jogo" no menu. Código em `src/cadernos.js` e `src/estado.js`.
+- **Areia** agora é chão (linha do chão, `a` está em SOLIDOS; deixa lento quem pisa). Água desenhada atrás do chão.
+- **Peixe-robô** (letra `p` dentro da água; `src/inimigos.js` tipo `peixe`): nada só em água, persegue o cachorro que nada. Desenhos feitos pelo Codex (`peixe_anim`).
+- **Poses dos golpes de assinatura** (`chefe_golpe_<nome>`, 4 quadros, Codex): trocam o desenho do chefão durante o golpe. Carregam junto com o chefão (`carregarChefe`).

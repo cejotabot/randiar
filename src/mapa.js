@@ -28,6 +28,11 @@ export function criarMapa(ctx) {
         while (c2 + 1 < W && celulas[l][c2 + 1] === "=") c2++;
         criarPedras(l, c, c2);
         c = c2 + 1;
+      } else if (ch === "a") {
+        let c2 = c;
+        while (c2 + 1 < W && celulas[l][c2 + 1] === "a") c2++;
+        criarAreia(l, c, c2);
+        c = c2 + 1;
       } else {
         criarCelula(ch, l, c);
         c++;
@@ -43,7 +48,7 @@ export function criarMapa(ctx) {
     const mx = Math.max(pr, pg, pb, 1), tinta = rgb(...[pr, pg, pb].map((v) => Math.round((v / mx * 255 + 255) / 2))); // cor do mundo, bem suave, por cima do desenho
     for (let i = 0; i < n; i++) grama.push(l > 0 && !SOLIDOS.includes(celulas[l - 1][c0 + i]));
     add([
-      pos(c0 * T, l * T), area({ shape: new Rect(vec2(0, 0), n * T, T) }), body({ isStatic: true }), "chao",
+      pos(c0 * T, l * T), area({ shape: new Rect(vec2(0, 0), n * T, T) }), body({ isStatic: true }), z(2), "chao",
       {
         draw() {
           // só desenha os quadradinhos que aparecem na tela (salas largas têm centenas)
@@ -60,10 +65,30 @@ export function criarMapa(ctx) {
   }
 
 
+  // AREIA: é chão (fica na mesma linha do chão, bem rente a ele) e deixa o cachorro lento. Desenhada só onde aparece na tela.
+  function criarAreia(l, c0, c1) {
+    const n = c1 - c0 + 1;
+    add([
+      pos(c0 * T, l * T), area({ shape: new Rect(vec2(0, 0), n * T, T) }), body({ isStatic: true }), z(2), "chao", "areia",
+      {
+        draw() {
+          const cm = ctx.cam, a = cm ? Math.max(0, Math.floor((cm.x - LARGURA / 2 - c0 * T) / T) - 1) : 0, b = cm ? Math.min(n, Math.ceil((cm.x + LARGURA / 2 - c0 * T) / T) + 1) : n;
+          for (let i = a; i < b; i++) {
+            const x0 = i * T, v = (c0 + i + l) % 2 ? 8 : 0;
+            drawRect({ pos: vec2(x0, 0), width: T, height: T, color: rgb(214 - v, 180 - v, 108 - v) });
+            drawRect({ pos: vec2(x0, 0), width: T, height: 5, color: rgb(236, 208, 140) });                     // faixa clara no topo (a superfície)
+            for (let k = 0; k < 3; k++) drawCircle({ pos: vec2(x0 + 5 + k * 11 + ((c0 + i) % 3) * 2, 12 + (k % 2) * 8), radius: 2, color: rgb(176, 142, 84), opacity: 0.8 }); // grãos
+            drawLine({ p1: vec2(x0 + 3, 22), p2: vec2(x0 + 17, 20), width: 2, color: rgb(190, 156, 92), opacity: 0.7 });
+          }
+        },
+      },
+    ]);
+  }
+
   // chão que cai: treme quando o cachorro pisa, cai e volta depois de uns segundos
   function criarQueda(l, c) {
     const x = c * T, y = l * T;
-    const obj = add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "queda", {
+    const obj = add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), z(2), "chao", "queda", {
       estado: 0, t: 0,
       pisar() { if (this.estado === 0) { this.estado = 1; this.t = 0.5; } },
       draw() {
@@ -131,12 +156,16 @@ export function criarMapa(ctx) {
 
   function criarCelula(ch, l, c) {
     const x = c * T, y = l * T;
+    if (ch === "p") { // peixe-robô: nada dentro da água (o quadradinho continua sendo água)
+      celulas[l][c] = "u"; ch = "u";
+      criarInimigo(ctx, "peixe", x + T / 2, y + T / 2 + 13);
+    }
     const chave = `${id}:${c}:${l}`;
     if (ch === "x" || ch === "y") {
       if (jogo.quebradas.includes(chave)) { celulas[l][c] = " "; return; }
       const fraco = ch === "y"; // "y" quebra com qualquer mordida; "x" só com a super mordida
       add([
-        pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "rachada", ...(fraco ? ["fraca"] : []), { chave, lin: l, col: c }, // (não usar "c" ou "l" como nome: o Kaplay já tem um método c())
+        pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), z(2), "chao", "rachada", ...(fraco ? ["fraca"] : []), { chave, lin: l, col: c }, // (não usar "c" ou "l" como nome: o Kaplay já tem um método c())
         {
           draw() {
             if (CEN(fraco ? "fraca" : "rachada")) { drawSprite({ sprite: CEN(fraco ? "fraca" : "rachada"), pos: vec2(0, 0), width: T, height: T }); return; }
@@ -151,7 +180,7 @@ export function criarMapa(ctx) {
       celulas[l][c] = " "; // o tesouro daqui já foi pego: sem portão e sem interruptor
     } else if (ch === "j") {
       // portão: fica fechado até pisar no interruptor (letra k) da sala
-      (ctx.portoes = ctx.portoes || []).push(add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "portao", {
+      (ctx.portoes = ctx.portoes || []).push(add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), z(2), "chao", "portao", {
         lin: l, col: c,
         draw() {
           if (CEN("portao")) { drawSprite({ sprite: CEN("portao"), pos: vec2(0, 0), width: T, height: T }); return; }
@@ -173,7 +202,7 @@ export function criarMapa(ctx) {
         },
       }]);
     } else if (ch === "i") {
-      add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "gelo", {
+      add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), z(2), "chao", "gelo", {
         draw() {
           if (CEN("gelo")) { drawSprite({ sprite: CEN("gelo"), pos: vec2(0, 0), width: T, height: T }); return; }
           drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(150, 205, 235) });
@@ -184,7 +213,7 @@ export function criarMapa(ctx) {
       }]);
     } else if (ch === ">" || ch === "<") {
       const sentido = ch === ">" ? 1 : -1;
-      add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "esteira", {
+      add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), z(2), "chao", "esteira", {
         draw() {
           if (CEN("esteira")) { drawSprite({ sprite: CEN("esteira"), pos: vec2(0, 0), width: T, height: T, flipX: sentido < 0 }); return; }
           drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(70, 74, 86) });
@@ -199,7 +228,7 @@ export function criarMapa(ctx) {
         },
       }]);
     } else if (ch === "m") {
-      const mola = add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "mola", {
+      const mola = add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), z(2), "chao", "mola", {
         sobe: 0,
         draw() {
           if (CEN("mola")) { const h = T - this.sobe * 8; drawSprite({ sprite: CEN("mola"), pos: vec2(0, T - h), width: T, height: h }); return; }
@@ -213,13 +242,6 @@ export function criarMapa(ctx) {
       ctx.molas = ctx.molas || {}; ctx.molas[`${l},${c}`] = mola;
     } else if (ch === "f") {
       criarQueda(l, c);
-    } else if (ch === "a") {
-      add([pos(x, y), z(5), {
-        draw() {
-          drawRect({ pos: vec2(0, 8), width: T, height: T - 8, color: rgb(214, 180, 108), opacity: 0.85 });
-          for (let i = 0; i < 4; i++) drawCircle({ pos: vec2(4 + i * 8, 8 + 2 * Math.sin(time() * 2 + c + i)), radius: 4, color: rgb(230, 200, 130), opacity: 0.9 });
-        },
-      }]);
     } else if (ch === "v") {
       const e = add([pos(x, y), area({ shape: new Rect(vec2(4, 14), 24, 18) }), "espinho_r", {
         ativo: false,
@@ -235,12 +257,13 @@ export function criarMapa(ctx) {
       criarSerra(l, c, ch === "z");
     } else if (ch === "u") {
       const topo = l === 0 || celulas[l - 1][c] !== "u";
-      add([pos(x, y), z(9), {
+      add([pos(x, y), z(1), { // água por TRÁS do chão (a superfície fica rente ao chão), o desenho do cachorro fica por cima
         draw() {
-          drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(40, 120, 220), opacity: 0.45 });
+          drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(40, 120, 220), opacity: 0.42 });
           if (topo) drawRect({ pos: vec2(0, 1 + 2 * Math.sin(time() * 3 + c)), width: T, height: 3, color: rgb(200, 230, 255), opacity: 0.8 });
         },
       }]);
+      add([pos(x, y), z(14), { draw() { drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(40, 120, 220), opacity: 0.14 }); } }]); // leve tom azul por cima de quem está dentro d'água
     } else if (ch === "o") {
       (ctx.tochas = ctx.tochas || []).push({ x: x + 16, y: y + 8 });
       add([pos(x, y), z(91), {
@@ -254,7 +277,7 @@ export function criarMapa(ctx) {
         },
       }]);
     } else if (ch === "b") {
-      add([rect(T, 14), pos(x, y), color(130, 85, 45), outline(2, rgb(70, 40, 20)), area(), body({ isStatic: true }), "chao"]);
+      add([rect(T, 14), pos(x, y), color(130, 85, 45), outline(2, rgb(70, 40, 20)), area(), body({ isStatic: true }), z(2), "chao"]);
     } else if (ch === "^") {
       // dois espinhos por quadradinho
       add([pos(x, y), area({ shape: new Rect(vec2(4, 14), 24, 18) }), "espinho", {
@@ -355,7 +378,7 @@ export function criarMapa(ctx) {
     if (!g || jogo.derrotados.includes(ate) || jogo.coletados.includes(ate + ":chefe") || sessao.modo === "fases") continue;   // (no modo Fases não há barreira: o chefão é o fim da fase)
     const col = g.c0 === 0 ? g.c1 + 4 : g.c0 - 3; // um pouco antes da porta (o cachorro nasce junto dela)
     add([
-      pos(col * T, T), area({ shape: new Rect(vec2(0, 0), T / 2, (H - 2) * T) }), body({ isStatic: true }), "chao", "barreira",
+      pos(col * T, T), area({ shape: new Rect(vec2(0, 0), T / 2, (H - 2) * T) }), body({ isStatic: true }), z(2), "chao", "barreira",
       { height: (H - 2) * T, draw() {
         const h = (H - 2) * T, pulso = 0.5 + 0.2 * Math.sin(time() * 5);
         drawRect({ pos: vec2(0, 0), width: T / 2, height: h, color: rgb(255, 80, 190), opacity: pulso });

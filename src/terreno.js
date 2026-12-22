@@ -3,7 +3,7 @@
 import { T, CAIXA_H } from "./config.js";
 
 export const AR_BASE = 7, AR_FOLEGO = 20; // segundos de fôlego (com o poder Fôlego dura mais)
-export const SOLIDOS = "=bxyfi<>mj"; // tudo que o cachorro pisa (pedra, ponte, rachadas, chão que cai, gelo, esteira, mola, portão)
+export const SOLIDOS = "=bxyfi<>mja"; // tudo que o cachorro pisa (pedra, ponte, rachadas, chão que cai, gelo, esteira, mola, portão, areia)
 export const ESTEIRA_VEL = 70;
 export const MOLA_FORCA = 1.5;       // quantas vezes o pulo normal
 export const GELO_ACEL = 420, GELO_FREIO = 150;
@@ -20,10 +20,15 @@ export function chaoSob(ctx, jogador) {
   return null;
 }
 
-// o cachorro está dentro da areia?
+// o cachorro está pisando na areia? (a areia é chão: fica na mesma linha do chão, não por cima dele)
 export function naAreia(ctx, jogador) {
-  const l = Math.floor((jogador.pos.y + CAIXA_H / 2 - 6) / T), c = Math.floor(jogador.pos.x / T);
-  return l >= 0 && l < ctx.H && c >= 0 && c < ctx.W && ctx.celulas[l][c] === "a";
+  const l = Math.floor((jogador.pos.y + CAIXA_H / 2 + 4) / T);
+  if (l < 0 || l >= ctx.H) return false;
+  for (const dx of [-8, 8]) {
+    const c = Math.floor((jogador.pos.x + dx) / T);
+    if (c >= 0 && c < ctx.W && ctx.celulas[l][c] === "a") return true;
+  }
+  return false;
 }
 
 // força do vento agora (pixels por segundo; negativo = para a esquerda). `v` vem de `vento` da sala:
