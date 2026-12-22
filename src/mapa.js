@@ -196,6 +196,7 @@ export function criarMapa(ctx) {
       add([pos(x, y), area({ shape: new Rect(vec2(2, 14), T - 4, T - 14) }), "interruptor", {
         ligado: false,
         draw() {
+          if (CEN("interruptor") && !this.ligado) drawCircle({ pos: vec2(16, 10), radius: 9 + 2 * Math.sin(time() * 4), color: rgb(255, 230, 90), opacity: 0.25 }); // pisca chamando
           if (CEN("interruptor")) { drawSprite({ sprite: CEN("interruptor"), pos: vec2(0, 0), width: T, height: T, color: this.ligado ? rgb(150, 255, 170) : rgb(255, 255, 255), opacity: this.ligado ? 0.8 : 1 }); return; }
           drawRect({ pos: vec2(4, T - 8), width: T - 8, height: 8, color: rgb(90, 95, 110) });
           drawRect({ pos: vec2(10, T - 8 - (this.ligado ? 4 : 10)), width: 12, height: this.ligado ? 4 : 10, color: this.ligado ? rgb(80, 220, 110) : rgb(235, 70, 70) });
@@ -216,7 +217,7 @@ export function criarMapa(ctx) {
       const sentido = ch === ">" ? 1 : -1;
       add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), z(2), "chao", "esteira", {
         draw() {
-          if (CEN("esteira")) { drawSprite({ sprite: CEN("esteira"), pos: vec2(0, 0), width: T, height: T, flipX: sentido < 0 }); return; }
+          if (CEN("esteira")) { drawSprite({ sprite: CEN("esteira"), pos: vec2(0, 0), width: T, height: T, flipX: sentido < 0 }); drawRect({ pos: vec2(((time() * 22 * sentido) % T + T) % T - 4, T - 6), width: 8, height: 2, color: rgb(255, 220, 90), opacity: 0.7 }); return; } // faixa que corre no sentido da esteira
           drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(70, 74, 86) });
           drawRect({ pos: vec2(0, 0), width: T, height: 8, color: rgb(40, 42, 50) });
           const f = ((time() * 28 * sentido) % 16 + 16) % 16;
@@ -272,6 +273,7 @@ export function criarMapa(ctx) {
         draw() {
           const f = 1 + 0.15 * Math.sin(time() * 9 + c);
           if (ctx.sala.escuro) for (let k = 3; k >= 1; k--) drawCircle({ pos: vec2(16, 10), radius: 34 * k * f, color: rgb(255, 190, 90), opacity: 0.12 });
+          if (CEN("tocha")) drawCircle({ pos: vec2(16, 10), radius: 22 + 3 * Math.sin(time() * 9 + x), color: rgb(255, 170, 60), opacity: 0.16 }); // luz tremendo
           if (CEN("tocha")) { drawSprite({ sprite: CEN("tocha"), pos: vec2(16, 16), anchor: "center", width: 26 * (0.95 + 0.05 * f), height: 40 }); return; }
           drawRect({ pos: vec2(14, 14), width: 4, height: 18, color: rgb(90, 60, 40) });
           drawCircle({ pos: vec2(16, 9), radius: 7 * f, color: rgb(255, 150, 40) });
