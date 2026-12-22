@@ -58,6 +58,7 @@ export function abrirMenu() {
   ui.menuAberto = true;
   pausarJogo(true);
   atualizarAbaItens();
+  if (window.__encherTestes) window.__encherTestes();
   centrarMapa(false);
   desenharMapa();
   $("btnSom").textContent = "Som: " + (somLigado() ? "ligado" : "desligado");
@@ -397,6 +398,27 @@ export function ligarInterface() {
     sessao.fase = null;
     salvar();
     go("mapa", { nivel: "fases", mundo: f.mundo });
+  });
+  // SALA DE TESTES: abre o modo ?preview (sem dano, sem salvar, todos os poderes); lá dentro o botão vira "Sair" e aparece o painel de teletransporte
+  const EM_TESTES = location.search.includes("preview");
+  if (EM_TESTES) {
+    $("btnTestes").textContent = "↩ Sair da Sala de Testes";
+    $("painelTestes").style.display = "";
+    window.__encherTestes = () => {
+    if ($("testesSala").options.length) return;
+    const nomes = Object.entries(SALAS).sort((a, b) => (a[0].startsWith("pv_") ? 0 : 1) - (b[0].startsWith("pv_") ? 0 : 1));
+    $("testesSala").innerHTML = nomes.map(([id, s]) => `<option value="${id}">${s.nome}${s.chefe ? " 👑" : ""}</option>`).join("");
+    };
+    $("testesIr").addEventListener("click", () => {
+      const id = $("testesSala").value, s = SALAS[id];
+      if (!s) return;
+      fecharMenu();
+      go("sala", { id, entrada: s.mapa.some((l) => l.includes("@")) ? "@" : "1" });
+    });
+  }
+  $("btnTestes").addEventListener("click", () => {
+    if (!EM_TESTES) salvar();
+    location.href = location.pathname + (EM_TESTES ? "" : "?preview");
   });
   $("btnSalvar").addEventListener("click", () => { salvar(); tocar("moeda"); aviso("Jogo salvo!", "Você pode continuar daqui depois", 2200); });
   $("btnTrocar").addEventListener("click", () => { salvar(); location.reload(); });   // (volta à escolha dos jogos; o jogo atual já ficou salvo)

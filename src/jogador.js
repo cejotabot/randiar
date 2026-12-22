@@ -274,6 +274,7 @@ export function criarJogador(ctx) {
     if (p.invencivel > 0 || p.dashT > 0 || ctx.saindo || jogo.buffEscudo > 0) return false;
     const dif = DIFICULDADES[jogo.dificuldade] || DIFICULDADES.normal;
     if (dif.danoMax <= 0) return false; // modo treino: ninguém machuca
+    if (sessao.preview) return false;   // Sala de Testes: ninguém machuca
     if (usando("medalha") && !medalhaGasta) {
       medalhaGasta = true; p.invencivel = 1;
       tocar("negado"); faiscas(jogador.pos.x, jogador.pos.y, [255, 220, 90], 8); aviso("Medalha Valente!", "Essa pancada não doeu");

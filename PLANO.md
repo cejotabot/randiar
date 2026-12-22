@@ -295,3 +295,6 @@ Skills instaladas em `.claude/skills/` (não vão para o GitHub). Auditoria: che
 - **Areia** agora é chão (linha do chão, `a` está em SOLIDOS; deixa lento quem pisa). Água desenhada atrás do chão.
 - **Peixe-robô** (letra `p` dentro da água; `src/inimigos.js` tipo `peixe`): nada só em água, persegue o cachorro que nada. Desenhos feitos pelo Codex (`peixe_anim`).
 - **Poses dos golpes de assinatura** (`chefe_golpe_<nome>`, 4 quadros, Codex): trocam o desenho do chefão durante o golpe. Carregam junto com o chefão (`carregarChefe`).
+
+## Lote 35 — Sala de Testes (etapa 1)
+Botão "🧪 Sala de Testes" em Opções abre o modo `?preview` (todos os poderes, sem salvar, **sem dano**). Lá dentro o botão vira "Sair" e aparece um painel "Ir para:" com todas as salas (👑 = tem chefão). Próximas etapas: salão-museu (pisos, armadilhas, robôs lado a lado) e chefão de treino com botão de golpes.
