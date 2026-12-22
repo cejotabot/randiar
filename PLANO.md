@@ -277,3 +277,10 @@ Skills instaladas em `.claude/skills/` (não vão para o GitHub). Auditoria: che
 - Plataformas de cima ganham robôs (+37) e drones no ar (+14), para não dar para passar só pulando por cima.
 - Salas de chefão sem andaimes (243 blocos tirados). O buraco do teto das Ruínas Altas para Copas foi fechado (só se chegava por andaimes).
 - Testes novos em `testes/validar_mundo.mjs` (terreno por mundo, arena limpa, vento com altoAte).
+
+## Lote 32 — desenhos novos do cenário (Codex) + aviso do iPhone na entrada
+- `tools/gerar_cenario_gpt.py` pediu 2 folhas ao Codex; `tools/cortar_cenario.py` corta em `assets/novos/cenario/cen_*.png` (24 desenhos) e `processar_arte.py` converte.
+- Blocos: pedra, grama, gelo, parede rachada, bloco fraco, esteira, mola, chão que cai, portão, interruptor, espinho fixo e espinho de ritmo. Também tocha e serra (em `src/mapa.js`; se faltar o desenho, volta ao desenho antigo do código).
+- Tiros: do chefão (escolhe vermelho/verde/azul/laranja pela cor do golpe), da torreta, do soldado, bomba do drone e onda de choque (`src/inimigos.js`, `tiroComp`).
+- Sem uso ainda: `cen_porta`, `cen_passagem`, `cen_bola_lava`, `cen_moeda`.
+- Abertura: caixa amarela "Está no iPhone?" com os 3 passos (só aparece no Safari do iPhone, fora do app instalado).

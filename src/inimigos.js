@@ -167,6 +167,19 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     }
   }
   // desenho de efeito pronto (ARTE.fx_<nome>) se já foi entregue; senão a forma simples que vem em `forma`
+  // tiro com o desenho novo (assets/novos/cenario/cen_tiro_*.png): o rastro fica atrás; a caixa de acerto é só a cápsula. Sem o desenho, usa a forma antiga.
+  function nomeDoTiro(cor) {
+    const [r, g, b] = cor;
+    if (b > r && b >= g) return "tiro_azul";
+    if (g > r && g > b) return "tiro_verde";
+    return r > 200 && g > 150 ? "tiro_laranja" : "tiro_chefe";
+  }
+  function tiroComp(nome, larg, hitW, hitH, dir, forma) {
+    const a = ARTE["cen_" + nome];
+    if (!a) return forma;
+    const alt = (larg * a.h) / a.w;
+    return [area({ shape: new Rect(vec2(-hitW / 2, -hitH / 2), hitW, hitH) }), { draw() { drawSprite({ sprite: "arte-cen_" + nome, pos: vec2(-dir * larg * 0.2, 0), anchor: "center", width: larg, height: alt, flipX: dir < 0 }); } }];
+  }
   function fxComp(nome, tam, forma) {
     const a = ARTE["fx_" + nome];
     return a ? [sprite("arte-fx_" + nome), scale(tam / Math.max(a.w, a.h)), anchor("center")] : forma;
@@ -302,8 +315,9 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     const base = t.vys || [-45, 0, 45];
     for (const vy of e.fase3 ? [...base, ...base.map((v) => v + 22)] : base) {
       const bala = add([
-        rect(t.w || 14, t.h || 7), pos(e.pos.x + e.dir * 50, e.pos.y - (cfg.voa ? 0 : 10)), anchor("center"),
-        color(...(t.cor || [255, 80, 60])), area(), "bala", { dano: 1, doenca: "virus", chance: 0.15 },
+        ...tiroComp(nomeDoTiro(t.cor || [255, 80, 60]), (t.w || 14) * 3.6, (t.w || 14) * 1.3, Math.max(8, (t.h || 7) * 1.4), e.dir,
+          [rect(t.w || 14, t.h || 7), anchor("center"), color(...(t.cor || [255, 80, 60])), area()]),
+        pos(e.pos.x + e.dir * 50, e.pos.y - (cfg.voa ? 0 : 10)), "bala", { dano: 1, doenca: "virus", chance: 0.15 },
       ]);
       const dirTiro = e.dir, vx = t.vel || 200;
       bala.onUpdate(() => bala.move(dirTiro * vx, vy));
@@ -327,8 +341,9 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     if (repetir && AT.salto && AT.salto.dupla) wait(0.4, () => e.exists() && onda(false)); // golem/rei: segunda onda
     for (const lado of [-1, 1]) {
       const o = add([
-        rect(26, 18), pos(e.pos.x + lado * 50, e.pos.y + ch / 2 - 9), anchor("center"),
-        color(255, 170, 60), area(), "onda",
+        ...(ARTE.cen_onda ? [area({ shape: new Rect(vec2(-13, -9), 26, 18) }), { draw() { drawSprite({ sprite: "arte-cen_onda", anchor: "center", width: 54, height: 24, flipX: lado < 0 }); } }]
+          : [rect(26, 18), anchor("center"), color(255, 170, 60), area()]),
+        pos(e.pos.x + lado * 50, e.pos.y + ch / 2 - 9), "onda",
       ]);
       o.onUpdate(() => o.move(lado * 170, 0));
       wait(1.8, () => o.exists() && destroy(o));
@@ -337,7 +352,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
   // drone: bombinha que cai reto
   function soltarBomba(bx, by) {
     tocar("tiro");
-    const b = add([circle(6), pos(bx, by), anchor("center"), color(40, 40, 50), area(), "bala", { dano: 1, doenca: "pane", chance: 0.1, vy: 0 }]);
+    const b = add([...(ARTE.cen_bomba ? [area({ shape: new Rect(vec2(-6, -6), 12, 12) }), { draw() { drawSprite({ sprite: "arte-cen_bomba", anchor: "center", width: 20, height: 26 }); } }] : [circle(6), anchor("center"), color(40, 40, 50), area()]), pos(bx, by), "bala", { dano: 1, doenca: "pane", chance: 0.1, vy: 0 }]);
     b.onUpdate(() => {
       b.vy += 700 * dt(); b.pos.y += b.vy * dt();
       if (ctx.solidoEm(b.pos.x, b.pos.y + 6)) { faiscas(b.pos.x, b.pos.y, [255, 170, 60], 6); tocar("acerto"); destroy(b); }
@@ -349,7 +364,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     tocar("tiro");
     const d = e.dir;
     for (const vy of [-50, 0, 50]) {
-      const bala = add([rect(10, 5), pos(e.pos.x + d * 26, e.pos.y - 6), anchor("center"), color(255, 120, 60), area(), "bala", { dano: 1, doenca: "ferrugem", chance: 0.2 }]);
+      const bala = add([...tiroComp("tiro_laranja", 30, 12, 8, d, [rect(10, 5), anchor("center"), color(255, 120, 60), area()]), pos(e.pos.x + d * 26, e.pos.y - 6), "bala", { dano: 1, doenca: "ferrugem", chance: 0.2 }]);
       bala.onUpdate(() => bala.move(d * 170, vy));
       bala.onCollide("chao", () => destroy(bala));
       wait(2, () => bala.exists() && destroy(bala));
@@ -494,8 +509,8 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
         tocar("tiro");
         const dirTiro = e.dir;
         const bala = add([
-          rect(12, 5), pos(e.pos.x + dirTiro * 26, e.pos.y - 4), anchor("center"),
-          color(255, 80, 60), area(), "bala", { dano: e.dano, doenca: "ferrugem", chance: 0.3 },
+          ...tiroComp("tiro_chefe", 34, 14, 8, dirTiro, [rect(12, 5), anchor("center"), color(255, 80, 60), area()]),
+          pos(e.pos.x + dirTiro * 26, e.pos.y - 4), "bala", { dano: e.dano, doenca: "ferrugem", chance: 0.3 },
         ]);
         bala.onUpdate(() => bala.move(dirTiro * 190, 0));
         bala.onCollide("chao", () => destroy(bala));

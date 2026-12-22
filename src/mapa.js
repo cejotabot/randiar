@@ -5,6 +5,10 @@ import { faseAtual } from "./fases.js";
 import { criarInimigo } from "./inimigos.js";
 import { criarItem, criarCasinha, criarLoja } from "./objetos.js";
 import { SOLIDOS, ritmoEspinho } from "./terreno.js";
+import { ARTE } from "./arte.js";
+
+// desenhos do cenário feitos pelo Codex (assets/novos/cenario/cen_*.png); se faltar algum, o código desenha à moda antiga
+const CEN = (nome) => (ARTE["cen_" + nome] ? "arte-cen_" + nome : null);
 
 // letra do mapa -> robô
 const LETRA_ROBO = { E: "soldado", S: "sentinela", B: "bruto", D: "drone", T: "torreta", R: "rolo", P: "escudo", G: "escavador", U: "sujao", ...LETRA_ROBO_NOVO };
@@ -35,6 +39,8 @@ export function criarMapa(ctx) {
     const n = c1 - c0 + 1;
     const [pr, pg, pb] = estilo.pedra;
     const grama = [];
+    const SP_PEDRA = CEN("pedra"), SP_GRAMA = CEN("grama") || SP_PEDRA;
+    const mx = Math.max(pr, pg, pb, 1), tinta = rgb(...[pr, pg, pb].map((v) => Math.round((v / mx * 255 + 255) / 2))); // cor do mundo, bem suave, por cima do desenho
     for (let i = 0; i < n; i++) grama.push(l > 0 && !SOLIDOS.includes(celulas[l - 1][c0 + i]));
     add([
       pos(c0 * T, l * T), area({ shape: new Rect(vec2(0, 0), n * T, T) }), body({ isStatic: true }), "chao",
@@ -43,6 +49,7 @@ export function criarMapa(ctx) {
           // só desenha os quadradinhos que aparecem na tela (salas largas têm centenas)
           const cm = ctx.cam, a = cm ? Math.max(0, Math.floor((cm.x - LARGURA / 2 - c0 * T) / T) - 1) : 0, b = cm ? Math.min(n, Math.ceil((cm.x + LARGURA / 2 - c0 * T) / T) + 1) : n;
           for (let i = a; i < b; i++) {
+            if (SP_PEDRA) { drawSprite({ sprite: grama[i] ? SP_GRAMA : SP_PEDRA, pos: vec2(i * T, 0), width: T, height: T, color: tinta }); continue; }
             const v = (c0 + i + l) % 2 ? 8 : 0; // xadrez bem suave
             drawRect({ pos: vec2(i * T, 0), width: T, height: T, color: rgb(pr - v, pg - v, pb - v) });
             if (grama[i]) drawRect({ pos: vec2(i * T, 0), width: T, height: 7, color: rgb(...estilo.grama) });
@@ -61,6 +68,7 @@ export function criarMapa(ctx) {
       pisar() { if (this.estado === 0) { this.estado = 1; this.t = 0.5; } },
       draw() {
         const tr = this.estado === 1 ? Math.sin(time() * 70) * 2 : 0;
+        if (CEN("cai")) { drawSprite({ sprite: CEN("cai"), pos: vec2(tr, 0), width: T, height: T }); return; }
         drawRect({ pos: vec2(tr, 0), width: T, height: T, color: rgb(150, 112, 78) });
         drawRect({ pos: vec2(tr, 0), width: T, height: 5, color: rgb(190, 150, 100) });
         drawLine({ p1: vec2(tr + 6, 8), p2: vec2(tr + 14, 20), width: 2, color: rgb(60, 40, 30) });
@@ -75,7 +83,7 @@ export function criarMapa(ctx) {
       if (obj.t > 0) return;
       // cai: some do mapa, deixa um pedaço caindo e volta daqui a pouco
       celulas[l][c] = " "; delete ctx.quedas[`${l},${c}`];
-      const resto = add([pos(x, y), z(6), { v: 0, draw() { drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(150, 112, 78), opacity: Math.max(0, 1 - this.v / 500) }); } }]);
+      const resto = add([pos(x, y), z(6), { v: 0, draw() { if (CEN("cai")) drawSprite({ sprite: CEN("cai"), pos: vec2(0, 0), width: T, height: T, opacity: Math.max(0, 1 - this.v / 500) }); else drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(150, 112, 78), opacity: Math.max(0, 1 - this.v / 500) }); } }]);
       resto.onUpdate(() => { resto.v += 900 * dt(); resto.pos.y += resto.v * dt(); if (resto.v > 520) destroy(resto); });
       destroy(obj);
       const voltar = () => {
@@ -102,6 +110,7 @@ export function criarMapa(ctx) {
       draw() {
         const o = (vertical ? this.pos.y : this.pos.x);
         drawLine({ p1: vertical ? vec2(0, pa - o) : vec2(pa - o, 0), p2: vertical ? vec2(0, pb - o) : vec2(pb - o, 0), width: 3, color: rgb(90, 90, 105), opacity: 0.8 });
+        if (CEN("serra")) { drawSprite({ sprite: CEN("serra"), pos: vec2(0, 0), anchor: "center", width: 42, height: 42, angle: this.giro * 57.3 }); return; }
         drawCircle({ pos: vec2(0, 0), radius: 15, color: rgb(205, 210, 225) });
         for (let k = 0; k < 8; k++) {
           const ang = this.giro + k * Math.PI / 4;
@@ -130,6 +139,7 @@ export function criarMapa(ctx) {
         pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "rachada", ...(fraco ? ["fraca"] : []), { chave, lin: l, col: c }, // (não usar "c" ou "l" como nome: o Kaplay já tem um método c())
         {
           draw() {
+            if (CEN(fraco ? "fraca" : "rachada")) { drawSprite({ sprite: CEN(fraco ? "fraca" : "rachada"), pos: vec2(0, 0), width: T, height: T }); return; }
             drawRect({ pos: vec2(0, 0), width: T, height: T, color: fraco ? rgb(150, 130, 105) : rgb(120, 105, 95) });
             drawLine({ p1: vec2(6, 0), p2: vec2(14, 14), width: 2, color: rgb(40, 30, 30) });
             drawLine({ p1: vec2(14, 14), p2: vec2(8, 26), width: 2, color: rgb(40, 30, 30) });
@@ -144,6 +154,7 @@ export function criarMapa(ctx) {
       (ctx.portoes = ctx.portoes || []).push(add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "portao", {
         lin: l, col: c,
         draw() {
+          if (CEN("portao")) { drawSprite({ sprite: CEN("portao"), pos: vec2(0, 0), width: T, height: T }); return; }
           drawRect({ pos: vec2(2, 0), width: T - 4, height: T, color: rgb(70, 78, 92) });
           for (let i = 0; i < 3; i++) drawRect({ pos: vec2(5 + i * 9, 2), width: 4, height: T - 4, color: rgb(170, 180, 200) });
           drawRect({ pos: vec2(2, 6), width: T - 4, height: 3, color: rgb(120, 130, 150) });
@@ -155,6 +166,7 @@ export function criarMapa(ctx) {
       add([pos(x, y), area({ shape: new Rect(vec2(2, 14), T - 4, T - 14) }), "interruptor", {
         ligado: false,
         draw() {
+          if (CEN("interruptor")) { drawSprite({ sprite: CEN("interruptor"), pos: vec2(0, 0), width: T, height: T, color: this.ligado ? rgb(150, 255, 170) : rgb(255, 255, 255), opacity: this.ligado ? 0.8 : 1 }); return; }
           drawRect({ pos: vec2(4, T - 8), width: T - 8, height: 8, color: rgb(90, 95, 110) });
           drawRect({ pos: vec2(10, T - 8 - (this.ligado ? 4 : 10)), width: 12, height: this.ligado ? 4 : 10, color: this.ligado ? rgb(80, 220, 110) : rgb(235, 70, 70) });
           if (!this.ligado) drawCircle({ pos: vec2(16, T - 22 - Math.abs(Math.sin(time() * 4)) * 3), radius: 4, color: rgb(255, 240, 120) });
@@ -163,6 +175,7 @@ export function criarMapa(ctx) {
     } else if (ch === "i") {
       add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "gelo", {
         draw() {
+          if (CEN("gelo")) { drawSprite({ sprite: CEN("gelo"), pos: vec2(0, 0), width: T, height: T }); return; }
           drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(150, 205, 235) });
           drawRect({ pos: vec2(0, 0), width: T, height: 6, color: rgb(235, 250, 255) });
           drawLine({ p1: vec2(6, 14), p2: vec2(14, 8 + 8), width: 2, color: rgb(235, 250, 255), opacity: 0.8 });
@@ -173,6 +186,7 @@ export function criarMapa(ctx) {
       const sentido = ch === ">" ? 1 : -1;
       add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "esteira", {
         draw() {
+          if (CEN("esteira")) { drawSprite({ sprite: CEN("esteira"), pos: vec2(0, 0), width: T, height: T, flipX: sentido < 0 }); return; }
           drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(70, 74, 86) });
           drawRect({ pos: vec2(0, 0), width: T, height: 8, color: rgb(40, 42, 50) });
           const f = ((time() * 28 * sentido) % 16 + 16) % 16;
@@ -188,6 +202,7 @@ export function criarMapa(ctx) {
       const mola = add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), "chao", "mola", {
         sobe: 0,
         draw() {
+          if (CEN("mola")) { const h = T - this.sobe * 8; drawSprite({ sprite: CEN("mola"), pos: vec2(0, T - h), width: T, height: h }); return; }
           drawRect({ pos: vec2(0, 12), width: T, height: T - 12, color: rgb(90, 90, 110) });
           const h = 12 - this.sobe * 6;
           drawRect({ pos: vec2(2, 12 - h + 6), width: T - 4, height: 6, color: rgb(240, 70, 70) });
@@ -210,6 +225,7 @@ export function criarMapa(ctx) {
         ativo: false,
         draw() {
           const k = this.aviso ? 0.35 + 0.1 * Math.sin(time() * 40) : this.ativo ? 1 : 0.12;
+          if (CEN("espinho_r")) { const h = Math.max(6, T * (0.2 + 0.8 * k)); drawSprite({ sprite: CEN("espinho_r"), pos: vec2(0, T - h), width: T, height: h, opacity: this.ativo || this.aviso ? 1 : 0.55 }); return; }
           drawRect({ pos: vec2(0, T - 4), width: T, height: 4, color: rgb(90, 90, 100) });
           for (let i = 0; i < 2; i++) drawTriangle({ p1: vec2(i * 16, T - 4), p2: vec2(i * 16 + 8, T - 4 - 20 * k), p3: vec2(i * 16 + 16, T - 4), color: this.ativo ? rgb(235, 235, 245) : rgb(255, 120, 90) });
         },
@@ -229,9 +245,10 @@ export function criarMapa(ctx) {
       (ctx.tochas = ctx.tochas || []).push({ x: x + 16, y: y + 8 });
       add([pos(x, y), z(91), {
         draw() {
-          drawRect({ pos: vec2(14, 14), width: 4, height: 18, color: rgb(90, 60, 40) });
           const f = 1 + 0.15 * Math.sin(time() * 9 + c);
           if (ctx.sala.escuro) for (let k = 3; k >= 1; k--) drawCircle({ pos: vec2(16, 10), radius: 34 * k * f, color: rgb(255, 190, 90), opacity: 0.12 });
+          if (CEN("tocha")) { drawSprite({ sprite: CEN("tocha"), pos: vec2(16, 16), anchor: "center", width: 26 * (0.95 + 0.05 * f), height: 40 }); return; }
+          drawRect({ pos: vec2(14, 14), width: 4, height: 18, color: rgb(90, 60, 40) });
           drawCircle({ pos: vec2(16, 9), radius: 7 * f, color: rgb(255, 150, 40) });
           drawCircle({ pos: vec2(16, 8), radius: 4 * f, color: rgb(255, 235, 140) });
         },
@@ -242,6 +259,7 @@ export function criarMapa(ctx) {
       // dois espinhos por quadradinho
       add([pos(x, y), area({ shape: new Rect(vec2(4, 14), 24, 18) }), "espinho", {
         draw() {
+          if (CEN("espinho")) { drawSprite({ sprite: CEN("espinho"), pos: vec2(0, 0), width: T, height: T }); return; }
           for (let i = 0; i < 2; i++) {
             drawTriangle({ p1: vec2(i * 16, T), p2: vec2(i * 16 + 8, 12), p3: vec2(i * 16 + 16, T), color: rgb(205, 210, 220) });
           }

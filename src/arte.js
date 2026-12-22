@@ -58,6 +58,150 @@ export const ARTE = {
   "n": 1,
   "w": 96
  },
+ "cen_bola_lava": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 93
+ },
+ "cen_bomba": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 78
+ },
+ "cen_cai": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 96
+ },
+ "cen_espinho": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 96
+ },
+ "cen_espinho_r": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 96
+ },
+ "cen_esteira": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 96
+ },
+ "cen_fraca": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 96
+ },
+ "cen_gelo": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 96
+ },
+ "cen_grama": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 96
+ },
+ "cen_interruptor": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 96
+ },
+ "cen_moeda": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 88
+ },
+ "cen_mola": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 96
+ },
+ "cen_onda": {
+  "ext": "webp",
+  "h": 43,
+  "n": 1,
+  "w": 96
+ },
+ "cen_passagem": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 87
+ },
+ "cen_pedra": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 96
+ },
+ "cen_porta": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 79
+ },
+ "cen_portao": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 96
+ },
+ "cen_rachada": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 96
+ },
+ "cen_serra": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 78
+ },
+ "cen_tiro_azul": {
+  "ext": "webp",
+  "h": 41,
+  "n": 1,
+  "w": 96
+ },
+ "cen_tiro_chefe": {
+  "ext": "webp",
+  "h": 55,
+  "n": 1,
+  "w": 96
+ },
+ "cen_tiro_laranja": {
+  "ext": "webp",
+  "h": 31,
+  "n": 1,
+  "w": 96
+ },
+ "cen_tiro_verde": {
+  "ext": "webp",
+  "h": 46,
+  "n": 1,
+  "w": 96
+ },
+ "cen_tocha": {
+  "ext": "webp",
+  "h": 96,
+  "n": 1,
+  "w": 70
+ },
  "chefe_aranha_anim": {
   "alt": 256,
   "ext": "webp",
