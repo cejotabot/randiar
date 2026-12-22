@@ -603,6 +603,7 @@ export const SALAS = {
       "========================================",
     ],
     portas: { "1": { para: "santuario", entrada: "2" } },
+    dica: "Fica depois da parede rachada do Santuario: segure MORDER para a super mordida",
   },
   bosque: {
     nome: "Bosque do Lenhador", regiao: "floresta", chefe: "lenhador", origem: [136, 0],

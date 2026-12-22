@@ -678,7 +678,7 @@ export function criarJogador(ctx) {
     tocar("negado");
     const alvo = ctx.sala.trancas && Object.values(ctx.sala.trancas).find((id) => !jogo.derrotados.includes(id));
     const sala = alvo && SALAS[alvo];
-    aviso("Barreira fechada", sala ? `Vença o chefão: ${sala.nome} (${NOME_MUNDO[sala.regiao] || sala.regiao})` : "Vença o chefão deste mundo para abrir", 3500);
+    aviso("Barreira fechada", sala ? `Vença o chefão: ${sala.nome} (${NOME_MUNDO[sala.regiao] || sala.regiao})${sala.dica ? ". " + sala.dica : ""}` : "Vença o chefão deste mundo para abrir", 3500);
   });
   jogador.onCollide("interruptor", (sw) => {
     if (sw.ligado) return;
