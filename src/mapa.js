@@ -184,7 +184,7 @@ export function criarMapa(ctx) {
       (ctx.portoes = ctx.portoes || []).push(add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), z(2), "chao", "portao", {
         lin: l, col: c,
         draw() {
-          if (CEN("portao")) { drawSprite({ sprite: CEN("portao"), pos: vec2(0, 0), width: T, height: T }); return; }
+          if (CEN("portao")) { drawSprite({ sprite: CEN("portao"), pos: vec2(0, 0), width: T, height: T }); drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(255, 120, 200), opacity: 0.06 + 0.06 * Math.sin(time() * 3 + y) }); return; } // pulsa de leve
           drawRect({ pos: vec2(2, 0), width: T - 4, height: T, color: rgb(70, 78, 92) });
           for (let i = 0; i < 3; i++) drawRect({ pos: vec2(5 + i * 9, 2), width: 4, height: T - 4, color: rgb(170, 180, 200) });
           drawRect({ pos: vec2(2, 6), width: T - 4, height: 3, color: rgb(120, 130, 150) });
@@ -206,7 +206,7 @@ export function criarMapa(ctx) {
     } else if (ch === "i") {
       add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), z(2), "chao", "gelo", {
         draw() {
-          if (CEN("gelo")) { drawSprite({ sprite: CEN("gelo"), pos: vec2(0, 0), width: T, height: T }); return; }
+          if (CEN("gelo")) { drawSprite({ sprite: CEN("gelo"), pos: vec2(0, 0), width: T, height: T }); const g = (time() * 0.8 + x * 0.013) % 2; if (g < 0.5) drawRect({ pos: vec2(4 + g * 40, 3), width: 7, height: 2, color: rgb(255, 255, 255), opacity: 0.8 * (1 - g * 2) }); return; } // brilho que passa no gelo
           drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(150, 205, 235) });
           drawRect({ pos: vec2(0, 0), width: T, height: 6, color: rgb(235, 250, 255) });
           drawLine({ p1: vec2(6, 14), p2: vec2(14, 8 + 8), width: 2, color: rgb(235, 250, 255), opacity: 0.8 });
@@ -233,7 +233,7 @@ export function criarMapa(ctx) {
       const mola = add([pos(x, y), area({ shape: new Rect(vec2(0, 0), T, T) }), body({ isStatic: true }), z(2), "chao", "mola", {
         sobe: 0,
         draw() {
-          if (CEN("mola")) { const h = T - this.sobe * 8; drawSprite({ sprite: CEN("mola"), pos: vec2(0, T - h), width: T, height: h }); return; }
+          if (CEN("mola")) { const h = T - this.sobe * 8 - 1.5 * (0.5 + 0.5 * Math.sin(time() * 5 + x)); drawSprite({ sprite: CEN("mola"), pos: vec2(0, T - h), width: T, height: h }); return; }
           drawRect({ pos: vec2(0, 12), width: T, height: T - 12, color: rgb(90, 90, 110) });
           const h = 12 - this.sobe * 6;
           drawRect({ pos: vec2(2, 12 - h + 6), width: T - 4, height: 6, color: rgb(240, 70, 70) });
