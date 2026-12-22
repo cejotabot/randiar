@@ -284,7 +284,7 @@ export function criarMapa(ctx) {
       // dois espinhos por quadradinho
       add([pos(x, y), area({ shape: new Rect(vec2(4, 14), 24, 18) }), "espinho", {
         draw() {
-          if (CEN("espinho")) { drawSprite({ sprite: CEN("espinho"), pos: vec2(0, 0), width: T, height: T }); return; }
+          if (CEN("espinho")) { drawSprite({ sprite: CEN("espinho"), pos: vec2(0, 0), width: T, height: T }); const g = (time() * 1.6 + x * 0.05) % 3; if (g < 1) drawCircle({ pos: vec2(8 + 16 * (x % 2 ? 0.2 : 0.8), 12 + g * 4), radius: 2 + (1 - g) * 2, color: rgb(255, 255, 255), opacity: 0.8 * (1 - g) }); return; } // brilhinho que passa pela ponta
           for (let i = 0; i < 2; i++) {
             drawTriangle({ p1: vec2(i * 16, T), p2: vec2(i * 16 + 8, 12), p3: vec2(i * 16 + 16, T), color: rgb(205, 210, 220) });
           }
