@@ -78,6 +78,7 @@ export function criarMapa(ctx) {
             drawRect({ pos: vec2(x0, 0), width: T, height: T, color: rgb(214 - v, 180 - v, 108 - v) });
             drawRect({ pos: vec2(x0, 0), width: T, height: 5, color: rgb(236, 208, 140) });                     // faixa clara no topo (a superfície)
             for (let k = 0; k < 3; k++) drawCircle({ pos: vec2(x0 + 5 + k * 11 + ((c0 + i) % 3) * 2, 12 + (k % 2) * 8), radius: 2, color: rgb(176, 142, 84), opacity: 0.8 }); // grãos
+            drawRect({ pos: vec2(x0 + ((time() * 10 + i * 13) % 30), 1), width: 6, height: 2, color: rgb(255, 245, 200), opacity: 0.45 + 0.3 * Math.sin(time() * 3 + i) }); // brilho da areia
             drawLine({ p1: vec2(x0 + 3, 22), p2: vec2(x0 + 17, 20), width: 2, color: rgb(190, 156, 92), opacity: 0.7 });
           }
         },
@@ -260,6 +261,7 @@ export function criarMapa(ctx) {
       add([pos(x, y), z(1), { // água por TRÁS do chão (a superfície fica rente ao chão), o desenho do cachorro fica por cima
         draw() {
           drawRect({ pos: vec2(0, 0), width: T, height: T, color: rgb(40, 120, 220), opacity: 0.42 });
+          drawRect({ pos: vec2(((time() * 14 + c * 9) % 40) - 4, 10 + 6 * ((c + l) % 3)), width: 14, height: 2, color: rgb(210, 235, 255), opacity: 0.35 }); // brilho que desliza
           if (topo) drawRect({ pos: vec2(0, 1 + 2 * Math.sin(time() * 3 + c)), width: T, height: 3, color: rgb(200, 230, 255), opacity: 0.8 });
         },
       }]);

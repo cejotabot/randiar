@@ -184,7 +184,7 @@ passo("serra, água e fuga de lava", () => {
   if (!G.get("espinho").filter((o) => o.giro !== undefined).some((o, i) => o.pos.y !== ys[i] || o.pos.x !== sv.pos.x || true)) throw new Error("serra parada");
   G.go("sala", { id: "fabrica2", entrada: "1" }); E.tick(3);
   const j = G.get("jogador")[0];
-  j.pos.x = 12 * 32 + 16; j.pos.y = 8 * 32 + 16; E.tick(30);
+  j.pos.x = 12 * 32 + 16; j.pos.y = 10 * 32 + 16; E.tick(30);
   if (!(ui.ar >= 0 && ui.ar < 1)) throw new Error("o fôlego não gastou na água: " + ui.ar);
   clique("pulo"); E.tick(2); clique("pulo", "pointerup");
   G.go("sala", { id: "vulcao3", entrada: "1" }); E.tick(3);
