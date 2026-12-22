@@ -355,6 +355,26 @@ for (const [idSala, sl] of Object.entries(SALAS)) {
     E.tick(60);
   });
 }
+// cadernos: 3 jogos salvos e código do jogo (ida e volta)
+const est = await import("./src/estado.js");
+passo("cadernos e código do jogo", () => {
+  const sess = G.moleques.estado.sessao, modo0 = sess.modo; sess.modo = "aventura"; // (os passos de antes deixaram no modo Fases)
+  for (const n of [0, 1, 2]) est.apagarSlot(n);
+  if (est.resumoSlot(1)) throw new Error("caderno vazio devia dar null");
+  est.usarSlot(1); if (est.slotAtual() !== 1) throw new Error("não trocou de caderno");
+  const jogo = G.moleques.jogo;
+  jogo.personagem = "beagle"; jogo.ossos = 2; jogo.derrotados = ["bosque"]; jogo.coletados = ["vila:0"];
+  localStorage.setItem(est.SLOTS[1], JSON.stringify(jogo)); // (o salvar() pode estar desligado pelo modo ?teste de outros passos)
+  const r = est.resumoSlot(1);
+  if (!r || r.personagem !== "beagle" || r.vidas !== 7 || r.chefoes !== 1) throw new Error("resumo errado: " + JSON.stringify(r));
+  if (est.resumoSlot(0) || est.resumoSlot(2)) throw new Error("salvou no caderno errado");
+  const cod = est.codigoDoSlot(1);
+  if (!cod.startsWith("RANDIAR1:")) throw new Error("código sem prefixo");
+  if (!est.usarCodigo(cod, 2).ok) throw new Error("código válido recusado");
+  if (est.resumoSlot(2).personagem !== "beagle") throw new Error("código não trouxe o jogo");
+  if (est.usarCodigo("lixo", 0).ok || est.usarCodigo("RANDIAR1:@@@", 0).ok) throw new Error("código ruim aceito");
+  est.usarSlot(0); est.apagarSlot(1); est.apagarSlot(2); sess.modo = modo0;
+});
 // golpes de ASSINATURA de cada chefão: aviso de 0,9 s, depois sai; o rei sorteia ("combo")
 for (const [idSala, sl] of Object.entries(SALAS)) {
   if (!sl.chefe || sl.chefe.startsWith("mini_")) continue;

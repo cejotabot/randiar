@@ -18,6 +18,7 @@ import { iniciarSom } from "./sons.js";
 import { $ } from "./entrada.js";
 import { ligarInterface, abrirMenu, ui } from "./interface.js";
 import { ligarBotoesTelaCheia, entrarTelaCheia } from "./telacheia.js";
+import { ligarCadernos } from "./cadernos.js";
 import { carregarOpcoes } from "./opcoes.js";
 import { JEITOS, CHEFES } from "./config.js";
 import { ARTE } from "./arte.js";
@@ -65,6 +66,7 @@ carregar();
 carregarOpcoes();
 ligarInterface();
 ligarBotoesTelaCheia();
+ligarCadernos({ aoContinuar: () => iniciar("aventura") });
 
 // ---------- ABERTURA (curta: uns 2,5 segundos, ou toque para pular) ----------
 let abrindo = true;

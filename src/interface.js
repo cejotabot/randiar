@@ -398,6 +398,8 @@ export function ligarInterface() {
     salvar();
     go("mapa", { nivel: "fases", mundo: f.mundo });
   });
+  $("btnSalvar").addEventListener("click", () => { salvar(); tocar("moeda"); aviso("Jogo salvo!", "Você pode continuar daqui depois", 2200); });
+  $("btnTrocar").addEventListener("click", () => { salvar(); location.reload(); });   // (volta à escolha dos jogos; o jogo atual já ficou salvo)
   $("btnReiniciar").addEventListener("click", () => {
     if (confirm("Recomeçar do zero? Você perde tudo que conseguiu.")) {
       reiniciarJogo();   // (antes de apagar: o salvamento automático ao recarregar não pode trazer o save velho de volta)

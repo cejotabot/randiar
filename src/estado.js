@@ -5,7 +5,41 @@ import { SALAS } from "./mundo.js";
 // Dois jogos separados: "aventura" (o mundo grande) e "fases" (estilo Mario, com mapa-múndi). Cada um tem o seu save.
 const CHAVES = { aventura: "moleques-save-2", fases: "moleques-save-fases" };
 export const CHAVE_SAVE = CHAVES.aventura;
-const chaveSave = () => CHAVES[sessao.modo] || CHAVES.aventura;
+// CADERNOS (jogos salvos): 3 espaços, um para cada criança. O 1º é o save que já existia (ninguém perde o que já fez).
+export const SLOTS = [CHAVES.aventura, "moleques-save-slot2", "moleques-save-slot3"];
+const CHAVE_SLOT = "moleques-slot";
+export function slotAtual() {
+  try { const n = Number(localStorage.getItem(CHAVE_SLOT)); return Number.isInteger(n) && n >= 0 && n < SLOTS.length ? n : 0; } catch (e) { return 0; }
+}
+export function usarSlot(n) { try { localStorage.setItem(CHAVE_SLOT, String(n)); } catch (e) { /* tudo bem */ } }
+const chaveSave = () => (sessao.modo === "fases" ? CHAVES.fases : SLOTS[slotAtual()]);
+const lerSlot = (n) => { try { const s = JSON.parse(localStorage.getItem(SLOTS[n])); return s && typeof s === "object" ? s : null; } catch (e) { return null; } };
+// resumo curto de um caderno para mostrar na escolha (null = vazio)
+export function resumoSlot(n) {
+  const s = lerSlot(n);
+  if (!s) return null;
+  const chefoes = (Array.isArray(s.derrotados) ? s.derrotados : []).filter((id) => SALAS[id] && SALAS[id].chefe && !SALAS[id].chefe.startsWith("mini_")).length;
+  const total = Object.values(SALAS).filter((x) => x.chefe && !x.chefe.startsWith("mini_")).length;
+  const sala = SALAS[s.sala] || SALAS.vila;
+  return { personagem: PERSONAGENS.includes(s.personagem) ? s.personagem : "rottweiler", vidas: VIDA_INICIAL + (Number.isFinite(s.ossos) ? s.ossos : 0), chefoes, total, lugar: sala ? sala.nome : "", moedas: Number.isFinite(s.moedas) ? s.moedas : 0 };
+}
+export function apagarSlot(n) { try { localStorage.removeItem(SLOTS[n]); } catch (e) { /* tudo bem */ } }
+// CÓDIGO DO JOGO: o save inteiro como um texto, para levar o jogo de um aparelho (ou do Safari para o app instalado) para outro
+const PREFIXO_CODIGO = "RANDIAR1:";
+export function codigoDoSlot(n) {
+  const s = lerSlot(n);
+  return s ? PREFIXO_CODIGO + btoa(unescape(encodeURIComponent(JSON.stringify(s)))) : "";
+}
+export function usarCodigo(texto, n) {
+  try {
+    const t = String(texto || "").trim().replace(/\s+/g, "");
+    if (!t.startsWith(PREFIXO_CODIGO)) return { ok: false, erro: "Esse texto não é um código do Randiar" };
+    const s = JSON.parse(decodeURIComponent(escape(atob(t.slice(PREFIXO_CODIGO.length)))));
+    if (!s || typeof s !== "object" || !PERSONAGENS.includes(s.personagem) || !Array.isArray(s.coletados)) return { ok: false, erro: "O código está incompleto ou estragado" };
+    localStorage.setItem(SLOTS[n], JSON.stringify(s));
+    return { ok: true };
+  } catch (e) { return { ok: false, erro: "O código está incompleto ou estragado" }; }
+}
 
 export function novoJogo(personagem = "rottweiler") {
   return {
