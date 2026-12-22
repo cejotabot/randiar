@@ -25,7 +25,7 @@ export function criarJogador(ctx) {
   const jeito = JEITOS[jogo.personagem] || JEITOS.rottweiler; // o "jeito" de cada cachorro (veja config.js)
 
   const jogador = add([
-    pos(nasc.x, nasc.y), anchor("center"), area({ shape: new Rect(vec2(0, 0), CAIXA_W, CAIXA_H) }), body(),
+    pos(nasc.x, nasc.y), anchor("center"), area({ shape: new Rect(vec2(0, 0), CAIXA_W, CAIXA_H) }), body(), z(12),
     "jogador", { dir: nasc.dir, pulos: 0 },
   ]);
   ctx.jogador = jogador;
