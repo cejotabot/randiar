@@ -352,7 +352,7 @@ export function criarMapa(ctx) {
   // barreiras: uma saída trancada até um chefão ser derrotado (`trancas: { "2": "sala_do_chefe" }`)
   for (const [d, ate] of Object.entries(sala.trancas || {})) {
     const g = ctx.grupos[d];
-    if (!g || jogo.derrotados.includes(ate) || sessao.modo === "fases") continue;   // (no modo Fases não há barreira: o chefão é o fim da fase)
+    if (!g || jogo.derrotados.includes(ate) || jogo.coletados.includes(ate + ":chefe") || sessao.modo === "fases") continue;   // (no modo Fases não há barreira: o chefão é o fim da fase)
     const col = g.c0 === 0 ? g.c1 + 4 : g.c0 - 3; // um pouco antes da porta (o cachorro nasce junto dela)
     add([
       pos(col * T, T), area({ shape: new Rect(vec2(0, 0), T / 2, (H - 2) * T) }), body({ isStatic: true }), "chao", "barreira",

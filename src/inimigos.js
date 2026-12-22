@@ -108,11 +108,14 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     // empurrãozinho para longe do jogador (o bruto e o chefão quase não saem do lugar)
     const lado = Math.sign(e.pos.x - ctx.jogador.pos.x) || 1;
     e.empurrao = lado * (tipo === "chefe" ? 30 : tipo === "bruto" ? 90 : 200) * empurroK;
-    if (tipo === "chefe" && !e.fase2 && e.vida > 0 && e.vida <= e.vidaMax / 2) furia();
-    else if (tipo === "chefe" && e.fase2 && !e.fase3 && !cfg.mini && e.vida > 0 && e.vida <= e.vidaMax / 3) frenesi();
+    try { // (um erro na fúria não pode deixar o chefão preso sem vida e sem cair)
+      if (tipo === "chefe" && !e.fase2 && e.vida > 0 && e.vida <= e.vidaMax / 2) furia();
+      else if (tipo === "chefe" && e.fase2 && !e.fase3 && !cfg.mini && e.vida > 0 && e.vida <= e.vidaMax / 3) frenesi();
+    } catch (erro) { console.error(erro); }
     if (e.vida <= 0) {
       // chefão: a vitória é guardada ANTES de qualquer efeito, para nada impedir a barreira de abrir
       if (tipo === "chefe" && !jogo.derrotados.includes(ctx.id)) { jogo.derrotados.push(ctx.id); salvar(); }
+      try { // (se algum efeito der erro - por exemplo um desenho que ainda não chegou no celular - o chefão cai e a barreira abre do mesmo jeito)
       soltarMoedas(ctx, e.pos.x, e.pos.y, cfg.moedas);
       if (Math.random() < cfg.coracao * CORACAO_DROP) soltarCoracao(ctx, e.pos.x, e.pos.y);
       faiscas(e.pos.x, e.pos.y, [255, 170, 60], 14);
@@ -124,7 +127,8 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
         f.play("morrer");
         wait(tipo === "chefe" ? 1.4 : 0.9, () => f.exists() && destroy(f));
       }
-      destroy(e);
+      } catch (erro) { console.error(erro); }
+      if (e.exists()) destroy(e);
       if (tipo === "chefe") venceu();
     }
   };
@@ -379,8 +383,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
   function venceu() {
     if (!jogo.derrotados.includes(ctx.id)) jogo.derrotados.push(ctx.id);
     const ultimo = !!ctx.sala.final; // só o chefão da torre acaba o jogo
-    shake(16);
-    tocar("vitoria");
+    try { shake(16); tocar("vitoria"); } catch (erro) { console.error(erro); }
     if (cfg.mini) { // guardião (mini-chefe): só moedas e um coração, sem barreira nem osso
       soltarCoracao(ctx, e.pos.x, e.pos.y);
       salvar();
