@@ -7,7 +7,7 @@
 import {
   T, VEL, FORCA_PULO, COYOTE, BUFFER_PULO, DASH_VEL, DASH_DUR, DASH_ESPERA, DESLIZE_VEL, DESLIZE_DUR,
   CAIXA_W, CAIXA_H, CAIXA_BAIXO, ANIM_CAO, ARTE_OLHA_ESQUERDA, FOME_POR_GOLPE, FOME_SUPER, SUPER_SEGURAR, DOENCA_DURACAO, DOENCAS,
-  LARGURA, ALTURA, JEITOS, DIFICULDADES, BONUS_DANO_MUNDO,
+  LARGURA, ALTURA, JEITOS, DIFICULDADES, BONUS_DANO_MUNDO, DANO_PISAO_CHEFAO, PISAO_ESPINHOS,
 } from "./config.js";
 import { jogo, usando, sessao, salvar, temMelhoria } from "./estado.js";
 import { tocar } from "./sons.js";
@@ -526,6 +526,11 @@ export function criarJogador(ctx) {
     }
     if (p.dashT > 0 || p.agachado) p.gx = 0;
     if (sob && (sob.ch === ">" || sob.ch === "<") && p.dashT <= 0) jogador.move((sob.ch === ">" ? 1 : -1) * ESTEIRA_VEL, 0); // esteira empurra
+    // ímã do Garra-Guindaste: puxa o cachorro para o chefão (o dash escapa)
+    if (ctx.puxa && ctx.puxa.t > 0) {
+      ctx.puxa.t -= d;
+      if (p.dashT <= 0) jogador.move((Math.abs(ctx.puxa.x - jogador.pos.x) < 8 ? 0 : Math.sign(ctx.puxa.x - jogador.pos.x)) * ctx.puxa.forca * (noChao ? 0.9 : 0.7), 0);
+    }
     // vento: empurra mais no ar do que no chão
     if (ctx.vento) {
       const alto = !ctx.vento.altoAte || jogador.pos.y < ctx.vento.altoAte * T; // (altoAte: o vento só sopra nas linhas de cima da sala)
@@ -724,7 +729,24 @@ export function criarJogador(ctx) {
     if (e.escondido) return;
     const pes = jogador.pos.y + CAIXA_H / 2, topo = e.pos.y - (e.alturaCaixa || 40) / 2;
     if (p.caindoT > 0 && pes < topo + 18 && e.tipo !== "espinho" && !e.semPisao && p.pisaoEspera <= 0) {
-      p.pisaoEspera = 0.15; p.invencivel = Math.max(p.invencivel, 0.3);
+      p.pisaoEspera = 0.15;
+      if (e.tipo === "chefe") { // chefão: pisar bate pouco, e pisar demais faz ele levantar espinhos nas costas (aí pisar machuca)
+        if (e.espinhosT > 0) { // espinhos! o cachorro quica machucado
+          jogador.jump(420); jogador.pulos = 1; p.subindo = false;
+          machucar(1, e.pos.x);
+          numeroFlutuante(e.pos.x, topo - 10, "ESPINHOS!", [255, 90, 90]);
+          return;
+        }
+        e.pisoes = time() - e.ultimoPisao < PISAO_ESPINHOS.janela ? e.pisoes + 1 : 1; e.ultimoPisao = time();
+        if (e.pisoes >= PISAO_ESPINHOS.pisoes) { e.espinhosT = PISAO_ESPINHOS.duracao; e.pisoes = 0; tocar("negado"); aviso("Espinhos nas costas!", "Morda em vez de pular em cima", 1800); }
+        p.invencivel = Math.max(p.invencivel, 0.3);
+        e.tomarDano(DANO_PISAO_CHEFAO, 1.5, false, true);
+        jogador.jump(400); jogador.pulos = 1; p.subindo = false; p.dashLivre = true;
+        pausinha(40); shake(2);
+        if (e.exists()) numeroFlutuante(e.pos.x, topo - 10, "PISÃO!", [255, 230, 120]);
+        return;
+      }
+      p.invencivel = Math.max(p.invencivel, 0.3);
       e.tomarDano(1, 1.5);
       jogador.jump(400); jogador.pulos = 1; p.subindo = false; p.dashLivre = true;
       pausinha(40); shake(2);

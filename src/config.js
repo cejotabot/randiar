@@ -215,6 +215,10 @@ export const ELITE = { vida: 2.5, dano: 2, vel: 1.15, tamanho: 1.2, moedas: 3, c
 //   grilo elite: 2 saltos seguidos   lançador: 3 pedras   bobina: 3 raios   sucateiro: 2 pneus (um para cada lado)   bruto: soco mais seguido   rolo: rola mais e descansa menos
 export const LETRA_ELITE = { Q: "soldado", N: "escudo", F: "grilo", A: "lancador", O: "bobina", Z: "sucateiro", K: "bruto", Y: "rolo" };
 
+// Pisão (pular em cima) no CHEFÃO: bate só um pouco (a mordida é o jeito certo de lutar) e, se o cachorro pisar 2 vezes em 4 s, o chefão
+// levanta ESPINHOS nas costas por uns segundos: pisar nele nessa hora machuca o cachorro.
+export const DANO_PISAO_CHEFAO = 0.34, PISAO_ESPINHOS = { pisoes: 2, janela: 4, duracao: 3.2 };
+
 // ---------- CHEFÕES ----------
 // Um por mundo (a sala do chefão diz qual com `chefe: "nome"` em mundo.js). Tudo que não for dito vale o do ROBOS.chefe.
 //   voa = fica no ar (em px acima do chão)     parar = chega tão perto e para
@@ -224,25 +228,25 @@ export const LETRA_ELITE = { Q: "soldado", N: "escudo", F: "grilo", A: "lancador
 //     invoca {tipo, cada, max} (chama robôs ajudantes)
 const LEQUE5 = [-90, -45, 0, 45, 90];
 export const CHEFES = {
-  bruto: { nome: "CHEFÃO", dica: "Pule as ondas de choque e morda com cuidado", folha: "chefe_bruto_anim", ataques: { soco: true, salto: { cada: [5.5, 3.5] }, tiros: { vys: [-45, 0, 45], cada: [3.2, 2], vel: 200 } } },
-  lenhador: { nome: "LENHADOR-ROBÔ", dica: "Cuidado com a serra e com o machado!", folha: "chefe_lenhador_anim", alt: 150, caixa: [79, 130], vel: 42, vida: 12, moedas: 40,
-    ataques: { soco: true, salto: { cada: [6, 4] }, tiros: { vys: [0], cada: [4.5, 3], vel: 150, w: 22, h: 22, cor: [210, 170, 90] } } },
-  zepelim: { nome: "ZEPELIM DE GUERRA", dica: "Ele voa e solta bombas: pule e morda no ar!", folha: "chefe_zepelim_anim", alt: 132, caixa: [120, 67], vel: 55, vida: 14, moedas: 55, voa: 56, parar: 30,
-    ataques: { bombas: { cada: [2.4, 1.5], qtd: 3, espaco: 50 }, tiros: { vys: [40, 80], cada: [4, 2.6], vel: 170, minDx: 0 } } },
-  aranha: { nome: "ARANHA-MÃE", dica: "Ela pula e chama as filhotes!", folha: "chefe_aranha_anim", alt: 120, caixa: [132, 72], vel: 45, vida: 16, moedas: 70,
-    ataques: { salto: { cada: [4.5, 3] }, tiros: { vys: LEQUE5, cada: [4, 2.8], vel: 170, cor: [235, 235, 245] }, invoca: { tipo: "sentinela", cada: [10, 7], max: 3 } } },
-  cerebro: { nome: "CÉREBRO CENTRAL", dica: "Ele não anda, mas manda drones e bombas!", folha: "chefe_cerebro_anim", alt: 144, caixa: [96, 120], vel: 0, parar: 0, vida: 18, moedas: 85,
-    ataques: { tiros: { vys: LEQUE5, cada: [2.6, 1.7], vel: 190, cor: [120, 200, 255], minDx: 0 }, invoca: { tipo: "drone", cada: [9, 6], max: 2 }, bombas: { chuva: true, qtd: 3, cada: [5, 3], espaco: 70 } } },
-  guindaste: { nome: "GARRA-GUINDASTE", dica: "Sucata cai do teto! Fique de olho no alto", folha: "chefe_guindaste_anim", alt: 144, caixa: [120, 120], vel: 35, vida: 20, moedas: 95,
-    ataques: { soco: true, bombas: { chuva: true, qtd: 4, cada: [3.6, 2.4], espaco: 70 } } },
-  escorpiao: { nome: "ESCORPIÃO-ROBÔ", dica: "Ele arranca de repente: pule por cima!", folha: "chefe_escorpiao_anim", alt: 108, caixa: [132, 77], vel: 50, vida: 22, moedas: 110,
-    ataques: { soco: true, carga: { cada: [4.2, 3], vel: 310, dur: 0.7 }, tiros: { vys: [-80, -30], cada: [3.8, 2.6], vel: 180, cor: [200, 90, 255] } } },
-  golem: { nome: "GOLEM DE LAVA", dica: "As ondas de choque vêm dos dois lados!", folha: "chefe_golem_anim", alt: 156, caixa: [96, 139], vel: 38, vida: 24, moedas: 125,
-    ataques: { soco: true, salto: { cada: [5, 3.2], dupla: true }, tiros: { vys: [-50, 0, 50], cada: [4, 3], vel: 190, cor: [255, 140, 40] } } },
-  general: { nome: "GENERAL ROBÔ", dica: "Ele atira, arranca e chama soldados!", folha: "chefe_general_anim", alt: 144, caixa: [72, 130], vel: 55, vida: 26, moedas: 140,
-    ataques: { soco: true, tiros: { vys: LEQUE5, cada: [2.8, 1.8], vel: 230 }, carga: { cada: [5, 3.5], vel: 300, dur: 0.6 }, invoca: { tipo: "soldado", cada: [10, 7], max: 3 } } },
+  bruto: { nome: "CHEFÃO", dica: "Pedras caem do teto: fuja das marcas no chão!", folha: "chefe_bruto_anim", ataques: { soco: true, salto: { cada: [5.5, 3.5] }, assin: { nome: "desabamento", cada: [7, 4.5] } } },
+  lenhador: { nome: "LENHADOR-ROBÔ", dica: "O machado vai e volta: pule por cima dele!", folha: "chefe_lenhador_anim", alt: 150, caixa: [79, 130], vel: 42, vida: 12, moedas: 40,
+    ataques: { soco: true, salto: { cada: [6, 4] }, assin: { nome: "machado", cada: [6.5, 4.2] } } },
+  zepelim: { nome: "ZEPELIM DE GUERRA", dica: "Ele solta bombas e mergulha onde você está!", folha: "chefe_zepelim_anim", alt: 132, caixa: [120, 67], vel: 55, vida: 14, moedas: 55, voa: 56, parar: 30,
+    ataques: { bombas: { cada: [2.4, 1.5], qtd: 3, espaco: 50 }, assin: { nome: "mergulho", cada: [8, 5.5] } } },
+  aranha: { nome: "ARANHA-MÃE", dica: "Ela joga teia no chão (devagar!) e chama as filhotes", folha: "chefe_aranha_anim", alt: 120, caixa: [132, 72], vel: 45, vida: 16, moedas: 70,
+    ataques: { salto: { cada: [4.5, 3] }, assin: { nome: "teia", cada: [6, 4] }, invoca: { tipo: "sentinela", cada: [10, 7], max: 3 } } },
+  cerebro: { nome: "CÉREBRO CENTRAL", dica: "Ele não anda: pule o laser baixo (no frenesi, abaixe no alto!)", folha: "chefe_cerebro_anim", alt: 144, caixa: [96, 120], vel: 0, parar: 0, vida: 18, moedas: 85,
+    ataques: { tiros: { vys: LEQUE5, cada: [2.6, 1.7], vel: 190, cor: [120, 200, 255], minDx: 0 }, invoca: { tipo: "drone", cada: [9, 6], max: 2 }, assin: { nome: "laser", cada: [6.5, 4.5] } } },
+  guindaste: { nome: "GARRA-GUINDASTE", dica: "O ímã puxa você! Use o dash para fugir", folha: "chefe_guindaste_anim", alt: 144, caixa: [120, 120], vel: 35, vida: 20, moedas: 95,
+    ataques: { soco: true, bombas: { chuva: true, qtd: 4, cada: [3.6, 2.4], espaco: 70 }, assin: { nome: "garra", cada: [7, 4.8] } } },
+  escorpiao: { nome: "ESCORPIÃO-ROBÔ", dica: "Ele arranca e some na areia: ele sai onde você estava!", folha: "chefe_escorpiao_anim", alt: 108, caixa: [132, 77], vel: 50, vida: 22, moedas: 110,
+    ataques: { soco: true, carga: { cada: [4.2, 3], vel: 310, dur: 0.7 }, assin: { nome: "emboscada", cada: [7.5, 5] } } },
+  golem: { nome: "GOLEM DE LAVA", dica: "Bolas de lava deixam fogo no chão!", folha: "chefe_golem_anim", alt: 156, caixa: [96, 139], vel: 38, vida: 24, moedas: 125,
+    ataques: { soco: true, salto: { cada: [5, 3.2], dupla: true }, assin: { nome: "lava", cada: [6, 4] } } },
+  general: { nome: "GENERAL ROBÔ", dica: "Ele atira, chama soldados e bombardeia o chão!", folha: "chefe_general_anim", alt: 144, caixa: [72, 130], vel: 55, vida: 26, moedas: 140,
+    ataques: { soco: true, tiros: { vys: LEQUE5, cada: [2.8, 1.8], vel: 230 }, assin: { nome: "artilharia", cada: [6.5, 4.5] }, invoca: { tipo: "soldado", cada: [10, 7], max: 3 } } },
   rei: { nome: "BRUTO-REI", dica: "O chefão final! Use tudo o que aprendeu", folha: "chefe_rei_anim", alt: 168, caixa: [101, 149], vel: 50, vida: 44, moedas: 250, furiaInvoca: "soldado",
-    ataques: { soco: true, salto: { cada: [4.5, 3], dupla: true }, tiros: { vys: LEQUE5, cada: [3, 2], vel: 210 }, carga: { cada: [6, 4], vel: 300, dur: 0.6 }, invoca: { tipo: "bruto", cada: [16, 11], max: 1 } } },
+    ataques: { soco: true, salto: { cada: [4.5, 3], dupla: true }, tiros: { vys: LEQUE5, cada: [3, 2], vel: 210 }, carga: { cada: [6, 4], vel: 300, dur: 0.6 }, assin: { nome: "combo", cada: [7, 4.5] }, invoca: { tipo: "bruto", cada: [16, 11], max: 1 } } },
 };
 
 // ---------- DURAÇÃO DA LUTA DOS CHEFÕES ----------
@@ -264,7 +268,7 @@ for (const k of Object.keys(CHEFES)) {
   const b = CHEFES[k];
   CHEFES["mini_" + k] = { ...b, mini: true, nome: "GUARDIÃO", dica: "Ele guarda o caminho. Vença para ganhar um coração!",
     vida: Math.max(5, Math.round(b.vida * 0.3)), alt: Math.round(b.alt * 0.75), caixa: [Math.round(b.caixa[0] * 0.75), Math.round(b.caixa[1] * 0.75)],
-    moedas: Math.round(b.moedas * 0.4) };
+    moedas: Math.round(b.moedas * 0.4), ataques: { ...b.ataques, ...(b.ataques.assin ? { assin: { ...b.ataques.assin, cada: b.ataques.assin.cada.map((v) => v * 1.6) } } : {}) } };
 }
 
 

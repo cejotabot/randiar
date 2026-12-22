@@ -113,7 +113,7 @@ passo("frames 1", () => E.tick(120));
 
 // entra em cada sala por cada entrada possível e roda alguns quadros
 const { SALAS } = await import("./src/mundo.js");
-const { GOLPES_NOVOS, LETRA_ROBO_NOVO, LETRA_ELITE, ROBOS } = await import("./src/config.js");
+const { GOLPES_NOVOS, LETRA_ROBO_NOVO, LETRA_ELITE, ROBOS, CHEFES } = await import("./src/config.js");
 Object.assign(SALAS, (await import("./src/preview.js")).SALAS_PREVIEW); // (as salas do ?preview também rodam)
 for (const [id, s] of Object.entries(SALAS)) {
   const entradas = ["@", "H", ...Object.keys(s.portas)];
@@ -353,6 +353,36 @@ for (const [idSala, sl] of Object.entries(SALAS)) {
     const n = G.get("bala").length;
     if (n < (golpe === "anel" ? 8 : 3)) throw new Error(`${golpe}: não saiu depois do aviso (${n} balas)`);
     E.tick(60);
+  });
+}
+// golpes de ASSINATURA de cada chefão: aviso de 0,9 s, depois sai; o rei sorteia ("combo")
+for (const [idSala, sl] of Object.entries(SALAS)) {
+  if (!sl.chefe || sl.chefe.startsWith("mini_")) continue;
+  const nome = CHEFES[sl.chefe].ataques.assin.nome;
+  const todos = nome === "combo" ? ["machado", "desabamento", "laser", "artilharia", "teia", "lava", "combo", "combo", "combo"] : [nome];
+  for (const golpe of todos) passo(`assinatura "${golpe}" do chefão ${sl.chefe}`, () => {
+    const jogo = G.moleques.jogo;
+    jogo.derrotados = jogo.derrotados.filter((x) => x !== idSala);
+    G.go("sala", { id: idSala, entrada: "1" }); E.tick(10);
+    const j = G.get("jogador")[0], c = G.get("inimigo").find((o) => o.tipo === "chefe");
+    j.pos.x = Math.max(0, c.pos.x - 700); jogo.buffEscudo = 99;
+    for (const t of ["tiroChefe", "salto", "bombaT", "invocaT", "cargaCD", "assinT", "colunasT", "anelT"]) c[t] = 999; // (só o golpe de teste)
+    c.invul = 0; c.avisando = false;
+    G.get("bala").forEach((b) => G.destroy(b));
+    const esp0 = G.get("espinho").length; // (espinhos que a sala já tem)
+    c.disparar(golpe);
+    E.tick(47);
+    if (G.get("bala").length || G.get("espinho").length > esp0) throw new Error(`${golpe}: saiu antes do fim do aviso (balas ${G.get("bala").length}, espinhos ${G.get("espinho").length - esp0})`);
+    if (golpe === "emboscada" && !c.escondido) throw new Error("emboscada: o chefão não sumiu");
+    E.tick(25); // ~1,2 s
+    const bals = G.get("bala").length;
+    if (["machado", "desabamento", "laser", "artilharia", "lava", "emboscada"].includes(golpe) && !bals) throw new Error(`${golpe}: nada saiu depois do aviso`);
+    if (golpe === "mergulho" && !c.mergulho) throw new Error("mergulho: o chefão não mergulhou");
+    if (golpe === "garra" && !(c.puxando > 0)) throw new Error("garra: o ímã não ligou");
+    if (golpe === "emboscada" && c.escondido) throw new Error("emboscada: o chefão não voltou");
+    if (golpe === "teia") { E.tick(60); if (G.get("gosma").length < 3) throw new Error("teia: não deixou as poças (" + G.get("gosma").length + ")"); }
+    E.tick(240); // termina sem erro (volta do mergulho, some o laser, etc.)
+    if (!c.exists()) throw new Error("o chefão sumiu");
   });
 }
 // robôs novos dos 4 mundos: cada um faz o que promete perto do cachorro (grilo salta; lançador, bobina e sucateiro soltam algo)

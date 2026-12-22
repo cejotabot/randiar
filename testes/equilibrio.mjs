@@ -34,6 +34,23 @@ for (const [id, s] of Object.entries(SALAS)) {
   s.mapa.forEach((linha, r) => { for (let c = 0; c + 3 < W; c++) if ((linha[c] === "v" && "^w".includes(linha[c + 1])) || (linha[c] === "^" && "vw".includes(linha[c + 1]))) aviso(id, "perigos diferentes colados em", r, c); });
 }
 
+// golpes de assinatura: cada chefão tem o SEU (nenhum repetido), com cadência > 0; o rei sorteia ("combo")
+{
+  const { CHEFES: CH, DANO_PISAO_CHEFAO, PISAO_ESPINHOS, dpsMordida: dpsM, JEITOS: JE } = await import("../src/config.js");
+  const vistos = {};
+  for (const [k, c] of Object.entries(CH)) {
+    if (k.startsWith("mini_")) continue;
+    const a = c.ataques.assin;
+    if (!a) { aviso(k, "sem golpe de assinatura"); continue; }
+    if (vistos[a.nome]) aviso(k, "repete o golpe de assinatura de", vistos[a.nome]); vistos[a.nome] = k;
+    if (!(a.cada[0] >= a.cada[1]) || a.cada[1] < 3) aviso(k, "cadência da assinatura estranha:", a.cada.join("/"));
+    // pular em cima (no máx. ~2 pisões por segundo) tem que ser MUITO pior que morder
+    const tPisao = c.vida / (2 * DANO_PISAO_CHEFAO), tMordida = c.vida / dpsM(JE.beagle);
+    if (tPisao < tMordida * 3) aviso(k, "pular em cima ainda é rápido demais:", tPisao.toFixed(0) + "s contra", tMordida.toFixed(0) + "s mordendo");
+  }
+  if (Object.keys(vistos).length < 10) aviso("assinaturas diferentes:", Object.keys(vistos).length, "(esperado 10)");
+  if (PISAO_ESPINHOS.pisoes > 2) aviso("os espinhos nas costas demoram demais para sair");
+}
 // ---------- CHEFÕES: a luta não pode acabar antes de o chefão agir ----------
 // Conta a luta em segundos de mordida contínua (veja LUTA_CHEFAO em config.js). Luta real = contínuo ÷ UPTIME_LUTA (o cachorro desvia e espera os avisos).
 const { CHEFES, JEITOS, UPTIME_LUTA, dpsMordida } = await import("../src/config.js");
@@ -49,7 +66,7 @@ for (const [k, c] of Object.entries(CHEFES)) {
   if (real(dps.pastor) > (final ? 110 : 45)) aviso(k, `luta longa demais com o pastor: ${real(dps.pastor).toFixed(0)} s (máximo ${final ? 110 : 45} s)`);
   const cadencias = Object.values(c.ataques || {}).filter((a) => a && a.cada).map((a) => a.cada[0]);
   if (cadencias.length) { // quantas vezes o chefão ataca até cair (rottweiler, o mais rápido)
-    const ataques = real(dps.rott) / Math.min(...cadencias);
+    const ataques = real(dps.rott) * cadencias.reduce((t, x) => t + 1 / x, 0); // (golpes por segundo de todos os ataques somados)
     if (ataques < (final ? 8 : 3)) aviso(k, `ataca só ${ataques.toFixed(1)} vezes antes de cair (mínimo ${final ? 8 : 3})`);
   }
   tabela.push(`${k} ${c.vida}hp (luta real: rott ${real(dps.rott).toFixed(0)}s / beagle ${real(dps.beagle).toFixed(0)}s / pastor ${real(dps.pastor).toFixed(0)}s)`);

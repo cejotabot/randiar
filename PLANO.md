@@ -284,3 +284,8 @@ Skills instaladas em `.claude/skills/` (não vão para o GitHub). Auditoria: che
 - Tiros: do chefão (escolhe vermelho/verde/azul/laranja pela cor do golpe), da torreta, do soldado, bomba do drone e onda de choque (`src/inimigos.js`, `tiroComp`).
 - Sem uso ainda: `cen_porta`, `cen_passagem`, `cen_bola_lava`, `cen_moeda`.
 - Abertura: caixa amarela "Está no iPhone?" com os 3 passos (só aparece no Safari do iPhone, fora do app instalado).
+
+## Lote 33 — chefões diferentes e pisão controlado
+- Cada chefão tem um golpe de assinatura (`ataques.assin` em CHEFES; código no bloco "GOLPES DE ASSINATURA" de `src/inimigos.js`): lenhador = machado que vai e volta; bruto = pedras do teto; zepelim = mergulho; aranha = teia (poças que atrasam); cérebro = laser baixo (pule) e alto no frenesi (abaixe); guindaste = ímã que puxa (dash escapa); escorpião = some e sai onde você estava; golem = bolas de lava e fogo no chão; general = bombardeio em fileira; rei = sorteia um deles. Todos avisam 0,9 s. Tiros em leque repetidos foram tirados de vários chefões.
+- Pisão no chefão: `DANO_PISAO_CHEFAO` = 0,34; 2 pisões em 4 s levantam espinhos nas costas por 3,2 s (pisar machuca). `testes/equilibrio.mjs` confere que só pular leva pelo menos 3x mais tempo que morder.
+- Revisor: marcas respeitam a largura do chefão (não trava na parede), guias do laser somem se o chefão morrer, o ímã para na morte, chefão escondido não soca, pisão não conta nos "3 golpes seguidos".

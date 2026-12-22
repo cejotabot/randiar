@@ -2,7 +2,7 @@
 // Todos andam de um lado pro outro. Quando um sentinela vê o jogador, ele dá o alarme e
 // todos os robôs da sala correm atrás do jogador por uns segundos.
 // O "corpo" (que bate nas coisas) é separado do "visual" (o desenho, que balança).
-import { ROBOS, CHEFES, ESCALA_MUNDO, ELITE, CORACAO_DROP, GOLPES_NOVOS, AVISO_GOLPE_NOVO, LARGURA, T } from "./config.js";
+import { ROBOS, CHEFES, ESCALA_MUNDO, ELITE, CORACAO_DROP, GOLPES_NOVOS, AVISO_GOLPE_NOVO, PISAO_ESPINHOS, LARGURA, T } from "./config.js";
 import { ARTE } from "./arte.js";
 import { jogo, sessao, salvar } from "./estado.js";
 import { SALAS } from "./mundo.js";
@@ -41,7 +41,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
       escondido: tipo === "escavador", surgirT: 0,
       // só do chefão
       invul: 0, fase2: false, fase3: false, ativo: false, tiroChefe: 3, salto: 4, noAr: false, noArDesde: 0,
-      cargaT: 0, cargaCD: 4, dirCarga: 1, bombaT: 3, invocaT: 5,
+      cargaT: 0, cargaCD: 4, dirCarga: 1, bombaT: 3, invocaT: 5, assinT: 4.5, puxando: 0, mergulho: null, pisoes: 0, ultimoPisao: -9, espinhosT: 0,
       // robôs novos: grilo (pulaFase 0 anda, 1 agacha, 2 no ar, 3 cansado), lançador, bobina, sucateiro
       elite: !!cfg.elite, segundoPulo: false,
       pulaT: rand(1, 2.5), pulaFase: 0, dirSalto: 1, lancaT: rand(1, 2.2), raioT: rand(1.2, 2.4), pneuT: rand(1, 2.4),
@@ -52,6 +52,14 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
           if (ARTE.fx_aura) drawSprite({ sprite: "arte-fx_aura", pos: vec2(0, ch / 2 - 2), anchor: "bot", width: cw * 1.9, height: ch * 1.15, opacity: 0.35 + 0.15 * Math.sin(time() * 5) });
           if (ARTE.fx_coroa) drawSprite({ sprite: "arte-fx_coroa", pos: vec2(0, y + 4), anchor: "center", width: 24, height: 19 });
           else drawPolygon({ pts: [vec2(-8, y + 8), vec2(-8, y), vec2(-4, y + 4), vec2(0, y - 2), vec2(4, y + 4), vec2(8, y), vec2(8, y + 8)], color: rgb(255, 215, 60) });
+        }
+        if (this.puxando > 0) for (let i = 0; i < 3; i++) { const r = 150 - ((time() * 150 + i * 50) % 150); drawCircle({ pos: vec2(0, 0), radius: r, fill: false, outline: { width: 3, color: rgb(120, 180, 255) }, opacity: 0.55 * (1 - r / 150) }); } // ímã
+        if (this.espinhosT > 0) { // espinhos nas costas (o cachorro pisou demais): pisar agora machuca
+          const topo = -ch / 2, pisca = this.espinhosT < 0.8 && Math.floor(time() * 12) % 2;
+          for (let i = 0; i < 6; i++) {
+            const bx = -cw / 2 + ((i + 0.5) * cw) / 6;
+            drawTriangle({ p1: vec2(bx - 7, topo + 2), p2: vec2(bx, topo - 18), p3: vec2(bx + 7, topo + 2), color: pisca ? rgb(255, 255, 255) : rgb(235, 60, 60), outline: { width: 2, color: rgb(70, 10, 10) } });
+          }
         }
         if (this.vidaMax > 1 && this.vida < this.vidaMax && tipo !== "chefe") {
           drawRect({ pos: vec2(-20, -ch / 2 - 14), width: 40, height: 4, color: rgb(40, 0, 0) });
@@ -78,7 +86,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
   };
   // empurroK = força do empurrão (a 3ª mordida e a super mordida empurram mais)
   // ehSuper = foi a super mordida (o escudo não aguenta)
-  e.tomarDano = (dano = 1, empurroK = 1, ehSuper = false) => {
+  e.tomarDano = (dano = 1, empurroK = 1, ehSuper = false, pisao = false) => {
     if (e.vida <= 0 || e.invul > 0 || e.escondido) return; // (já morreu: não conta de novo) o chefão tem um respiro entre os golpes; o escavador enterrado não leva golpe
     // robô-escudo: de frente a mordida não pega (ataque por trás, com o dash, ou use a super mordida)
     if (tipo === "escudo" && !ehSuper && Math.sign(ctx.jogador.pos.x - e.pos.x) === e.olhar) {
@@ -91,7 +99,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     }
     e.golpeT = 0.25;
     // 3 golpes seguidos (em menos de 1,5 s) deixam o robô tonto por um instante
-    e.seguidos = time() - e.ultimoGolpe < 1.5 ? e.seguidos + 1 : 1;
+    if (!pisao) e.seguidos = time() - e.ultimoGolpe < 1.5 ? e.seguidos + 1 : 1;
     e.ultimoGolpe = time();
     if (e.seguidos >= 3 && e.vida - dano > 0) { e.seguidos = 0; e.atordoar(1.2); }
     if (tipo === "chefe") e.invul = 0.2;
@@ -296,7 +304,174 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     }, seg);
     e.golpeNovo = "anel";
   }
-  e.disparar = (nome) => (nome === "colunas" ? colunas() : anel()); // (para os testes)
+  // ------------------------------------------------------------------------------------------------
+  // GOLPES DE ASSINATURA: cada chefão tem o seu (em CHEFES: ataques.assin = { nome, cada }). Todos avisam por 0,9 s e saem no quadro exato.
+  //   machado (lenhador): serra que vai e volta   desabamento (bruto): pedras do teto, com marcas   mergulho (zepelim): cai em cima de onde você está
+  //   teia (aranha): poças que atrasam   laser (cérebro): feixe baixo (pule) e alto (abaixe)   garra (guindaste): ímã que puxa (use o dash)
+  //   emboscada (escorpião): some e sai onde você estava   lava (golem): bolas que deixam fogo no chão   artilharia (general): pilares em fileira   combo (rei): sorteia um destes
+  const chaoY = () => (ctx.H - 1) * T;
+  function assinatura(nome) {
+    if (e.avisando || ctx.saindo || !e.exists()) return;
+    if (nome === "combo") nome = ["machado", "desabamento", "laser", "artilharia", "teia", "lava"][Math.floor(Math.random() * 6)];
+    e.golpeNovo = nome;
+    ({ machado, desabamento, mergulhoAviso, teia, laser, garra, emboscada, lava, artilharia }[nome === "mergulho" ? "mergulhoAviso" : nome] || (() => {}))();
+  }
+  // lança um objeto em arco até (tx, chaoY()) em `voo` segundos; no fim chama `chegou(x)`
+  function lobar(forma, tx, voo, chegou) {
+    const x0 = e.pos.x, y0 = e.pos.y - ch / 4, yf = chaoY() - 6, g = 900;
+    const vy = (yf - y0 - 0.5 * g * voo * voo) / voo, vx = (tx - x0) / voo, t0 = time();
+    const b = add([...forma, pos(x0, y0), z(8)]);
+    b.onUpdate(() => {
+      const t = time() - t0;
+      if (ctx.saindo || !e.exists()) return destroy(b);
+      b.pos.x = x0 + vx * t; b.pos.y = y0 + vy * t + 0.5 * g * t * t;
+      if (t >= voo) { const x = b.pos.x; destroy(b); chegou(x); }
+    });
+    return b;
+  }
+  function machado() {
+    avisar(() => {
+      if (ctx.saindo) return;
+      for (let i = 0; i < (e.fase3 ? 2 : 1); i++) wait(i * 0.7, () => e.exists() && !ctx.saindo && lancarMachado(i ? -50 : 0));
+    }, AVISO_GOLPE_NOVO);
+  }
+  function lancarMachado(sobe) {
+    const d = Math.sign(ctx.jogador.pos.x - e.pos.x) || e.dir, yA = e.pos.y + ch / 2 - 22 + sobe;
+    let volta = false; const t0 = time();
+    tocar("tiro");
+    const a = add([...(ARTE.cen_serra ? [area({ shape: new Rect(vec2(-14, -14), 28, 28) }), { draw() { drawSprite({ sprite: "arte-cen_serra", anchor: "center", width: 36, height: 36, angle: time() * 700 }); } }]
+        : [circle(14), anchor("center"), color(200, 200, 210), area()]), pos(e.pos.x + d * 40, yA), z(8), "bala", { dano: 1, doenca: "pane", chance: 0 }]);
+    a.onUpdate(() => {
+      const t = time() - t0;
+      if (ctx.saindo || !e.exists()) return destroy(a);
+      if (!volta) { a.pos.x += d * 270 * dt(); if (t > 0.95 || ctx.solidoEm(a.pos.x + d * 16, a.pos.y)) volta = true; }
+      else { const dx = e.pos.x - a.pos.x; a.pos.x += Math.sign(dx) * 310 * dt(); a.pos.y += clamp((e.pos.y - a.pos.y) * 3, -120, 120) * dt(); if (Math.abs(dx) < 30 || t > 3.4) destroy(a); }
+    });
+  }
+  function desabamento() {
+    const yC = chaoY(), n = e.fase3 ? 6 : 4, xs = [];
+    for (let i = 0; i < n; i++) xs.push(clamp(ctx.jogador.pos.x + (i === 0 ? 0 : rand(-300, 300)), 50, ctx.largura - 50));
+    const marcas = xs.map((x) => criarMarca(yC, AVISO_GOLPE_NOVO, () => x, 48, [255, 170, 70]));
+    avisar(() => {
+      if (ctx.saindo) return marcas.forEach((m) => m.exists() && destroy(m));
+      tocar("onda"); shake(6);
+      marcas.forEach((m) => { const x = m.pos.x; destroy(m); pedraCaindo(x); });
+    }, AVISO_GOLPE_NOVO);
+  }
+  function pedraCaindo(x) {
+    const r = add([...fxComp("pedra", 34, [circle(15), color(150, 150, 160), outline(2, rgb(50, 50, 60))]), pos(x, T * 1.3), rotate(0), area({ shape: new Rect(vec2(0, 0), 24, 24) }), z(8), "bala", { dano: 1, doenca: "pane", chance: 0, vy: 0 }]);
+    r.onUpdate(() => {
+      r.vy += 1100 * dt(); r.pos.y += r.vy * dt(); r.angle += 240 * dt();
+      if (ctx.solidoEm(r.pos.x, r.pos.y + 14)) { faiscas(r.pos.x, r.pos.y, [190, 190, 200], 8); efeito("fx_impacto", r.pos.x, r.pos.y, 48, 0.3); destroy(r); }
+    });
+    wait(3, () => r.exists() && destroy(r));
+  }
+  // mergulho: o zepelim se alinha, cai no chão (onda de choque), fica preso um instante (é a hora de morder!) e sobe de volta
+  function mergulhoAviso() {
+    const m = criarMarca(chaoY(), AVISO_GOLPE_NOVO, () => clamp(ctx.jogador.pos.x, T + cw / 2 + 4, ctx.largura - T - cw / 2 - 4), 70, [255, 90, 60]);
+    avisar(() => {
+      if (ctx.saindo) return destroy(m);
+      const x = m.pos.x; destroy(m);
+      e.mergulho = { x, estado: "desce", t: 0 };
+    }, AVISO_GOLPE_NOVO);
+  }
+  function mergulhar() {
+    const m = e.mergulho, yAlvo = chaoY() - ch / 2 - 1;
+    if (ctx.saindo) { e.mergulho = null; return; }
+    if (m.estado === "desce") {
+      m.t += dt();
+      if (m.t > 2) m.x = e.pos.x; // (não deixa o mergulho travar se algo o impedir de chegar)
+      e.pos.x += clamp(m.x - e.pos.x, -420 * dt(), 420 * dt());
+      if (Math.abs(m.x - e.pos.x) < 8) e.pos.y += 560 * dt();
+      if (e.pos.y >= yAlvo) { e.pos.y = yAlvo; m.estado = "preso"; m.t = 0.9; shake(8); onda(false); }
+    } else if (m.estado === "preso") {
+      m.t -= dt(); e.atqT = 0.2;
+      if (m.t <= 0) m.estado = "sobe";
+    } else {
+      e.pos.y -= 230 * dt();
+      if (e.pos.y <= e.y0) { e.pos.y = e.y0; e.mergulho = null; }
+    }
+  }
+  function teia() {
+    avisar(() => {
+      if (ctx.saindo) return;
+      tocar("tiro");
+      const offs = e.fase3 ? [-180, -90, 0, 90, 180] : [-100, 0, 100];
+      for (const off of offs) {
+        const tx = clamp(ctx.jogador.pos.x + off, 50, ctx.largura - 50);
+        lobar(ARTE.fx_bolha ? [sprite("arte-fx_bolha"), scale(26 / Math.max(ARTE.fx_bolha.w, ARTE.fx_bolha.h)), anchor("center")] : [circle(9), anchor("center"), color(235, 235, 245)], tx, 0.8,
+          (x) => { criarGosma(x, chaoY(), [235, 235, 245]); faiscas(x, chaoY() - 4, [235, 235, 245], 5); });
+      }
+    }, AVISO_GOLPE_NOVO);
+  }
+  function laser() {
+    const d = Math.sign(ctx.jogador.pos.x - e.pos.x) || e.dir, yC = chaoY();
+    const alto = e.fase3;
+    const guia = (yy, hh) => add([pos(0, 0), z(8), { update() { if (!e.exists() || ctx.saindo) destroy(this); }, draw() { const f = Math.floor(time() * 14) % 2; drawRect({ pos: vec2(d > 0 ? e.pos.x : T, yy), width: d > 0 ? ctx.largura - T - e.pos.x : e.pos.x - T, height: hh, color: rgb(255, 60, 60), opacity: f ? 0.22 : 0.1 }); } }]);
+    const guias = [guia(yC - 22, 20)]; if (alto) guias.push(guia(yC - 38, 14));
+    avisar(() => {
+      guias.forEach((g) => g.exists() && destroy(g));
+      if (ctx.saindo) return;
+      feixe(d, yC - 22, 20, 0.4);
+      if (alto) wait(0.65, () => e.exists() && !ctx.saindo && feixe(d, yC - 38, 14, 0.4)); // 2º feixe, mais alto: abaixe
+    }, AVISO_GOLPE_NOVO);
+  }
+  function feixe(d, y, h, dur) {
+    const x0 = d > 0 ? e.pos.x : T, larg = d > 0 ? ctx.largura - T - e.pos.x : e.pos.x - T;
+    tocar("onda"); shake(3);
+    const b = add([pos(x0, y), area({ shape: new Rect(vec2(0, 0), larg, h) }), z(8), "bala", { dano: 1, doenca: "pane", chance: 0,
+      draw() { const f = Math.floor(time() * 30) % 2; drawRect({ pos: vec2(0, 0), width: larg, height: h, color: rgb(255, f ? 90 : 160, 70) }); drawRect({ pos: vec2(0, h * 0.3), width: larg, height: h * 0.4, color: rgb(255, 255, 220) }); } }]);
+    wait(dur, () => b.exists() && destroy(b));
+  }
+  function garra() {
+    avisar(() => {
+      if (ctx.saindo) return;
+      ctx.puxa = { x: e.pos.x, t: 1.6, forca: 105 };
+      e.puxando = 1.6; tocar("chefe");
+      e.esperaSoco = 0.9; // quem é puxado até ele leva o soco
+    }, AVISO_GOLPE_NOVO);
+  }
+  function emboscada() {
+    const yC = chaoY(), m = criarMarca(yC, AVISO_GOLPE_NOVO, () => clamp(ctx.jogador.pos.x, T + cw / 2 + 4, ctx.largura - T - cw / 2 - 4), 100, [255, 70, 50]);
+    e.escondido = true; visual.opacity = 0.15; faiscas(e.pos.x, e.pos.y + ch / 2 - 6, [200, 160, 100], 10);
+    avisar(() => {
+      e.escondido = false; visual.opacity = 1;
+      if (ctx.saindo) return destroy(m);
+      const x = m.pos.x; soltarPilar(m, yC, 110, [200, 120, 255]);
+      e.pos.x = x; e.pos.y = yC - ch / 2 - 1; shake(7); onda(false);
+    }, AVISO_GOLPE_NOVO);
+  }
+  function lava() {
+    avisar(() => {
+      if (ctx.saindo) return;
+      tocar("tiro"); shake(4);
+      const offs = e.fase3 ? [-200, -100, 0, 100, 200] : [-110, 0, 110];
+      for (const off of offs) {
+        const tx = clamp(ctx.jogador.pos.x + off, 50, ctx.largura - 50);
+        const bola = ARTE.cen_bola_lava ? [area({ shape: new Rect(vec2(-11, -11), 22, 22) }), { draw() { drawSprite({ sprite: "arte-cen_bola_lava", anchor: "center", width: 30, height: 30, angle: time() * 300 }); } }]
+          : [circle(11), anchor("center"), color(255, 120, 30), area()];
+        lobar([...bola, "bala", { dano: 1, doenca: "pane", chance: 0 }], tx, 0.85, (x) => fogoNoChao(x));
+      }
+    }, AVISO_GOLPE_NOVO);
+  }
+  function fogoNoChao(x) {
+    const yy = chaoY();
+    tocar("acerto"); faiscas(x, yy - 6, [255, 150, 40], 8);
+    const f = add([pos(x - 26, yy - 20), area({ shape: new Rect(vec2(4, 8), 44, 12) }), z(7), "espinho", { t: 3.5,
+      draw() { const v = this.t < 0.8 && Math.floor(time() * 12) % 2 ? 0.4 : 1; if (ARTE.cen_onda) drawSprite({ sprite: "arte-cen_onda", pos: vec2(0, 20), anchor: "botleft", width: 52, height: 24, opacity: v }); else drawRect({ pos: vec2(0, 8), width: 52, height: 12, color: rgb(255, 130, 30), opacity: v }); } }]);
+    f.onUpdate(() => { f.t -= dt(); if (f.t <= 0 || ctx.saindo) destroy(f); });
+  }
+  function artilharia() {
+    const yC = chaoY(), n = e.fase3 ? 7 : 5, marcas = [];
+    for (let i = 0; i < n; i++) {
+      const x = clamp(ctx.jogador.pos.x + (i - (n - 1) / 2) * 95, 50, ctx.largura - 50), seg = AVISO_GOLPE_NOVO + i * 0.16;
+      const m = criarMarca(yC, seg, () => x, 90, [255, 90, 40]);
+      marcas.push(m);
+      wait(seg, () => { if (!m.exists()) return; if (ctx.saindo) return destroy(m); tocar("onda"); soltarPilar(m, yC, 96, [255, 120, 60]); });
+    }
+    avisar(() => {}, AVISO_GOLPE_NOVO);
+  }
+  e.disparar = (nome) => (nome === "colunas" ? colunas() : nome === "anel" ? anel() : assinatura(nome)); // (para os testes)
   // aviso antes de um golpe grande: o chefão fica parado, pisca em branco e aparece um "!" (dá tempo de se preparar)
   function avisar(fn, seg = 0.5) {
     if (e.avisando || !e.exists()) return;
@@ -375,12 +550,13 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
     }
   }
   // sujão: poça de gosma que dá ferrugem a quem pisa (some sozinha)
-  function criarGosma(gx, gy) {
+  function criarGosma(gx, gy, cor = [110, 220, 60]) {
     if (get("gosma").length >= 8) return;
-    const g = add([rect(34, 8, { radius: 4 }), pos(gx - 17, gy - 8), color(110, 220, 60), opacity(0.85), area(), z(6), "gosma", { t: 9 }]);
+    const g = add([rect(34, 8, { radius: 4 }), pos(gx - 17, gy - 8), color(...cor), opacity(0.85), area(), z(6), "gosma", { t: 9 }]);
     g.onUpdate(() => { g.t -= dt(); g.opacity = Math.min(0.85, g.t / 2); if (g.t <= 0) destroy(g); });
   }
   function venceu() {
+    ctx.puxa = null;
     if (!jogo.derrotados.includes(ctx.id)) jogo.derrotados.push(ctx.id);
     const ultimo = !!ctx.sala.final; // só o chefão da torre acaba o jogo
     try { shake(16); tocar("vitoria"); } catch (erro) { console.error(erro); }
@@ -595,7 +771,10 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
         vel = cfg.vel * (e.fase3 ? 2.1 : e.fase2 ? 1.7 : 1);
         const cd = (lista) => lista[f] * (e.fase3 ? 0.62 : 1);   // tempo entre golpes (menor no frenesi)
         if (Math.abs(dx) < (cfg.parar ?? 70) || e.avisando) vel = 0;
-        if (cfg.voa) e.pos.y = e.y0 + Math.sin(time() * 1.6) * 10;   // paira no ar
+        if (e.mergulho) { vel = 0; mergulhar(); }
+        else if (cfg.voa) e.pos.y = e.y0 + Math.sin(time() * 1.6) * 10;   // paira no ar
+        if (e.puxando > 0) e.puxando -= dt();
+        if (e.espinhosT > 0) e.espinhosT -= dt();
         if (AT.tiros) {
           e.tiroChefe -= dt();
           if (e.tiroChefe <= 0 && !e.avisando && Math.abs(dx) > (AT.tiros.minDx ?? 150)) { e.tiroChefe = cd(AT.tiros.cada); avisar(tiros, 0.35); }
@@ -623,6 +802,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
             }
           }
         }
+        if (AT.assin) { e.assinT -= dt(); if (e.assinT <= 0 && !e.avisando && !e.noAr && !(e.cargaT > 0) && !e.mergulho) { e.assinT = cd(AT.assin.cada); assinatura(AT.assin.nome); } }
         if (AT.colunas) { e.colunasT -= dt(); if (e.colunasT <= 0 && !e.avisando && !e.noAr && !(e.cargaT > 0)) { e.colunasT = cd(AT.colunas.cada); colunas(); } }
         if (AT.anel) { e.anelT -= dt(); if (e.anelT <= 0 && !e.avisando && !e.noAr && !(e.cargaT > 0)) { e.anelT = cd(AT.anel.cada); anel(); } }
         if (AT.carga) {
@@ -659,7 +839,7 @@ export function criarInimigo(ctx, tipo, x, yChao, variante) {
           if (e.punho) destroy(e.punho);
           e.punho = null;
         }
-      } else if (e.esperaSoco <= 0 && Math.abs(dx) < (tipo === "chefe" ? 120 : 80) && dy < (tipo === "chefe" ? 90 : 50)) {
+      } else if (e.esperaSoco <= 0 && !e.escondido && !e.avisando && Math.abs(dx) < (tipo === "chefe" ? 120 : 80) && dy < (tipo === "chefe" ? 90 : 50)) {
         e.soco = 0.55;
         e.dir = Math.sign(dx) || e.dir;
       }
